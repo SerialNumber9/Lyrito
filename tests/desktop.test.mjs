@@ -23,6 +23,7 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
       if (name === "github_recommend") {
         if (args.url.endsWith("/private")) throw "unavailable";
         window.recommended = args.url;
+        window.selfSubmission = args.selfSubmission;
         return;
       }
       if (name === "github_begin") return {code:"TEST",expires:60,interval:0.01};
@@ -132,6 +133,16 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   await page.click("#recommendSend");
   await page.waitForSelector("#recommendSend",{state:"hidden"});
   assert.equal(await page.evaluate(()=>window.recommended),"https://github.com/org/repo");
+  assert.equal(await page.evaluate(()=>window.selfSubmission),false);
+  await page.click("#recommendClose");
+  await page.click("#recommendBtn");
+  await page.check('#submissionKind [value="developer"]');
+  assert.match(await text("submissionInfo"),/30%/);
+  assert.equal(await text("recommendSend"),"公开自荐");
+  await page.fill("#recommendUrl","https://github.com/org/mine");
+  await page.click("#recommendSend");
+  await page.waitForSelector("#recommendSend",{state:"hidden"});
+  assert.equal(await page.evaluate(()=>window.selfSubmission),true);
   await page.click("#recommendClose");
   await page.click("#ghAuth");
   assert.equal(await text("accountName"), "未登录");

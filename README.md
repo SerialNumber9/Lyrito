@@ -10,7 +10,7 @@
 
 逛逛每日精选，发现用得上的 Skill、Plugin 和 MCP 服务。Lyrito 收录时核验来源，安装前在本机复查内容。
 
-**[↓ 下载 Windows 免安装版](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [快速开始](#快速开始) · [安全审查](#安全检查) · [支持的客户端](#支持格式与本地-agent) · [从源码构建](#从源码构建)
+**[↓ 下载 Windows 免安装版](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [开发者自荐](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [推荐好工具](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20) · [快速开始](#快速开始) · [安全审查](#安全检查) · [支持的客户端](#支持格式与本地-agent) · [从源码构建](#从源码构建)
 
 ![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
 
@@ -35,6 +35,14 @@
 
 安装会写入本地文件。插件可能需要启用，MCP 服务可能需要重启客户端或补充配置。
 
+## 提交扩展
+
+[开发者自荐](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [推荐好工具](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20)
+
+可以直接在 GitHub 提交 Skill、Plugin 或 MCP。请在预填的标题后补上项目名，第一栏填写公开仓库地址，第二栏说明它能解决什么问题。如果仓库包含多个扩展，请注明对应目录。提交内容公开，维护者审核后决定是否收录。
+
+做了一个小众工具？每日推荐有 30% 的位置留给冷门宝藏。只有 5 颗 Star 的项目也有机会入选，提交不保证收录或上首页。
+
 ## 核心特性
 
 - **单核心双壳架构 + Portable 优先存储**
@@ -58,7 +66,7 @@
   - 详情页根据加权后的评分人数展示评分置信度，帮助你判断评分的参考价值。
   - 首页每天轮换推荐，让更多优质冷门工具获得曝光。
 
-评论、评分和推荐扩展需要登录。浏览和安装无需登录。在设置中通过 GitHub 设备码登录后，可在详情页给当前版本打分并附短评。评价公开发布到 [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1)，汇总文件保留 Git 历史。每人每版只计最后一次有效评分。登录令牌仅保存在内存中。GitHub App 请求讨论和加星读写权限，只有主动点击 Star 才会给 Lyrito 加星。
+在客户端内评论、评分和提交扩展需要登录。在设置中通过 GitHub 设备码登录后，可在详情页给当前版本打分并附短评。评价公开发布到 [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1)，汇总文件保留 Git 历史。每人每版只计最后一次有效评分。登录令牌仅保存在内存中。GitHub App 请求讨论和加星读写权限，只有主动点击 Star 才会给 Lyrito 加星。
 
 ## 架构一览
 

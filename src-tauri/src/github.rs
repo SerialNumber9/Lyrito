@@ -197,7 +197,7 @@ fn repository(url: &str) -> Result<String> {
 }
 
 #[tauri::command]
-pub async fn github_recommend(url: String) -> Result<()> {
+pub async fn github_recommend(url: String, self_submission: bool) -> Result<()> {
     let auth = token()?;
     let repo = repository(&url)?;
     // Verify public visibility without account credentials.
@@ -220,10 +220,27 @@ pub async fn github_recommend(url: String) -> Result<()> {
     }
     post_comment(
         "D_kwDOWc5-Nc4AsaqJ",
-        format!("Lyrito/recommend-v1 https://github.com/{repo}"),
+        recommendation_body(&repo, self_submission),
         auth,
     )
     .await
+}
+
+fn recommendation_body(repo: &str, self_submission: bool) -> String {
+    let mut body = format!("Lyrito/recommend-v1 https://github.com/{repo}");
+    if self_submission {
+        body.push_str("\n\n开发者自荐 / Developer submission");
+    }
+    body
+}
+
+#[test]
+fn distinguish_developer_submissions() {
+    let base = "Lyrito/recommend-v1 https://github.com/org/tool";
+    assert_eq!(recommendation_body("org/tool", false), base);
+    let author = recommendation_body("org/tool", true);
+    assert_eq!(author.lines().next(), Some(base));
+    assert!(author.contains("Developer submission"));
 }
 
 #[test]

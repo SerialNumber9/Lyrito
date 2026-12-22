@@ -10,7 +10,7 @@
 
 Explore daily picks for Skills, Plugins and MCP servers. Lyrito checks sources at intake and scans content locally before installation.
 
-**[↓ Download for Windows](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [Quick Start](#quick-start) · [Safety checks](#safety-checks) · [Supported clients](#supported-formats--local-agents) · [Build from source](#build-from-source)
+**[↓ Download for Windows](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [Submit your extension](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [Recommend a tool](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20) · [Quick Start](#quick-start) · [Safety checks](#safety-checks) · [Supported clients](#supported-formats--local-agents) · [Build from source](#build-from-source)
 
 ![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
 
@@ -35,6 +35,14 @@ If you use MCP, replace the executable in place when updating so its path stays 
 
 Installation writes local files. Plugins may need activation, and MCP servers may require configuration or a client restart.
 
+## Submit an extension
+
+[Submit your extension](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [Recommend a tool](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20)
+
+Submit a Skill, Plugin or MCP server directly on GitHub. Add the project name to the prefilled title, paste the public repository URL in the first field and describe what the tool does in the second. For a monorepo, include the extension's path. Submissions are public and subject to maintainer review.
+
+Building a niche tool? Hidden Gems get 30% of daily picks. Projects with as few as 5 GitHub stars can qualify. Submission does not guarantee a listing or a featured spot.
+
 ## Key Features
 
 - **Single Core + Dual Shell Architecture + Portable-First Storage**
@@ -55,7 +63,7 @@ Installation writes local files. Plugins may need activation, and MCP servers ma
   - The details page shows a confidence level based on the weighted number of reviewers to help you judge how much to rely on the rating.
   - Daily picks rotate to give more hidden gems a chance to be discovered.
 
-Sign in to comment, rate or recommend extensions. Browsing and installation do not require sign-in. Sign in with a GitHub device code in Settings to rate a version and optionally leave a short review. Reviews are public on [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1) and snapshots remain in Git history. Only the latest valid rating per account and version counts. Tokens stay in memory. The GitHub App requests read/write access to discussions and starring. Lyrito only stars the project when you click Star.
+Sign in to comment, rate or submit extensions in the app. Sign in with a GitHub device code in Settings to rate a version and optionally leave a short review. Reviews are public on [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1) and snapshots remain in Git history. Only the latest valid rating per account and version counts. Tokens stay in memory. The GitHub App requests read/write access to discussions and starring. Lyrito only stars the project when you click Star.
 
 ## Architecture Overview
 

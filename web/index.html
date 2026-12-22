@@ -971,6 +971,11 @@
     #agentChoice,#diffModal,#recommendDialog,#removalDialog,#taskDialog { margin:auto; padding:0; border:0; background:transparent; color:var(--text); width:min(520px,92vw) }
     #diffModal .modal,#removalDialog .modal { overflow-wrap:anywhere }
     #diffModal p,#removalDialog p { margin:0; font-size:0.875rem; line-height:1.65 }
+    #submissionKind { display:flex; flex-wrap:wrap; gap:8px; border:0; padding:0; margin:0; min-width:0 }
+    #submissionKind legend { margin-bottom:8px }
+    #submissionKind label { flex:1 1 150px; display:flex; align-items:center; gap:8px; padding:12px; border:1px solid var(--border-strong); border-radius:10px; cursor:pointer }
+    #submissionKind label:has(:checked) { border-color:var(--text); background:var(--surface) }
+    #submissionKind input { accent-color:var(--text); margin:0 }
     #recommendDialog footer,#removalDialog footer {display:flex;gap:8px;justify-content:flex-end}
     #removeConfirm {color:var(--block);background:var(--block-soft)}
     #agentChoice::backdrop,#diffModal::backdrop,#recommendDialog::backdrop,#removalDialog::backdrop,#taskDialog::backdrop { background:#0005; backdrop-filter:blur(4px) }
@@ -1562,6 +1567,12 @@
   <dialog id="recommendDialog" aria-labelledby="recommendTitle">
     <form class="modal" id="recommendForm">
       <div class="modal-head"><h3 id="recommendTitle"></h3></div>
+      <fieldset id="submissionKind">
+        <legend id="submissionLabel"></legend>
+        <label><input type="radio" name="kind" value="developer"><span id="submitOwn"></span></label>
+        <label><input type="radio" name="kind" value="community" checked><span id="submitOther"></span></label>
+      </fieldset>
+      <p class="desc" id="submissionInfo"></p>
       <p class="desc" id="recommendHint"></p>
       <input id="recommendUrl" type="url" placeholder="https://github.com/owner/repo" aria-label="GitHub URL" maxlength="180" required autocomplete="off">
       <p class="desc" role="status" id="recommendStatus" hidden></p>
@@ -4363,20 +4374,38 @@ ${saveButton(item)}
     };
     const suggestion = shop("recommendDialog"), repoInput = shop("recommendUrl");
     const sendRepo = shop("recommendSend"), repoStatus = shop("recommendStatus");
+    const kind = shop("submissionKind");
+    const ownProject = kind.querySelector('[value="developer"]');
+    function updateSubmission(){
+      const own = ownProject.checked;
+      shop("submissionInfo").textContent = own
+        ? say("提交自己的 Skill、Plugin 或 MCP，申请安全审查和收录。每日推荐有 30% 的位置留给冷门宝藏，只有 5 颗 Star 的项目也有机会入选。",
+              "Submit your Skill, Plugin or MCP server for security review. Hidden Gems get 30% of daily picks. Projects with just 5 stars can qualify.")
+        : say("发现了值得分享的 Skill、Plugin 或 MCP？提交原作者的公开仓库，让更多人发现它。",
+              "Found a useful Skill, Plugin or MCP server? Suggest the original author's public repository for review.");
+      sendRepo.textContent = !ghLogin ? say("登录 GitHub","Sign in with GitHub")
+        : own ? say("公开自荐","Submit my project publicly") : say("公开推荐","Post publicly");
+    }
+    kind.onchange = updateSubmission;
     shop("recommendBtn").onclick = () => {
       shop("recommendTitle").textContent = shop("recommendLabel").textContent;
+      shop("submissionLabel").textContent = say("提交方式","Submission type");
+      shop("submitOwn").textContent = say("开发者自荐","Submit my own project");
+      shop("submitOther").textContent = say("推荐好工具","Suggest another project");
+      kind.disabled = false;
+      kind.querySelector('[value="community"]').checked = true;
+      updateSubmission();
       shop("recommendHint").textContent = ghLogin
-        ? say("请填写公开的 GitHub 仓库地址。推荐将以 @"+ghLogin+" 的名义公开发布，由维护者审核后决定是否收录。",
+        ? say("请填写公开的 GitHub 仓库地址。提交将以 @"+ghLogin+" 的名义公开发布，由维护者审核后决定是否收录。",
               "Enter a public GitHub repository. Your suggestion will be posted publicly as @"+ghLogin+" for maintainer review.")
         : say("登录 GitHub 后即可推荐 Skill、Plugin 或 MCP 仓库。","Sign in with GitHub to recommend a Skill, Plugin or MCP repository.");
       repoInput.value = "";
       repoInput.hidden = repoInput.disabled = !ghLogin;
       repoStatus.hidden = true;
       sendRepo.hidden = false;
-      sendRepo.textContent = ghLogin ? say("公开推荐","Post publicly") : say("登录 GitHub","Sign in with GitHub");
       shop("recommendClose").textContent = t("cancel");
       suggestion.showModal();
-      (ghLogin ? repoInput : sendRepo).focus();
+      kind.querySelector(":checked").focus();
     };
     shop("recommendClose").onclick = () => suggestion.close();
     suggestion.oncancel = event => { if(sendRepo.disabled) event.preventDefault(); };
@@ -4384,14 +4413,14 @@ ${saveButton(item)}
       event.preventDefault();
       if(sendRepo.disabled || sendRepo.hidden) return;
       if(!ghLogin){ suggestion.close(); shop("accountBtn").click(); return; }
-      sendRepo.disabled = repoInput.disabled = shop("recommendClose").disabled = true;
+      kind.disabled = sendRepo.disabled = repoInput.disabled = shop("recommendClose").disabled = true;
       repoStatus.hidden = false;
       repoStatus.textContent = say("正在核对仓库并提交…","Checking and submitting…");
       try {
-        await github("recommend",{url:repoInput.value.trim()});
+        await github("recommend",{url:repoInput.value.trim(),selfSubmission:ownProject.checked});
         repoInput.hidden = sendRepo.hidden = true;
         shop("recommendClose").textContent = say("完成","Done");
-        repoStatus.textContent = say("已提交，感谢推荐！可在 Lyrito-Registry 的讨论 #2 查看或撤回。","Thanks! View or withdraw your suggestion in Lyrito-Registry discussion #2.");
+        repoStatus.textContent = say("已提交，等待维护者审核。可在 Lyrito-Registry 的讨论 #2 查看或撤回。","Thanks! View or withdraw your suggestion in Lyrito-Registry discussion #2.");
       } catch(e) {
         repoStatus.textContent = e==="invalid" || e==="unavailable"
           ? say("请检查仓库是否公开，并填写仓库首页地址，例如 https://github.com/owner/repo","Use a public repository URL such as https://github.com/owner/repo.")
@@ -4399,11 +4428,12 @@ ${saveButton(item)}
         if(e==="expired"){ghLogin=""; updateAccount(); repoInput.hidden=true; sendRepo.textContent=say("重新登录","Sign in again");}
       } finally {
         sendRepo.disabled = shop("recommendClose").disabled = false;
+        kind.disabled = sendRepo.hidden;
         repoInput.disabled = repoInput.hidden;
       }
     };
     function updateAccount(){
-      shop("recommendLabel").textContent = say("推荐扩展","Suggest an extension");
+      shop("recommendLabel").textContent = say("提交扩展","Submit an extension");
       shop("accountName").textContent = ghLogin || say("未登录","Signed out");
       shop("accountBtn").title = ghLogin ? "@"+ghLogin : say("登录 GitHub","Sign in with GitHub");
       if(!ghLogin){
@@ -4417,7 +4447,7 @@ ${saveButton(item)}
       shop("ghAuth").textContent = ghLogin ? say("退出登录","Sign out") : say("登录 GitHub","Sign in with GitHub");
       shop("ghAuth").disabled = !hasDesktopBridge || authPending;
       if(!authPending) shop("ghStatus").textContent = ghLogin ? say("仅本次运行有效。","Signed in for this session.") :
-        say("评论、评分和推荐扩展需要登录。浏览和安装无需登录。","Sign in to comment, rate or recommend extensions.");
+        say("评论、评分和提交扩展需要登录。浏览和安装无需登录。","Sign in to comment, rate or submit extensions.");
       shop("ghInvite").textContent = say("本项目为开源项目，如果觉得不错，请给开发者点个 Star 吧～","Enjoy Lyrito? Star this open-source project on GitHub.");
       shop("ghStar").textContent = starred ? "★ Starred" : ghLogin ? "☆ Star" : "☆ GitHub ↗";
       shop("ghStar").disabled = starred;
