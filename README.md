@@ -43,7 +43,7 @@
 ## 架构一览
 
 ```text
-GitHub Actions (22:00 UTC)
+GitHub Actions (22:00 UTC+0)
   └─ Lyrito-Registry → upstream.json + cards.json
        └─ GitHub → Lyrito
 
@@ -115,7 +115,7 @@ lyrito agents --only-detected --json
 
 ### 3. 商店自动更新
 
-[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) 每天北京时间 06:00 从 5 个指定仓库采集真实工具，固定到具体提交。只收录带许可、文件完整且静态检查通过的文本包。按名称、内容摘要和相似度去重，MCP 仅允许指定远程服务。桌面端启动时在后台检查更新，成功后 6 小时内不重复请求，离线时沿用本地目录。静态检查无法保证远程服务的运行行为。
+[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) 每天 22:00（UTC+0） 从 5 个指定仓库采集真实工具，固定到具体提交。只收录带许可、文件完整且静态检查通过的文本包。按名称、内容摘要和相似度去重，MCP 仅允许指定远程服务。桌面端启动时在后台检查更新，成功后 6 小时内不重复请求，离线时沿用本地目录。静态检查无法保证远程服务的运行行为。
 
 ```powershell
 python -m registry.catalog  # Lyrito-Registry → data/upstream.json

@@ -1192,7 +1192,10 @@
             </svg>
             <span id="catalogTitle"></span>
           </h2>
-          <span id="feedNote" role="status"></span>
+          <div class="pick-tools">
+            <span id="feedNote" role="status"></span>
+            <button class="btn btn-ghost btn-sm" id="reshuffle" data-i18n="reshuffle" hidden></button>
+          </div>
         </div>
         <div id="catalogGrid" class="grid"></div>
         <button class="btn btn-sm" id="moreItems" hidden data-i18n="moreItems"></button>
@@ -1610,7 +1613,7 @@
       removeCancel:"close", settingsCancelBtn:"close", diffCancelBtn:"close",
       adjustReply:"adjustReply", replyBrief:"replyBrief", replyPlain:"replyPlain", replyList:"replyList", replyAsk:"replyAsk",
       chatToggle:"caret", doubao:"externalChat", deepseek:"externalChat", yuanbao:"externalChat",
-      backTop:"up", maskedToggle:"caret", cancelSpace:"close", sampleToggle:"caret", followToggle:"caret", fillExample:"plus", keepEditing:"create", discard:"trash", taskClose:"close", taskCopy:"copy", nextPicks:"rotateCw", refreshLibrary:"rotateCw", moreItems:"plus",
+      backTop:"up", maskedToggle:"caret", cancelSpace:"close", sampleToggle:"caret", followToggle:"caret", fillExample:"plus", keepEditing:"create", discard:"trash", taskClose:"close", taskCopy:"copy", nextPicks:"rotateCw", reshuffle:"rotateCw", refreshLibrary:"rotateCw", moreItems:"plus",
       createSpace:"plus", renameSpace:"create", deleteSpace:"trash", resetBtn:"close"
     })) {
       const button = document.getElementById(id);
@@ -1661,7 +1664,7 @@
         manualCopy:"按 {key} 复制选中的内容，再粘贴到 AI 对话框。", manualTouch:"长按选中的文字，点「复制」，再粘贴到 AI 对话框。",
         noTasks:"没有找到相关模板，换个关键词试试。", emptyTasks:"点击模板右上角的书签，就能在这里找到它。",
         market: "扩展商店",
-        savedItems: "我的收藏", shuffle: "随便逛逛", moreItems: "继续浏览",
+        savedItems: "我的收藏", shuffle: "随便逛逛", reshuffle: "换一批", moreItems: "继续浏览",
         bookmarkRemoved: "已取消收藏", undo: "撤销", bookmarkRestored: "已恢复收藏",
         saveItem: "收藏", unsaveItem: "取消收藏", explore: "继续探索", forYou: "猜你喜欢",
         becauseSaved: "与你收藏的扩展同类", savedEmpty: "还没有收藏。点击卡片右上角的书签，留着以后再看。",
@@ -1863,7 +1866,7 @@
         copiedTask:"Press {key} in your AI chat to paste. Review and send.", pasteTouch:"Touch and hold the chat input, tap Paste, then review and send.",
         manualCopy:"Press {key} to copy the selection, then paste into your AI chat.", manualTouch:"Touch and hold the selected text, tap Copy, then paste into your AI chat.",
         noTasks:"No templates found. Try another keyword.", emptyTasks:"Bookmark a template to find it here.",
-        savedItems: "Saved", shuffle: "Shuffle", moreItems: "Show more",
+        savedItems: "Saved", shuffle: "Shuffle", reshuffle: "Shuffle again", moreItems: "Show more",
         bookmarkRemoved: "Removed from saved", undo: "Undo", bookmarkRestored: "Restored to saved",
         saveItem: "Save", unsaveItem: "Remove from saved", explore: "Keep exploring", forYou: "For you",
         becauseSaved: "Similar to your saved extensions", savedEmpty: "Bookmark an extension to find it here later.",
@@ -3432,8 +3435,17 @@ ${saveButton(item)}
       }
     };
 
+    const batchSize = () => professional ? 12 : 16;
+    shop("reshuffle").onclick = () => {
+      feed = Storefront.reshuffle(feed, shown === feed.length ? Math.min(batchSize(), feed.length - 1) : shown);
+      shown = 0;
+      shop("catalogGrid").replaceChildren();
+      renderBatch();
+    };
+
     function renderBatch() {
-      const batch = feed.slice(shown, shown + (professional ? 12 : 16));
+      shop("reshuffle").hidden = filtering || mode !== "shuffle" || feed.length < 2;
+      const batch = feed.slice(shown, shown + batchSize());
       shop("catalogGrid").insertAdjacentHTML("beforeend", batch.map(i => {
         if (!professional) return taskCard(i);
         const similar = mode === "discover" && !filtering && interests.has(i.category) && !bookmarks.has(i.slug);
@@ -3507,6 +3519,7 @@ ${saveButton(item)}
       filtering = Boolean(q || format || security !== "PASS");
       shop("resetBtn").hidden = !filtering;
       shop("featuredSection").hidden = true;
+      shop("reshuffle").hidden = true;
       shop("moreItems").hidden = true;
       shop("catalogGrid").closest("section").hidden = false;
       shop("relatedTasks").hidden = true;

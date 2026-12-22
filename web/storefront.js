@@ -129,5 +129,18 @@ globalThis.Storefront = (() => {
     const match = /^https:\/\/github\.com\/([\w-]+)\/[\w.-]+(?:\/tree\/[a-f0-9]{40}\/.+|\/?)$/i.exec(i.repo_url);
     return {owner:match?.[1]};
   }
-  return {upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
+  function reshuffle(items, seen) {
+    const mix = list => {
+      for (let i = list.length - 1; i > 0; --i) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    };
+    const split = Math.max(0, seen);
+    const next = mix(items.slice(split)).concat(mix(items.slice(0, split)));
+    if (next.length > 1 && next[0] === items[0]) next.push(next.shift());
+    return next;
+  }
+  return {reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
 })();

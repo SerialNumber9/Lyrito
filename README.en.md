@@ -40,7 +40,7 @@ Plugins may require activation. MCP servers may require configuration or a resta
 ## Architecture Overview
 
 ```text
-GitHub Actions (22:00 UTC)
+GitHub Actions (22:00 UTC+0)
   └─ Lyrito-Registry → upstream.json + cards.json
        └─ GitHub → Lyrito
 

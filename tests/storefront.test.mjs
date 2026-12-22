@@ -145,3 +145,14 @@ test('publisher follows pinned repo while author follows the exact digest', () =
   assert.deepEqual(Storefront.origin({...item,version_digest:'changed'}),{publisher:'team'});
   Storefront.upstream.pop();
 });
+
+test('reshuffle preserves every item and prioritizes unseen cards', () => {
+  for (const size of [0, 1, 2, 13, 24, 159]) {
+    const items = Array.from({length:size}, (_, i) => i);
+    const seen = Math.min(size, 12);
+    const next = Storefront.reshuffle(items, seen);
+    assert.deepEqual(new Set(next), new Set(items));
+    if (size > 1) assert.notEqual(next[0], items[0]);
+    assert.ok(next.slice(0, size - seen).every(i => i >= seen));
+  }
+});

@@ -897,6 +897,21 @@ class StoreUI(unittest.TestCase):
         p.locator('.task').last.click()
         self.assertEqual(p.input_value('#manualText'), '')
 
+    def test_store_shuffle_again(self):
+        p = self.page
+        self.assertFalse(p.is_visible('#reshuffle'))
+        p.click('#browseModes [data-mode=shuffle]')
+        def slugs():
+            return p.locator('#catalogGrid .card').evaluate_all("cards => cards.map(c => c.dataset.plugin)")
+        before = slugs()
+        self.assertEqual(len(before), 12)
+        p.click('#reshuffle')
+        self.assertTrue(set(before).isdisjoint(slugs()))
+        p.click('#moreItems')
+        self.assertEqual(len(set(slugs())), 24)
+        p.click('#browseModes [data-mode=catalogTitle]')
+        self.assertFalse(p.is_visible('#reshuffle'))
+
     def test_install_and_feedback_in_flight(self):
         p = self.page
         p.click('#settingsBtn')
