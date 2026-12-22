@@ -1,34 +1,34 @@
 <div align="center">
 
-<img src="web/icon.svg" width="80" alt="">
+<img src="web/icon.svg" width="56" alt="">
 
 # Lyrito
 
-### An AI tool store for curious browsers
+### An AI tool store worth browsing
 
 [简体中文](README.md) · **English**
 
-**Daily picks** · **Source review** · **Local install checks**
+Explore daily picks for Skills, Plugins and MCP servers. Lyrito checks sources at intake and scans content locally before installation.
 
-[Quick Start](#quick-start) · [Key Features](#key-features) · [Formats & Agents](#supported-formats--local-agents) · [Safety checks](#safety-checks) · [CLI Contract](#lyrito-cli--exit-codes)
-
-</div>
-
-<div align="center">
+**[↓ Download for Windows](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [Quick Start](#quick-start) · [Safety checks](#safety-checks) · [Supported clients](#supported-formats--local-agents) · [Build from source](#build-from-source)
 
 ![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
 
+<img src="docs/storefront.gif" width="900" alt="Offline preview of daily picks, search for expo-overview and review of its source and scan results">
+
+<sub>Store preview · Browse picks → Search → Check the source and scan results</sub>
+
 </div>
 
-Browse today’s picks in Lyrito. You might come looking for spreadsheet help and leave with a way to find duplicates in thousands of photos.
+## Quick Start
 
-When something catches your eye, choose your AI client and install the Skill, Plugin or MCP server.
+1. [Download the latest Lyrito.exe](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe) or read the release notes on [GitHub Releases](https://github.com/SerialNumber9/Lyrito/releases/latest).
+2. Save `Lyrito.exe` in a permanent folder and double-click it. Windows needs WebView2. No installer or development tools are required.
+3. Browse today’s picks or open Settings to see which AI clients Lyrito detected.
 
-Lyrito checks sources and scans content during ingestion, then checks again locally before installation. Even a verified source can have a version blocked. [See what the checks cover](#safety-checks).
+If you use MCP, replace the executable in place when updating so its path stays the same.
 
-For example, install Find duplicate photos, select lyrito-duplicates in a new chat and choose a folder. It uses Python 3 to compare file contents and leaves the originals untouched.
-
-Plugins may require activation. MCP servers may require configuration or a restart. Opening the HTML file directly provides a read-only catalog preview.
+Installation writes local files. Plugins may need activation, and MCP servers may require configuration or a client restart.
 
 ## Key Features
 
@@ -105,16 +105,6 @@ Open **Settings → Safety checks** to refresh the list or scan local tools with
 File, network and command indicators are estimates based on static checks. MCP checks only cover connection settings. A clean result cannot guarantee runtime safety.
 
 To share policy between the desktop app and Python, point both at the same `LYRITO_DATA_DIR`. Keep `config/security.json` local. Set `require_signed` to true to allow only matching built-in packages and verified publishers. Python publisher verification requires `cryptography`. The desktop app only fetches advisories from Lyrito-Registry using a built-in URL and verification key. See the [feed repository](https://github.com/SerialNumber9/Lyrito-Registry) for the signed format.
-
-## Quick Start
-
-### Portable Windows app (recommended)
-
-1. [Download the latest Lyrito.exe](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe) or read the release notes on [GitHub Releases](https://github.com/SerialNumber9/Lyrito/releases/latest).
-2. Save `Lyrito.exe` in a permanent folder and double-click it. Windows needs WebView2. No installer or development tools are required.
-3. Browse today’s picks or open Settings to see which AI clients Lyrito detected.
-
-If you use MCP, replace the executable in place when updating so its path stays the same.
 
 ## Build from source
 
