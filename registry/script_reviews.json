@@ -1,0 +1,108 @@
+[
+  {
+    "repo_url": "https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/accessibility-engineering",
+    "version_digest": "7b0c44a22657d8c4cd1d935b265f52aaf8711750a8cc41dd07e8e5d664f9ffa5",
+    "scripts": [
+      "scripts/audit-a11y.sh"
+    ],
+    "risk": "sensitive",
+    "permissions": "Runs pinned @axe-core/cli@4.13.0 and pa11y@9.1.1 via npx --yes against user-supplied URL or file. Upstream disclosure: \"It runs both pinned tools, records their status and versions, and fails rather than reporting a clean result when either tool does not produce a valid report.\"",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/zenstory-ai/oh-story/tree/07f0475470d101f6d2d866b384a36dfd39eb5478/skills/story-publish",
+    "version_digest": "50a2e2cf08ee5d1ff287ab42f4b434f059fc7815674a61a78aa9200cae70f1dd",
+    "scripts": [
+      "scripts/check-publish-format.js"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/softaworks/agent-toolkit/tree/3027f20f3181758385a1bb8c022d4041dfb4de84/skills/daily-meeting-update",
+    "version_digest": "b2875f3e1e2d9b205f7c18040e0d97c809bba97543de5ad7cdd1699a0948a2df",
+    "scripts": [
+      "scripts/claude_digest.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/softaworks/agent-toolkit/tree/3027f20f3181758385a1bb8c022d4041dfb4de84/skills/dependency-updater",
+    "version_digest": "57b216cb6d256e04dc0890265e676826df3e4c54ea27bee28bbef1b75e88659f",
+    "scripts": [
+      "scripts/check-tool.sh",
+      "scripts/run-taze.sh"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/softaworks/agent-toolkit/tree/3027f20f3181758385a1bb8c022d4041dfb4de84/skills/plugin-forge",
+    "version_digest": "31fe9d6f5f2d49148a4a30493713c846b41af587a2cef1afbf73c97fb4d5a149",
+    "scripts": [
+      "scripts/bump_version.py",
+      "scripts/create_plugin.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/QoderAI/better-harness/tree/c6240a808923630db9d6397ced789eab509f0f66/skills/intent-correlation-analysis",
+    "version_digest": "c7546b28b32f04b78b22e0761e76ba5c3d7e361410a4bf72abf1ff0e036db09c",
+    "scripts": [
+      "scripts/validate-analysis.mjs"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/Nexting-ai/nexting/tree/3fdde696df81512db43c0b3696a7c2d3917ab24a/skills/nexting",
+    "version_digest": "aae436a62a7c260a9cbdcb70d8d795637595579a2e6bf855fec3adb2764317df",
+    "scripts": [
+      "install.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/microsoft/azure-skills/tree/c1ec25e7d32522928a97abf20247435bb4773378/skills/azure-quotas",
+    "version_digest": "d33b034eee252b3e152b8919438e3047b66e5b5a992eb6cfb1a9f1f13846756b",
+    "scripts": [
+      "scripts/check-quota.ps1",
+      "scripts/check-quota.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/microsoft/azure-skills/tree/c1ec25e7d32522928a97abf20247435bb4773378/skills/microsoft-foundry/models/deploy-model/capacity",
+    "version_digest": "adfd4cef30f52ee48c78c80cbb4ca8361cdeec0e26e84efe3ab96b096940a40a",
+    "scripts": [
+      "scripts/discover_and_rank.ps1",
+      "scripts/discover_and_rank.sh",
+      "scripts/query_capacity.ps1",
+      "scripts/query_capacity.sh"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/CreminiAI/skillpack/tree/13792e12e8392972f47e02f2695015da8e649467/skills/skillpack-creator",
+    "version_digest": "6d1eeec2af7c7bb59b23e52495b8693910ee0a114ddfe13e8efa2cd4ac184fe9",
+    "scripts": [
+      "scripts/scaffold_skillpack.py"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  }
+]
