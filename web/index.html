@@ -941,6 +941,12 @@
     .prefs-group .field { padding:20px; min-width:0; gap:10px }
     .prefs-group .field + .field { border-top:1px solid var(--border) }
     .prefs-group .field label { color:var(--text); font-size:.875rem }
+    #notices { margin-top:18px; font-size:.875rem }
+    #notices a { color:var(--muted); font-size:.8125rem }
+    #newsList:empty { display:none }
+    #newsList details { padding:12px 0; border-top:1px solid var(--border); overflow-wrap:anywhere }
+    #newsList summary { cursor:pointer }
+    #newsList code { color:var(--muted); user-select:text }
     #safetyOpen { margin:18px 20px 0 }
     #storageInfoBox { overflow-wrap:anywhere }
     @media(min-width:801px) {
@@ -1492,9 +1498,18 @@
       </div>
 
       </div>
-      <div class="prefs-group" id="prefsHelp" hidden>
+      <div id="prefsHelp" hidden>
+      <div class="prefs-group">
       <button class="btn" id="safetyOpen" hidden></button>
-      <div class="field"><p class="desc" data-i18n="toolHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml" target="_blank" rel="noopener noreferrer" data-i18n="toolIssue"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="toolNews"></a></div><p class="desc" data-i18n="appHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="appIssue"></a><a href="https://github.com/SerialNumber9/Lyrito/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="appPrivate"></a></div></div>
+      <div class="field"><p class="desc" data-i18n="toolHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml" target="_blank" rel="noopener noreferrer" data-i18n="toolIssue"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a></div><p class="desc" data-i18n="appHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="appIssue"></a><a href="https://github.com/SerialNumber9/Lyrito/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="appPrivate"></a></div></div>
+      </div>
+      <section class="prefs-group" id="notices">
+        <div class="field">
+          <div class="auditRow"><strong data-i18n="toolNews"></strong><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="newsWeb"></a></div>
+          <p class="desc" id="newsStatus" role="status"></p>
+          <div id="newsList"></div>
+        </div>
+      </section>
       </div>
       </div>
     </section>
@@ -1873,7 +1888,7 @@
         diffBuildWarn: "构建脚本警告：",
         settingsTitle: "设置", prefsHelp:"安全与反馈", prefsSync:"同步与存储", prefsSpaces:"空间与 Agent", prefsGeneral:"常规",
         toolHelp:"Skill、Plugin 或 MCP 有问题？请附上工具来源和版本指纹。漏洞细节请私密提交。",
-        toolIssue:"反馈工具问题", toolPrivate:"私密报告工具漏洞", toolNews:"插件安全公告",
+        toolIssue:"反馈工具问题", toolPrivate:"私密报告工具漏洞", toolNews:"插件安全公告", newsWeb:"查看原文 ↗",
         appHelp:"Lyrito 桌面端、CLI 或安装程序遇到问题？",
         appIssue:"反馈应用问题", appPrivate:"私密报告应用漏洞",
         settingLangLabel: "界面语言",
@@ -2076,7 +2091,7 @@
         diffBuildWarn: "Build script warnings: ",
         settingsTitle: "Settings", prefsHelp:"Safety & support", prefsSync:"Sync & storage", prefsSpaces:"Spaces & agents", prefsGeneral:"General",
         toolHelp:"Issue with a skill, plugin or MCP server? Include its source and version digest. Report vulnerabilities privately.",
-        toolIssue:"Report a tool issue", toolPrivate:"Report a tool vulnerability privately", toolNews:"Tool advisories",
+        toolIssue:"Report a tool issue", toolPrivate:"Report a tool vulnerability privately", toolNews:"Tool advisories", newsWeb:"View original ↗",
         appHelp:"Problem with the Lyrito desktop app, CLI or installer?",
         appIssue:"Report an app issue", appPrivate:"Report an app vulnerability privately",
         settingLangLabel: "Language",
@@ -2295,6 +2310,7 @@
       activeLang = resolveLang(langPref);
       updateAccount();
       if (hasDesktopBridge) safetyLabels();
+      else byId("newsStatus").textContent=say("请查看公告原文","Open the original advisories to read them.");
       if (previousLang !== activeLang) {
         renderInstallMessage();
         if (lastSync) renderSyncStatus(lastSync);
@@ -4145,6 +4161,38 @@ ${saveButton(item)}
         a.source==="bundled"?say("应用自带","Built in"):item?sourceLabel(item):"";
       return [identity,permissions(a.report)].filter(Boolean).join(" · ");
     }
+    function renderNotices(a){
+      const status=byId("newsStatus"), list=byId("newsList");
+      list.replaceChildren();
+      status.textContent=byId("feedStatus").textContent;
+      if(!a)return;
+      let revoked;
+      try { revoked=JSON.parse(a.config).revoked; } catch {}
+      if(!Array.isArray(revoked)){
+        status.textContent=say("暂时无法读取撤回名单","Withdrawal list unavailable");
+        return;
+      }
+      if(!a.version && a.offline)status.textContent=say("暂时无法获取公告","Advisories unavailable");
+      if(a.version && a.offline)status.textContent=say("更新失败，显示本机保存的第 "+a.version+" 期","Offline · Saved issue "+a.version);
+      if(!revoked.length){
+        if(a.version)status.textContent+=say(" · 暂无撤回记录"," · No withdrawals");
+        return;
+      }
+      const names=new Map();
+      for(const key of Object.keys(a.reports)){
+        const split=key.lastIndexOf(":"), digest=key.slice(split+1);
+        if(!names.has(digest))names.set(digest,[]);
+        names.get(digest).push(key.slice(0,split));
+      }
+      status.textContent+=say(" · 本机撤回名单共 "+revoked.length+" 个版本。若已安装，请在对应的 AI 工具中停用。"," · Local withdrawals: "+revoked.length+". Disable affected versions in your AI tool if installed.");
+      for(const digest of revoked){
+        const row=document.createElement("details"), title=document.createElement("summary"), code=document.createElement("code");
+        title.textContent=(names.get(digest)?.join(", ")||say("未知扩展","Unknown extension"))+" · "+digest.slice(0,12);
+        code.textContent="SHA-256 "+digest;
+        row.append(title,code);
+        list.append(row);
+      }
+    }
     function safetyLabels(){
       byId("safetyOpen").hidden=false;
       for(const [id,zh,en] of [
@@ -4157,6 +4205,7 @@ ${saveButton(item)}
       const a=safetyState;
       byId("feedRun").disabled=!a?.subscribed;
       byId("feedStatus").textContent=a===undefined?say("正在读取安全设置…","Loading safety settings…"):!a?say("未能读取安全设置","Safety settings unavailable"):a.offline?say("更新失败，仍在使用本机名单。","Update failed. Using the saved list."):a.subscribed?(a.version?say("已验证安全名单 · 第 "+a.version+" 期","Verified list · Version "+a.version):say("已开启安全更新，等待首次验证","Waiting for the first verified update")):say("仅使用本机名单，尚未订阅撤回通知。","Local list only. No withdrawal feed configured.");
+      renderNotices(a);
       const banner=byId("safetyAlert");
       banner.hidden=a===undefined || (!!a && !a.alerts?.length && !a.offline);
       banner.textContent=a?.alerts?.length?say("请在使用这些工具的应用中停用或移除它们，正在运行的工具不会自动停止。","Disable or remove these tools in their host apps. Running tools will not stop automatically. ")+a.alerts.join(" · "):byId("feedStatus").textContent;

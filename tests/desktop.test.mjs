@@ -96,6 +96,18 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   await page.click(".account-avatar");
   await page.waitForFunction(() => document.querySelector("#accountName").textContent === "test-user");
   assert.ok(await page.isVisible("#prefsGeneral"));
+  await page.click('[data-category="Help"]');
+  assert.ok(await page.isVisible("#notices"));
+  await page.evaluate(() => renderNotices({version:1,offline:true,config:'{"revoked":[]}'}));
+  assert.match(await text("newsStatus"), /第 1 期.*暂无撤回/);
+  await page.evaluate(() => {
+    const hash="a".repeat(64);
+    renderNotices({version:2,reports:{["example:"+hash]:{}},config:JSON.stringify({revoked:[hash]})});
+  });
+  await page.click("#newsList summary");
+  assert.match(await text("newsList"), /example.*a{64}/s);
+  await page.click('[data-category="General"]');
+  assert.ok(await page.isHidden("#notices"));
   assert.match(await page.getAttribute("#accountAvatar","src"), /test-user/);
   await page.click("#accountBtn");
   assert.ok(await page.isHidden("#accountAvatar"));
