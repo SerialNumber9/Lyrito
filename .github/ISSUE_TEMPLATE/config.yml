@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Skill、Plugin、MCP 和目录问题
+    url: https://github.com/SerialNumber9/Lyrito-Registry/issues/new/choose
+    about: 前往对应仓库提交 / Report in the appropriate repository
+  - name: 私密报告插件漏洞 / Report a tool vulnerability
+    url: https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new
+    about: Skill、Plugin、MCP 或目录安全问题
+  - name: 私密报告应用漏洞 / Report an app vulnerability
+    url: https://github.com/SerialNumber9/Lyrito/security/advisories/new
+    about: Lyrito 桌面端、CLI 或安装器安全问题

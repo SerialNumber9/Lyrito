@@ -1,0 +1,3964 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lyrito</title>
+  <style>
+    :root {
+      /* Soft dark palette */
+      --bg: #212121;
+      --surface: #212121;
+      --surface-alt: #2d2d2d;
+      --surface-hover: #373737;
+      --topbar-bg: rgba(15, 19, 27, 0.84);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f5f5f5;
+      --muted: #b1b1b1;
+      --accent: #f2f2f2;
+      --accent-hover: #dcdcdc;
+      --accent-soft: rgba(91, 157, 255, 0.14);
+      --pass: #34d399;
+      --pass-soft: rgba(52, 211, 153, 0.12);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.12);
+      --block: #f87171;
+      --block-soft: rgba(248, 113, 113, 0.12);
+      --code-bg: #191919;
+      --code-text: #dedede;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.34);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.48);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        /* Warm off-white light palette */
+        --bg: #f3f5f9;
+        --surface: #fbfcfe;
+        --surface-alt: #edf1f7;
+        --surface-hover: #e5ebf4;
+        --topbar-bg: rgba(243, 245, 249, 0.86);
+        --border: rgba(27, 36, 50, 0.10);
+        --border-strong: rgba(27, 36, 50, 0.18);
+        --text: #161e2b;
+        --muted: #5d6c84;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: rgba(37, 99, 235, 0.10);
+        --pass: #047857;
+        --pass-soft: rgba(5, 150, 105, 0.10);
+        --warn: #b45309;
+        --warn-soft: rgba(180, 83, 9, 0.10);
+        --block: #dc2626;
+        --block-soft: rgba(220, 38, 38, 0.10);
+        --code-bg: #eef2f8;
+        --code-text: #1e429f;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.08);
+        --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.14);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-padding-top:60px }
+    html.large-text { font-size:118.75% }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* Minimalist SVG icon utility */
+    .ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ico-xs { width: 12px; height: 12px; stroke-width: 1.8; }
+    .ico-sm { width: 14px; height: 14px; }
+    .ico-lg { width: 18px; height: 18px; }
+
+    /* Unified Integrated Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 54px;
+      padding: 0 14px 0 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 14px;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      background: url("./icon.svg") center / contain no-repeat;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .brand-name {
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.6875rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    /* Integrated Command Search Capsule */
+    .search-shell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 4px 3px 10px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .search-shell:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-shell .ico { color: var(--muted); }
+    .search-shell input {
+      flex: 1 1 auto;
+      min-width: 80px;
+      border: none;
+      background: transparent;
+      padding: 5px 4px;
+      font-size: 0.8125rem;
+      color: var(--text);
+      outline: none;
+    }
+    .search-shell input::placeholder { color: var(--muted); }
+    .shell-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .search-shell select {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
+    }
+    .search-shell select:hover, .search-shell select:focus {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+    [hidden] { display: none !important; }
+    .search-go {
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .search-go:hover {
+      background: var(--accent);
+      color: #f8fbff;
+    }
+
+    /* Topbar Right Controls + Window Controls */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .space-row { display: flex; gap: 6px; align-items: center; }
+    .space-row > :first-child { flex: 1; min-width: 0; }
+    #spaceEditor { font-size: 0.8125rem; line-height: 1.5; }
+    #spaceEditor p { margin: 4px 0 8px; overflow-wrap: anywhere; }
+    #spaceError, #deleteSpace { color: var(--danger, #d14545); }
+    #spaceEditor[hidden], #spaceName[hidden], #spaceActions[hidden] { display: none; }
+
+    .icon-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .icon-btn.only-icon {
+      width: 32px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .win-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+    .win-controls {
+      display: none;
+      align-items: center;
+      gap: 2px;
+    }
+    .win-controls.visible { display: inline-flex; }
+    .win-btn {
+      width: 32px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .win-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .win-btn.close:hover { background: #e11d48; color: #ffffff; }
+
+    /* Shared form controls */
+    input, select, button {
+      font-family: inherit;
+    }
+    .ctrl-input, .ctrl-select, .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.78125rem;
+      transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+    .ctrl-input:focus, .ctrl-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #f8fbff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border-radius: 7px;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    /* Main Container & Compact Strips */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 24px 44px;
+    }
+    .strip-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .strip {
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+    .strip-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .strip-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .agent-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .agent-pill {
+      font-size: 0.71875rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .agent-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.45;
+    }
+    .agent-pill.on {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: var(--pass-soft);
+      color: var(--pass);
+    }
+    .agent-pill.on .dot { opacity: 1; }
+
+    .feedback-banner {
+      display: none;
+      padding: 10px 14px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(91, 157, 255, 0.35);
+      border-radius: var(--radius-md);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Section Headings */
+    section { margin-bottom: 30px; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 0.96875rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-title .ico { color: var(--accent); }
+    .slot-title {
+      font-size: 0.78125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 16px 0 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.01em;
+    }
+
+    /* Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .card:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .card-title {
+      font-weight: 650;
+      font-size: 0.90625rem;
+      letter-spacing: -0.01em;
+    }
+    .desc {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 0;
+      line-height: 1.55;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.71875rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge.PASS { color: var(--pass); background: var(--pass-soft); border-color: rgba(52, 211, 153, 0.25); }
+    .badge.WARN { color: var(--warn); background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.28); }
+    .badge.BLOCK { color: var(--block); background: var(--block-soft); border-color: rgba(248, 113, 113, 0.28); }
+    .badge.INFO { color: var(--accent); background: var(--accent-soft); border-color: rgba(91, 157, 255, 0.28); }
+
+    .pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.6875rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .cmd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.6875rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 7px;
+      color: var(--code-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 100%;
+    }
+
+    /* Lockfile Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .lock-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+    .lock-table th, .lock-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .lock-table tr:last-child td { border-bottom: none; }
+    .lock-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.71875rem;
+      background: var(--surface-alt);
+    }
+    .lock-table tbody tr:hover { background: var(--surface-hover); }
+    .warn-list {
+      margin-top: 4px;
+      font-size: 0.6875rem;
+      color: var(--warn);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.78125rem;
+      max-width: min(480px, calc(100vw - 40px));
+      overflow-wrap: anywhere;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+    }
+
+    #toastUndo { flex-shrink:0 }
+    .toast:has(#toastUndo:not([hidden])) { right:50%; transform:translateX(50%); width:max-content }
+    .toast:has(#toastUndo[hidden]) {pointer-events:none}
+    @media (min-width:801px) {
+      .toast {
+        top:5px; bottom:auto; right:50%; transform:translateX(50%);
+        width:max-content; max-width:min(480px,calc(100vw - 560px));
+        min-height:38px; padding:3px 12px; border-color:var(--border); box-shadow:var(--shadow-sm);
+      }
+      .toast > svg {flex-shrink:0}
+    }
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 20, 0.58);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 0.96875rem;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .diff-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.71875rem;
+      color: var(--code-text);
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Desktop workspace */
+    :root {
+      color-scheme: dark;
+      --rail: #191919;
+      --border: #ffffff1c;
+      --border-strong: #ffffff38;
+      --accent-soft: #ffffff10;
+      --topbar-bg: var(--bg);
+      --shadow-sm: none;
+      --inverse: #171717;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg: #fff;
+        --surface: #fff;
+        --rail: #f7f7f7;
+        --surface-alt: #f3f3f3;
+        --surface-hover: #eaeaea;
+        --text: #202020;
+        --muted: #656565;
+        --border: #00000018;
+        --border-strong: #00000032;
+        --accent: #222;
+        --accent-hover: #383838;
+        --accent-soft: #00000008;
+        --inverse: white;
+        --code-bg: #f6f6f6;
+        --code-text: #444;
+      }
+    }
+    .brand-sub { display: none; }
+    .topbar { height: 50px; padding-left: 16px; }
+    .container { display: grid; grid-template-columns: 232px minmax(0,1fr); padding: 0; max-width: none; }
+    .strip-stack {
+      background: var(--rail);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 50px;
+      height: calc(100dvh - 50px);
+      overflow: auto;
+      margin: 0;
+      padding: 20px 14px;
+      gap: 18px;
+    }
+    .strip-stack .strip, .strip-stack .strip-group {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      min-width: 0;
+    }
+    .strip { padding: 0; background: none; border: none; gap: 20px; }
+    .strip .btn { background: transparent; border-color: transparent; justify-content: flex-start; text-align: left; }
+    .strip .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: transparent; }
+    .strip-label { overflow-wrap: anywhere; padding: 0 6px; }
+    .strip input, .strip select { min-width: 0; width: 100%; background: var(--surface); }
+    .agent-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+    .agent-pill, .agent-pill.on {
+      color: var(--muted);
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      font-size: 0.8125rem;
+      gap: 10px;
+    }
+    .agent-pill.on { color: var(--text); }
+    .agent-pill.on .dot { background: var(--pass); }
+    #syncBar { border-top: 1px solid var(--border); padding-top: 18px; border-radius: 0; gap: 8px; }
+    main { min-width: 0; width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px clamp(24px,4vw,60px); }
+    h1 { font-size: 1.625rem; letter-spacing: -.03em; font-weight: 600; margin: 0 0 20px; }
+    .search-shell { padding: 7px 8px 7px 16px; border-radius: 16px; box-shadow: 0 2px 7px #00000008; margin-bottom: 32px; }
+    .search-shell input { font-size: 0.875rem; }
+    .search-go, .btn-sm { border-radius: 20px; }
+    .btn-primary, .search-go:hover { color: var(--inverse); }
+    .sec-title { font-size: 1.0625rem; font-weight: 600; }
+    .slot-title { margin: 8px 0 12px; }
+    .grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 12px; margin-bottom: 18px; }
+    .card { min-width: 0; padding: 18px; border-radius: 16px; overflow-wrap: anywhere; }
+    .card:hover { transform: none; box-shadow: none; }
+    .card-title { font-size: 1rem; font-weight: 600; }
+    .desc { font-size: 0.8125rem; }
+    .meta .pill, .badge.PASS { background: none; border: none; padding: 0; }
+    .meta { gap: 6px 14px; }
+    .actions { border: none; gap: 4px; }
+    .actions .btn:not(.btn-primary) { border-color: transparent; color: var(--muted); }
+    /* Keep commands on their own track below the shared action row. */
+    .grid > .card {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .card > :not(:first-child) { margin-top: 10px; }
+    .actions { justify-content: flex-end; container-type:inline-size; }
+    @container (max-width: 21rem) {
+      .actions .btn { padding-inline:6px; gap:4px; }
+    }
+    @container (max-width: 25rem) {
+      .actions [data-feedback] { width:32px; height:32px; justify-content:center; }
+      .actions [data-feedback] span { display:none; }
+    }
+    .cli-toggle {
+      margin-right: auto;
+      padding: 6px 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .cli-toggle { display:inline-flex; align-items:center; gap:3px; }
+    .cli-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+    .cmd[hidden] { display: none; }
+    .cmd { display:flex; align-items:flex-start; gap:6px; white-space:normal; }
+    .cmd code { flex:1; min-width:0; user-select:all; font:inherit; padding-top:4px; }
+    .cmd button { flex:none; padding:4px; border-radius:6px; }
+    .feedback-banner { margin-bottom: 16px; }
+    #lockTableWrap { overflow-x: auto; }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 206px minmax(0,1fr); }
+      main { padding: 24px 18px; }
+      .grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr)); }
+    }
+    @media (max-width: 800px) {
+      .container { display: flex; flex-direction: column-reverse; }
+      .strip-stack { position: static; height: auto; }
+      .search-shell { flex-wrap: wrap; }
+      .search-shell input { flex-basis: 80%; }
+      .shell-divider, .brand-name { display: none; }
+    }
+
+    [hidden] {display:none!important}
+    #sideNav {display:grid;gap:3px}
+    #sideNav .strip-label {margin:10px 0 4px}
+    #sideNav button {width:100%;justify-content:flex-start;background:transparent;border:0;border-radius:10px;padding:9px 12px}
+    #sideNav button:hover,#sideNav button.selected {background:var(--surface-hover)}
+    #sideNav button.selected {font-weight:600}
+    .libraryTools,.libraryItem {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .libraryTools input {flex:1;min-width:140px}
+    .libraryItem {border-top:1px solid var(--border);padding:14px 0;font-size:0.875rem}
+    .libraryItem div {flex:1;min-width:160px;overflow-wrap:anywhere}
+    .libraryItem small {display:block;color:var(--muted);margin-top:5px;user-select:text}
+    #libraryCount {margin:18px 0;color:var(--muted);font-size:0.8125rem}
+    #settingsBtn {
+      margin-top:auto; flex:none; justify-content:flex-start; gap:10px;
+      padding:10px 12px; background:transparent; border:none; border-radius:10px;
+    }
+    #settingsBtn:hover { background:var(--surface-hover) }
+    #targetAgent { border-radius:11px; padding:9px 11px; cursor:pointer; font-size:0.8125rem }
+    #targetAgent:hover { background:var(--surface-hover) }
+    @supports (appearance:base-select) {
+      select, select::picker(select) { appearance:base-select }
+      select { align-items:center; gap:6px; cursor:pointer }
+      select::picker-icon {
+        content:""; flex:none; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
+        transform:rotate(45deg); margin:-3px 3px 0 auto;
+      }
+      select:open::picker-icon { transform:rotate(225deg); margin-top:3px }
+      select::picker(select) {
+        padding:5px; margin-block:5px; min-width:anchor-size(width); max-height:min(360px,55vh);
+        background:var(--surface); color:var(--text); border:1px solid var(--border);
+        border-radius:14px; box-shadow:0 6px 24px #0002; overflow:auto;
+      }
+      select option { overflow-wrap:anywhere; padding:9px 10px; gap:9px; border-radius:9px; cursor:pointer; font-size:0.8125rem }
+      #targetAgent option::before {
+        content:""; width:6px; height:6px; border-radius:50%; background:var(--muted); opacity:.5;
+      }
+      #targetAgent option.detected::before { background:var(--pass); opacity:1 }
+      select option::checkmark { order:1; margin-left:auto; font-weight:600 }
+      select option:checked { background:var(--rail); font-weight:500 }
+      select option:hover, select option:focus-visible { background:var(--surface-hover) }
+    }
+    .browse-row { display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-bottom:12px }
+    .browse-row button,.save-item { background:none; border:0; font:inherit; font-size:0.8125rem; color:var(--muted); padding:7px 12px; border-radius:20px; cursor:pointer }
+    .browse-row button:hover,.save-item:hover { background:var(--surface-hover); color:var(--text) }
+    .browse-row button[aria-pressed=true] { background:var(--text); color:var(--surface) }
+    #topics { margin-bottom:24px; gap:7px }
+    #topics button { border:1px solid var(--border); padding:5px 11px; font-size:0.75rem }
+    #topics button,#browseModes button { display:inline-flex; align-items:center; gap:5px }
+    .save-item { display:inline-flex; padding:5px; margin:-3px -4px 0 0 }
+    .save-item[aria-pressed=true] { color:var(--text) }
+    .save-item[aria-pressed=true] svg { fill:currentColor }
+    .card-head .badge { margin-left:auto; flex-shrink:0 }
+    .why { display:block; font-size:0.75rem; font-weight:400; color:var(--muted); margin-top:4px }
+    #moreItems { margin:14px auto; display:flex }
+    #featuredSlots { grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)) }
+    #browseModes { margin-top:16px }
+    #browseModes:empty, #topics:empty { display:none }
+    body.professional .search-shell { margin-bottom:20px }
+    @media (max-width:1160px) {
+      #browseModes button,#topics button { padding-inline:7px }
+      #browseModes { gap:2px }
+    }
+    @media (min-width:801px) and (max-width:1040px) {
+      html.large-text:lang(en) #browseModes button {padding-inline:4px;gap:3px}
+    }
+    #relatedList {display:flex;flex-wrap:wrap;gap:10px}
+    #relatedList button {white-space:normal;text-align:left;min-height:40px}
+    #feedNote { font-size:0.75rem; color:var(--muted) }
+    body:not(.professional) :is(#sideNav,.strip-stack > .strip,.search-shell select,.shell-divider,#postInstallFeedback,#searchBtn svg),
+    body.professional #scenes, #settingsModal:not(.advanced) .field:has(#settingProfile,#agentSummary,#settingManifest,#storageInfoBox,#breakerStatusText) { display:none!important }
+    #scenes svg { width:17px; height:17px }
+    [data-star][aria-pressed=true] svg { fill:currentColor }
+    .task .save-item { padding:8px; margin:-6px -6px 0 0 }
+    .task .save-item svg { width:16px; height:16px }
+    .task footer .btn { gap:7px; padding:7px 12px }
+    .task footer svg { width:14px; height:14px }
+    #scenes { display:grid; gap:4px }
+    #scenes button { justify-content:flex-start; border:0; background:transparent; padding:10px 14px; gap:12px }
+    #scenes button:hover,#scenes [aria-pressed=true] { background:var(--surface-hover); font-weight:600 }
+    #scenes .strip-label { margin:16px 14px 6px }
+    .grid > .task { grid-row:span 3; padding:20px; cursor:pointer }
+    #catalogGrid > .task:only-child { max-width:480px }
+    .task .card-head { justify-content:space-between }
+    .task .desc { line-height:1.7; color:var(--muted); margin-bottom:8px }
+    .task footer { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:0.75rem }
+    .pick-tools {display:flex;align-items:center;gap:2px}
+    .pick-tools:has(#nextPicks[hidden]) {display:none}
+    #prevPicks {padding-inline:7px}
+    #featuredSlots .task { background:var(--rail); border-color:transparent }
+    #settingsModal .modal { overflow:hidden }
+    .settings-body { overflow:auto; overscroll-behavior:contain; display:grid; gap:16px; padding:3px 10px 3px 3px; margin:0 -10px 0 -3px }
+    .size-label { display:inline-flex; align-items:center; gap:7px }
+    #settingsModal .mode-switch { cursor:pointer; justify-content:space-between; font-size:0.875rem; color:var(--text); font-weight:600 }
+    #modeHelp { margin:0 }
+    .mode-switch input { appearance:none; border-radius:18px; width:36px; height:21px; margin:0; cursor:pointer; background:#999 }
+    .mode-switch input::before { display:block; content:""; width:15px; height:15px; border-radius:50%; margin:3px; background:white }
+    .mode-switch input:checked { background:var(--text) }
+    .mode-switch input:checked::before { transform:translateX(15px); background:var(--surface) }
+    .mode-switch input:focus-visible { outline:2px solid var(--text); outline-offset:2px }
+    #diffModal,#removalDialog,#taskDialog { margin:auto; padding:0; border:0; background:transparent; color:var(--text); width:min(520px,92vw) }
+    #diffModal .modal,#removalDialog .modal { overflow-wrap:anywhere }
+    #diffModal p,#removalDialog p { margin:0; font-size:0.875rem; line-height:1.65 }
+    #removalDialog footer {display:flex;gap:8px;justify-content:flex-end}
+    #removeConfirm {color:var(--block);background:var(--block-soft)}
+    #diffModal::backdrop,#removalDialog::backdrop,#taskDialog::backdrop { background:#0005; backdrop-filter:blur(4px) }
+    #taskDialog textarea { font:inherit; line-height:1.6; resize:vertical; width:100%; min-height:96px }
+    #taskDialog p,#modeHelp { font-size:0.8125rem; color:var(--muted); line-height:1.6 }
+    #taskTitle { flex:1; overflow-wrap:anywhere }
+    #taskBookmark { display:flex }
+    #taskBookmark button { margin:0; padding:8px }
+    #taskClose { flex:none }
+    #fillExample { flex-shrink:0 }
+    #exampleReference {margin:0;user-select:text}
+    #taskQuestion {flex:1;min-width:0;overflow-wrap:anywhere}
+    #replyOptions {display:flex;gap:6px;flex-wrap:wrap}
+    #replyOptions button {padding-inline:9px;transition:none}
+    @media(max-width:520px) {
+      #replyOptions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+      #replyOptions button {white-space:normal;min-height:36px}
+    }
+    #replyOptions [aria-pressed=true] {color:var(--surface);background:var(--text)}
+    #adjustReply[aria-expanded=true] {background:var(--surface-alt)}
+    #taskDialog .task-row { display:flex; align-items:center; justify-content:space-between; gap:8px }
+    #taskDialog [hidden] { display:none }
+    #taskDialog textarea { flex:none }
+    /* Keep the heading and controls in place as examples and options unfold. */
+    #taskDialog { --task-top:clamp(5dvh,50dvh - 280px,25dvh); margin-block:var(--task-top) 0 }
+    #taskDialog .modal { gap:10px; max-height:calc(95dvh - var(--task-top)); overscroll-behavior:contain; scroll-padding-block:14px }
+    #taskDialog details summary {
+      display:flex;align-items:center;gap:5px;cursor:pointer;font-size:0.8125rem;padding:6px 0;list-style:none
+    }
+    #taskDialog summary::-webkit-details-marker {display:none}
+    #taskDialog details[open] summary svg {transform:rotate(90deg)}
+    #taskDialog details small {display:block;color:var(--muted);line-height:1.5}
+    #maskedText {overflow-wrap:anywhere;max-height:10em;overflow:auto}
+    #exampleReference, #previewText, #maskedText {white-space:pre-wrap;background:var(--surface-alt);padding:10px 12px;border-radius:10px}
+    #taskDialog details p {margin:6px 0;user-select:text}
+    #chatLinks { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 }
+    #chatLinks .btn { min-height:34px; padding:5px 9px; flex:auto }
+    #chatLinks svg { width:14px; height:14px }
+    #followCopy {flex:none}
+    #protectRow { display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:10px; background:var(--surface-alt); cursor:pointer; font-size:0.8125rem; line-height:1.5 }
+    #protectRow span { flex:1 }
+    #protectRow input { accent-color:var(--text); width:17px; height:17px; margin:0; cursor:pointer }
+    #taskHint { margin:0; max-width:29em }
+    #taskCopy { flex:none }
+    #taskDialog .modal-head { margin-bottom:4px }
+    @media (min-height:420px) {
+      #taskDialog .modal { padding-top:0; scroll-padding-top:78px }
+      #taskDialog .modal-head {
+        position:sticky; top:0; z-index:2; padding:16px 0 10px; margin-bottom:-6px;
+        background:var(--surface)
+      }
+    }
+    body:not(.professional) #pageMarket h1 { margin-bottom:5px }
+    #taskIntro { text-wrap:balance; font-size:0.8125rem; color:var(--muted); margin:0 0 18px; line-height:1.6 }
+    .professional #taskIntro { display:none }
+    body:not(.professional) .search-shell { margin-bottom:18px }
+    body:not(.professional) .search-shell:has(#resetBtn:not([hidden])) #searchBtn { display:none }
+    .task .reason { display:inline-flex; align-items:center; gap:5px }
+    .task .reason svg { width:13px; height:13px }
+    .task:focus-within { border-color:var(--muted) }
+    .task:hover { border-color:var(--muted) }
+    #featuredSlots .task:hover { border-color:var(--muted) }
+    @media(max-width:800px) {
+      body:not(.professional) .container {display:flex;flex-direction:column}
+      body:not(.professional) .strip-stack {position:relative;top:auto;height:auto;padding:6px 8px;gap:0}
+      #scenes {display:flex;flex-wrap:wrap;gap:3px}
+      #scenes button {white-space:nowrap;justify-content:center;gap:5px;padding:5px;flex:1 0 auto}
+      #scenes button:nth-child(-n+3) {flex:1 0 calc((100% - 54px) / 3)}
+      #scenes [data-mode=shuffle] {margin-right:45px}
+      #scenes .strip-label {display:none}
+      #scenes button:nth-child(n+5) svg {display:none}
+      body:not(.professional) #settingsBtn {position:absolute;right:8px;top:6px;margin:0;width:40px;justify-content:center;padding:0}
+      body:not(.professional) #settingsBtn .btn-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      .brand-name {display:inline}
+      body:not(.professional) .search-shell {flex-wrap:nowrap;gap:6px}
+      body:not(.professional) .search-shell input {flex:1 1 0;min-width:0;font-size:1rem}
+      body:not(.professional) .search-go {min-height:34px}
+      body:not(.professional) #pageMarket h1 {font-size:clamp(21px,6.6vw,26px)}
+      #scenes button,.task footer .btn,#settingsBtn {min-height:40px}
+      .task [data-save] {min-width:40px;min-height:40px}
+    }
+    @media(max-width:520px) {
+      #scenes button {font-size:0.75rem;padding-inline:3px}
+      #scenes button svg {width:14px;height:14px}
+      #taskDialog .modal {padding-inline:16px;padding-bottom:16px}
+      #taskDialog .modal-head {gap:4px}
+      #taskDialog #taskClose {width:36px;padding:0;justify-content:center}
+      #taskClose span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      #taskTitle,#taskQuestion {text-wrap:balance}
+      #taskDialog .task-row {flex-wrap:wrap}
+      #taskDialog :is(#copyRow,#discardRow) {justify-content:flex-end}
+      #taskDialog .task-row p {flex-basis:100%;margin:0}
+      #taskDialog .btn {min-height:36px}
+      #taskDialog #taskCopy {width:100%}
+      #taskDialog textarea {min-height:82px}
+      #taskDialog #taskInstruction {height:86px}
+    }
+    body.professional:not(.technical) .card :is(.meta .pill:not(:first-child),[data-feedback]) { display:none }
+    .card-footer {grid-row:5;min-width:0}
+    .card-footer .cmd {margin-top:10px;overflow-wrap:anywhere}
+    body.professional:not(.technical) .card .actions { justify-content:flex-end }
+      #safetyDialog { width:min(520px,92vw); max-height:80vh; padding:22px; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:auto }
+    #safetyDialog::backdrop,#pluginDialog::backdrop { background:#0005 }
+    [data-plugin] {cursor:pointer}
+    .pluginTitle {font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+    [data-plugin]:hover .pluginTitle {text-decoration:underline;text-underline-offset:3px}
+    .credit,.rating {display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+    .rating {color:var(--text);font-weight:500}
+    .rating svg {width:14px;height:14px}
+    #pluginDialog {margin:auto;padding:0;border:0;border-radius:var(--radius-lg);background:transparent;color:var(--text);width:min(520px,92vw);overflow-wrap:anywhere;user-select:text}
+    #pluginFacts {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;font-size:.83rem;margin:0}
+    #pluginFacts dt {color:var(--muted)}
+    #pluginFacts dd {margin:0}
+    #safetyDialog header,.auditRow { display:flex; gap:12px; justify-content:space-between; align-items:center }
+    .auditRow { border-top:1px solid var(--border); padding:12px 0; overflow-wrap:anywhere }
+    .auditNote,#safetyDialog p { font-size:.83rem; color:var(--muted); line-height:1.6; margin:6px 0 }
+    #safetyDialog details { margin:16px 0; font-size:.875rem }
+    #safetyDialog textarea { box-sizing:border-box; width:100%; background:transparent; color:inherit; border:1px solid var(--border); border-radius:10px; padding:10px }
+    #safetyAlert { padding:12px; border:1px solid currentColor; border-radius:12px; overflow-wrap:anywhere }
+  .supportLinks { display:flex; flex-wrap:wrap; gap:6px 16px; margin:8px 0; font-size:13px }
+    .supportLinks a { color:inherit; text-decoration:underline; text-underline-offset:4px }
+    </style>
+</head>
+<body>
+  <!-- Unified Integrated Top Bar -->
+  <header class="topbar" data-tauri-drag-region>
+    <div class="topbar-left" data-tauri-drag-region>
+      <div class="brand-mark" data-tauri-drag-region aria-hidden="true"></div>
+      <div class="brand-text" data-tauri-drag-region>
+        <span class="brand-name" data-tauri-drag-region>Lyrito</span>
+        <span class="brand-sub" id="subtitleText" data-tauri-drag-region>插件市场</span>
+      </div>
+    </div>
+
+    <div class="topbar-right" data-tauri-drag-region>
+      <button class="btn btn-ghost btn-sm" id="backTop" data-i18n="backTop" hidden></button>
+      <div class="win-controls" id="winControls">
+        <span class="win-sep"></span>
+        <button class="win-btn" id="winMinBtn" aria-label="Minimize" data-aria-label="minimize">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
+        </button>
+        <button class="win-btn" id="winMaxBtn" aria-label="Maximize" data-aria-label="maximize">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /></svg>
+        </button>
+        <button class="win-btn close" id="winCloseBtn" aria-label="Close" data-aria-label="close">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="strip-stack">
+      <nav id="scenes"></nav>
+      <nav id="sideNav">
+        <span class="strip-label" data-i18n="discover"></span>
+        <button class="btn" id="navMarket"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-6h14l2 6v2H3zM5 12v8h14v-8M10 20v-5h4v5"/></svg><span data-i18n="market"></span></button>
+        <span class="strip-label" data-i18n="manageLocal"></span>
+        <button class="btn" id="navLibrary"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3z"/></svg><span data-i18n="library"></span></button>
+        <button class="btn" id="navLocks"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span data-i18n="spaceItems"></span></button>
+        <span class="strip-label" data-i18n="systemTools"></span>
+        <button class="btn" id="navTools"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 0 1 15-4l3 3m0-6v6h-6M21 14a9 9 0 0 1-15 4l-3-3m0 6v-6h6"/></svg><span data-i18n="maintenance"></span></button>
+      </nav>
+      <!-- Local Agents Strip -->
+      <div class="strip">
+        <div class="strip-group">
+          <label for="targetAgent" class="strip-label">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+              <path d="m8 10 2.5 2L8 14M13 14h3" />
+            </svg>
+            <span id="targetAgentLabel" data-i18n="targetAgent">安装到</span>
+          </label>
+          <select id="targetAgent" class="ctrl-select"></select>
+        </div>
+      </div>
+
+      <button id="settingsBtn" class="btn" title="Settings" data-title="settings">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+        </svg>
+        <span class="btn-label" data-i18n="settings">设置</span>
+      </button>
+    </aside>
+
+    <main tabindex="-1"><div id="safetyAlert" role="alert" hidden></div>
+      <div id="pageMarket">
+      <h1 data-i18n="market">扩展商店</h1>
+      <p id="taskIntro" data-i18n="taskIntro"></p>
+      <!-- 1-Second Post-Install Feedback Banner -->
+      <div class="feedback-banner" id="postInstallFeedback">
+        <span id="postInstallMsg" style="font-size:0.78125rem;"></span>
+        <div class="strip-group">
+          <button class="btn btn-sm btn-primary" id="quickPassBtn">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10v11M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+            </svg>
+            <span class="btn-label" data-i18n="quickPass">可用</span>
+          </button>
+          <button class="btn btn-sm" id="quickFailBtn">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 14V3M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" />
+            </svg>
+            <span class="btn-label" data-i18n="quickFail">不可用</span>
+          </button>
+          <button class="btn btn-sm btn-ghost" id="dismissFbBtn">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <span class="btn-label" data-i18n="dismiss">关闭</span>
+          </button>
+        </div>
+      </div>
+
+    <div class="search-shell">
+      <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input id="q" enterkeyhint="search" maxlength="256" placeholder="搜索插件..." />
+      <span class="shell-divider"></span>
+      <select id="format" aria-label="Format" data-aria-label="format">
+        <option value="" id="fmtAll">全部格式</option>
+        <option value="skill_md">Skill</option>
+        <option value="mcp_json">MCP</option>
+        <option value="agent_plugin_v1">Plugin</option>
+        <option value="dsh_bundle">DSH Bundle</option>
+      </select>
+      <span class="shell-divider"></span>
+      <select id="security" aria-label="Security" data-aria-label="security">
+        <option value="PASS" id="secPass">仅看已通过</option>
+        <option value="" id="secAll">全部状态</option>
+        <option value="WARN" data-i18n="WARN">警告</option>
+        <option value="BLOCK" data-i18n="BLOCK">已拦截</option>
+      </select>
+      <button id="searchBtn" class="search-go">
+        <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M7 12h10M10 18h4" />
+        </svg>
+        <span class="btn-label" data-i18n="filter">筛选</span>
+      </button>
+      <button id="resetBtn" class="search-go" data-i18n="resetFilters" hidden>重置</button>
+    </div>
+
+
+      <nav class="browse-row" id="browseModes"></nav>
+      <div class="browse-row" id="topics"></div>
+      <section id="featuredSection" hidden>
+        <div class="sec-head">
+          <h2 class="sec-title">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+              <path d="M19 3v3M20.5 4.5h-3M5 17v3M6.5 18.5h-3" />
+            </svg>
+            <span id="featuredDate">今日精选</span>
+          </h2>
+          <div class="pick-tools">
+            <button class="btn btn-ghost btn-sm" id="prevPicks" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
+            <button class="btn btn-ghost btn-sm" id="nextPicks" data-i18n="nextPicks" hidden></button>
+          </div>
+        </div>
+        <div id="featuredSlots" aria-live="polite" class="grid"></div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <h2 class="sec-title">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span id="catalogTitle"></span>
+          </h2>
+          <span id="feedNote" role="status"></span>
+        </div>
+        <div id="catalogGrid" class="grid"></div>
+        <button class="btn btn-sm" id="moreItems" hidden data-i18n="moreItems"></button>
+      </section>
+
+      <section id="relatedTasks" hidden>
+        <div class="sec-head"><h2 class="sec-title" data-i18n="nextSteps"></h2></div>
+        <div id="relatedList"></div>
+      </section>
+      </div>
+      <section id="pageTools" hidden>
+        <h1 data-i18n="maintenance"></h1>
+      <!-- Sync & Cache Strip (Desktop Tauri only) -->
+      <div class="strip" style="flex-direction:column;align-items:stretch" id="syncBar">
+        <div class="strip-group" style="flex:1 1 auto;">
+          <label class="strip-label" for="manifestUrl">
+          <svg class="ico ico-sm" style="color:var(--muted);" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10Z" />
+          </svg>
+            <span data-i18n="syncSource">同步源</span>
+          </label>
+          <input id="manifestUrl" class="ctrl-input" style="width:100%;" placeholder="清单地址" />
+          <button id="syncBtn" class="btn btn-sm">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16" />
+              <path d="M21 21v-5h-5" />
+            </svg>
+            <span class="btn-label" data-i18n="syncBtn">同步插件目录</span>
+          </button>
+          <button id="pruneCacheBtn" class="btn btn-sm">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            </svg>
+            <span class="btn-label" data-i18n="pruneCacheBtn">清理无用缓存</span>
+          </button>
+        </div>
+        <div class="strip-group">
+          <span id="cacheStatus" class="strip-label"></span>
+          <span id="syncStatus" class="strip-label"></span>
+        </div>
+      </div>
+
+
+      </section>
+      <section id="pageLibrary" hidden>
+        <div class="sec-head"><h1 data-i18n="library"></h1><button class="btn btn-sm" id="refreshLibrary" data-i18n="rescan"></button></div>
+        <div class="libraryTools">
+          <input class="ctrl-input" id="libraryQuery" data-aria-label="findLocal">
+          <select class="ctrl-select" id="libraryKind" data-aria-label="format">
+            <option value="" data-i18n="allKinds"></option><option>Skill</option><option>Plugin</option><option>MCP</option>
+          </select>
+          <select class="ctrl-select" id="libraryAgent" data-aria-label="allAgents"></select>
+          <label><input type="checkbox" id="onlyStars"> <span data-i18n="favorites"></span></label>
+        </div>
+        <div id="libraryCount" role="status"></div>
+        <div id="libraryList"></div>
+      </section>
+      <section id="pageLocks" hidden>
+        <h1 data-i18n="spaceItems"></h1>
+          <button id="scanLocalBtn" class="btn btn-sm">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span class="btn-label" data-i18n="importSpace">扫描本地插件</span>
+          </button>
+
+        <div class="sec-head">
+          <h2 class="sec-title">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <span id="lockTitle">已安装的插件</span>
+          </h2>
+        </div>
+        <div id="lockTableWrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status">
+    <svg class="ico ico-sm" style="color:var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v4M12 16h.01" />
+    </svg>
+    <span id="toastMsg"></span>
+    <button id="toastUndo" class="btn btn-sm" hidden></button>
+  </div>
+
+  <!-- Diff Review Modal -->
+  <dialog id="diffModal" aria-labelledby="diffModalTitle" aria-describedby="diffHelp">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>
+          <svg class="ico" style="color:var(--warn);" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="6" cy="6" r="2.5" />
+            <circle cx="18" cy="18" r="2.5" />
+            <path d="M6 8.5V16a2 2 0 0 0 2 2h7.5M15 6h3a2 2 0 0 1 2 2v5" />
+          </svg>
+          <span id="diffModalTitle">查看版本变更</span>
+        </h3>
+        <button class="btn btn-sm btn-ghost" id="diffCloseIcon" aria-label="Close" data-aria-label="close">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div id="diffModalBody" class="diff-box"></div>
+      <p id="diffHelp" data-i18n="diffHelp"></p>
+      <div id="diffModalWarnings" class="warn-list" role="alert"></div>
+      <p id="diffError" role="alert" hidden></p>
+      <div class="strip-group" style="justify-content:flex-end;">
+        <button id="diffCancelBtn" autofocus class="btn btn-sm" data-i18n="diffCancel"></button>
+        <button id="diffConfirmBtn" class="btn btn-sm btn-primary">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
+          <span class="btn-label" data-i18n="diffConfirm">确认升级</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="removalDialog" aria-labelledby="removalTitle" aria-describedby="removalBody">
+    <form method="dialog" class="modal">
+      <div class="modal-head"><h3 id="removalTitle"></h3></div>
+      <p id="removalBody"></p>
+      <p id="removalLocation" class="desc"></p>
+      <p id="removalNote" class="desc" hidden></p>
+      <footer>
+        <button id="removeCancel" class="btn" value="cancel" autofocus data-i18n="cancel"></button>
+        <button class="btn" id="removeConfirm" value="confirm"></button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="pluginDialog" aria-labelledby="pluginTitle">
+    <div class="modal">
+      <div class="modal-head"><h3 id="pluginTitle"></h3><form method="dialog"><button class="btn btn-sm" id="pluginClose"></button></form></div>
+      <p class="desc" id="pluginDescription"></p>
+      <dl id="pluginFacts"></dl>
+      <p class="desc" id="pluginExplanation"></p>
+      <p class="desc" data-i18n="toolHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml" target="_blank" rel="noopener noreferrer" data-i18n="toolIssue"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="toolNews"></a></div>
+    </div>
+  </dialog>
+  <dialog id="taskDialog" aria-labelledby="taskTitle">
+    <div class="modal">
+      <div class="modal-head"><h3 id="taskTitle"></h3><span id="taskBookmark"></span><button class="btn btn-sm" id="taskClose" data-i18n="close"></button></div>
+      <p id="taskSaveError" role="alert" hidden></p>
+      <div class="task-row">
+        <label for="taskInstruction" data-i18n="instruction"></label>
+        <button class="btn btn-sm btn-ghost" id="adjustReply" aria-expanded="false" aria-controls="replyOptions" data-i18n="adjustReply"></button>
+      </div>
+      <div id="replyOptions" role="group" aria-labelledby="adjustReply" hidden>
+        <button class="btn btn-sm" id="replyBrief" data-i18n="replyBrief" aria-pressed="false"></button>
+        <button class="btn btn-sm" id="replyPlain" data-i18n="replyPlain" aria-pressed="false"></button>
+        <button class="btn btn-sm" id="replyList" data-i18n="replyList" aria-pressed="false"></button>
+        <button class="btn btn-sm" id="replyAsk" data-i18n="replyAsk" aria-pressed="false"></button>
+      </div>
+      <textarea class="ctrl-input" id="taskInstruction" rows="3"></textarea>
+      <div class="task-row">
+        <label for="taskInput" id="taskQuestion"></label>
+        <button class="btn btn-sm" id="fillExample" data-i18n="fillExample"></button>
+      </div>
+      <p id="exampleReference" hidden></p>
+      <textarea class="ctrl-input" id="taskInput" rows="4" autofocus></textarea>
+      <label id="protectRow" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+        <span id="protectLabel"></span><input id="protectCopy" type="checkbox" checked>
+      </label>
+      <details id="maskedPreview" hidden>
+        <summary id="maskedToggle" data-i18n="maskedToggle"></summary>
+        <p id="maskedText"></p>
+      </details>
+      <textarea class="ctrl-input" id="manualText" hidden readonly aria-labelledby="taskHint"></textarea>
+      <div class="task-row" id="copyRow">
+        <p id="taskHint" role="status"></p>
+        <button class="btn btn-primary" id="taskCopy" data-i18n="copyTask"></button>
+      </div>
+      <details id="sampleResult" hidden>
+        <summary id="sampleToggle" data-i18n="previewTitle"></summary>
+        <p id="previewText"></p>
+        <small data-i18n="previewNote"></small>
+      </details>
+      <details id="openChat" hidden>
+        <summary id="chatToggle" data-i18n="chatTitle"></summary>
+        <small data-i18n="chatHint"></small>
+        <div id="chatLinks">
+          <button class="btn btn-sm" id="doubao" data-i18n="doubao"></button>
+          <button class="btn btn-sm" id="deepseek" data-i18n="deepseek"></button>
+          <button class="btn btn-sm" id="yuanbao" data-i18n="yuanbao"></button>
+        </div>
+        <small id="chatError" hidden role="status"></small>
+      </details>
+      <details id="followUp" hidden>
+        <summary id="followToggle" data-i18n="followTitle"></summary>
+        <div class="task-row">
+          <p id="followText"></p>
+          <button class="btn btn-sm" id="followCopy"></button>
+        </div>
+        <p role="status" id="followStatus" hidden></p>
+      </details>
+      <div class="task-row" id="discardRow" hidden>
+        <p role="alert" data-i18n="unsent"></p>
+        <button class="btn btn-sm" id="keepEditing" data-i18n="keepEditing"></button>
+        <button class="btn btn-sm" id="discard" data-i18n="discard"></button>
+      </div>
+    </div>
+  </dialog>
+  <!-- Settings Modal -->
+  <dialog id="safetyDialog" aria-labelledby="safetyTitle">
+    <header><strong id="safetyTitle"></strong><form method="dialog"><button class="btn btn-sm" id="safetyClose"></button></form></header>
+    <div class="supportLinks"><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="toolNews"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a></div>
+    <p id="feedStatus"></p>
+    <button class="btn btn-sm" id="healthRun"></button>
+    <button class="btn btn-sm" id="feedRun"></button>
+    <details><summary id="trustTitle"></summary><p id="trustHint"></p>
+      <textarea rows="10" spellcheck="false" aria-labelledby="trustTitle" id="trustConfig"></textarea>
+      <button class="btn btn-sm" id="trustSave"></button>
+    </details>
+    <p id="safetyMessage" role="status"></p><div id="healthList"></div>
+  </dialog>
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>
+          <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+          <span id="settingsTitle" data-i18n="settingsTitle">设置</span>
+        </h3>
+        <button class="btn btn-sm btn-ghost" id="settingsCloseIcon" aria-label="Close" data-aria-label="close">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+
+      <div class="settings-body"><button class="btn" id="safetyOpen" hidden></button>
+      <div class="field"><p class="desc" data-i18n="toolHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml" target="_blank" rel="noopener noreferrer" data-i18n="toolIssue"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="toolNews"></a></div><p class="desc" data-i18n="appHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="appIssue"></a><a href="https://github.com/SerialNumber9/Lyrito/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="appPrivate"></a></div></div>
+      <div class="field">
+        <label class="mode-switch">
+          <span class="size-label">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 8 4l6 15M4 14h8m3 5 3.5-9L22 19m-5.5-3h4"/></svg>
+            <span data-i18n="largeText"></span>
+          </span>
+          <input type="checkbox" id="largeText" role="switch">
+        </label>
+      </div>
+      <div class="field">
+        <label class="mode-switch"><span data-i18n="professional"></span><input type="checkbox" id="proMode" role="switch" aria-describedby="modeHelp"></label>
+        <p id="modeHelp" data-i18n="modeHelp"></p>
+      </div>
+      <div class="field">
+        <label for="settingLang">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+          </svg>
+          <span id="settingLangLabel" data-i18n="settingLangLabel">界面语言</span>
+        </label>
+        <select id="settingLang" class="ctrl-select">
+          <option value="system" id="langOptSystem">跟随系统</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="settingProfile">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+            <path d="m3 12 9 4.5 9-4.5" />
+          </svg>
+          <span id="settingProfileLabel" data-i18n="settingProfileLabel">当前空间</span>
+        </label>
+        <div class="space-row" id="spaceActions">
+          <select id="settingProfile" class="ctrl-select"></select>
+          <button class="btn btn-sm" id="createSpace" data-i18n="createSpace">新建</button>
+          <button class="btn btn-sm" id="renameSpace" data-i18n="renameSpace">重命名</button>
+          <button class="btn btn-sm" id="deleteSpace" data-i18n="deleteSpace">删除</button>
+        </div>
+        <div id="spaceEditor" hidden>
+          <p id="spacePrompt"></p>
+          <div class="space-row">
+            <input id="spaceName" class="ctrl-input" maxlength="40" data-aria-label="spaceName" />
+            <button class="btn btn-sm" id="cancelSpace" data-i18n="cancel">取消</button>
+            <button class="btn btn-sm btn-primary" id="confirmSpace"></button>
+          </div>
+          <p id="spaceError" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="space-row">
+          <span class="strip-label" id="agentSummary" aria-live="polite">正在查找本机 Agent…</span>
+          <button id="refreshAgentsBtn" class="btn btn-sm">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            <span class="btn-label" data-i18n="redetect">重新检测</span>
+          </button>
+        </div>
+        <div class="agent-pills" id="agentPills"></div>
+      </div>
+
+      <div class="field">
+        <label for="settingManifest">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10Z" />
+          </svg>
+          <span id="settingManifestLabel" data-i18n="settingManifestLabel">同步清单地址（index-manifest.json）</span>
+        </label>
+        <input id="settingManifest" class="ctrl-input" placeholder="https://.../v1/index-manifest.json" />
+      </div>
+
+      <div class="field" id="storageField" style="display:none;">
+        <label>
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="6" rx="2" />
+            <rect x="3" y="14" width="18" height="6" rx="2" />
+            <path d="M7 7h.01M7 17h.01" />
+          </svg>
+          <span id="storageLabel" data-i18n="storageLabel">存储目录</span>
+        </label>
+        <div id="storageInfoBox" class="diff-box"></div>
+      </div>
+
+      <div class="field" id="breakerField" style="display:none;">
+        <label>
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 12h-4l-3 7-6-14-3 7H2" />
+          </svg>
+          <span id="breakerLabel" data-i18n="breakerLabel">同步保护状态</span>
+        </label>
+        <div class="strip-group" style="justify-content:space-between;">
+          <span id="breakerStatusText" style="font-size:0.75rem;color:var(--muted);"></span>
+          <button id="resetBreakerBtn" class="btn btn-sm">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span class="btn-label" data-i18n="resetBreaker">重置保护状态</span>
+          </button>
+        </div>
+      </div>
+
+      </div>
+      <div class="strip-group" style="justify-content:flex-end;">
+        <button id="settingsCancelBtn" class="btn btn-sm" data-i18n="cancel"></button>
+        <button id="settingsSaveBtn" class="btn btn-sm btn-primary">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
+          <span class="btn-label" data-i18n="save">保存设置</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="storefront.js"></script>
+  <script src="daybook.js"></script>
+  <script>
+    var safetyState;
+    /* Minimalist SVG icon helper for dynamic templates */
+    const lineIcon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    const SVG_ICONS = {
+      up: lineIcon("M5 11l7-7 7 7M12 4v16"),
+      eye: lineIcon("M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"),
+      externalChat: lineIcon("M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"),
+      ship: lineIcon("M8 10C11 5 15 3 21 3c0 6-2 10-7 13ZM8 10H3l4-4h4M14 16v5l4-4v-4M8 16l-5 5m12-13 1 1"),
+      analyze: lineIcon("M3 3v18h18M8 16v-5m5 5V5m5 11V8"),
+      design: lineIcon("M3 4h18v16H3zM3 9h18M9 9v11"),
+      automate: lineIcon("M3 3h7v7H3zM14 14h7v7h-7zM6 10v5a3 3 0 0 0 3 3h5"),
+      inspect: lineIcon("M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5M7 11l2 2 5-5"),
+      adjustReply: lineIcon("M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"),
+      replyBrief: lineIcon("M4 6h16M4 12h10M4 18h5"),
+      replyPlain: lineIcon("M20 12a7 7 0 0 1-7 7H9l-5 3 1-6A8 8 0 1 1 20 12ZM9 10h6m-6 4h3"),
+      replyList: lineIcon("M4 6h1m-1 6h1m-1 6h1M9 6h11M9 12h11M9 18h11"),
+      replyAsk: lineIcon("M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01"),
+      caret: lineIcon("m9 6 6 6-6 6"),
+      catalogTitle: lineIcon("M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"),
+      discover: lineIcon("M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10ZM19 2v5m-2.5-2.5h5"),
+      savedItems: lineIcon("M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5Z"),
+      undo: lineIcon("M9 4 3 10l6 6M3 10h12a6 6 0 0 1 0 12h-3"),
+      shuffle: lineIcon("M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"),
+      office: lineIcon("M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3"),
+      create: lineIcon("M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M9 15l1-4 9-9 3 3-9 9Z"),
+      study: lineIcon("M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14"),
+      life: lineIcon("M3 10l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z"),
+      shop: lineIcon("M3 10l2-7h14l2 7a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM4 13v8h16v-8M3 10h18"),
+      copy: lineIcon("M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM4 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"),
+      arrow: lineIcon("M4 12h16m-7-7 7 7-7 7"),
+      close: lineIcon("M6 6l12 12M6 18 18 6"),
+      plus: lineIcon("M4 12h16M12 4v16"),
+      folder: lineIcon("M2 7a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 11h20"),
+      shieldCheck: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>`,
+      alertTriangle: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="m10.3 3.8-7.4 13A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-3.2l-7.4-13a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>`,
+      shieldOff: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/></svg>`,
+      star: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>`,
+      box: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>`,
+      tag: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v7l9 9 9-9-9-9Z"/><circle cx="7.5" cy="7.5" r="1"/></svg>`,
+      hash: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></svg>`,
+      checkCircle: `<svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>`,
+      bolt: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>`,
+      thumbUp: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M7 10v11M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>`,
+      thumbDown: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M17 14V3M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>`,
+      flame: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3c2 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4.5 2.5-6 0 2 1 3 2 3 .5-2.5 0-5 .5-7Z"/></svg>`,
+      gem: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 4h12l4 5-10 12L2 9l4-5Z"/><path d="M2 9h20M12 21 8 9l4-5 4 5-4 12Z"/></svg>`,
+      rotateCw: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>`,
+      pause: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>`,
+      play: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4Z"/></svg>`,
+      gitDiff: `<svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V16a2 2 0 0 0 2 2h7.5M15 6h3a2 2 0 0 1 2 2v5"/></svg>`,
+      trash: `<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`,
+      cpu: `<svg class="ico ico-xs" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`
+    };
+
+    for (const [id, icon] of Object.entries({
+      removeCancel:"close", settingsCancelBtn:"close", diffCancelBtn:"close",
+      adjustReply:"adjustReply", replyBrief:"replyBrief", replyPlain:"replyPlain", replyList:"replyList", replyAsk:"replyAsk",
+      chatToggle:"caret", doubao:"externalChat", deepseek:"externalChat", yuanbao:"externalChat",
+      backTop:"up", maskedToggle:"caret", cancelSpace:"close", sampleToggle:"caret", followToggle:"caret", fillExample:"plus", keepEditing:"create", discard:"trash", taskClose:"close", taskCopy:"copy", nextPicks:"rotateCw", refreshLibrary:"rotateCw", moreItems:"plus",
+      createSpace:"plus", renameSpace:"create", deleteSpace:"trash", resetBtn:"close"
+    })) {
+      const button = document.getElementById(id);
+      const label = document.createElement("span");
+      label.dataset.i18n = button.dataset.i18n;
+      delete button.dataset.i18n;
+      button.replaceChildren(label);
+      button.insertAdjacentHTML("afterbegin",SVG_ICONS[icon]);
+    }
+
+    const backTop = document.getElementById("backTop");
+    function updateBackTop() {
+      const hide = window.scrollY < 300;
+      if (backTop.hidden !== hide) backTop.hidden = hide;
+    }
+    window.addEventListener("scroll", updateBackTop, {passive:true});
+    window.addEventListener("pageshow", updateBackTop);
+    backTop.addEventListener("click", () => {
+      window.scrollTo(0, 0);
+      document.querySelector("main").focus({preventScroll:true});
+    });
+
+    function securityIcon(status) {
+      if (status === "PASS") return SVG_ICONS.shieldCheck;
+      if (status === "WARN") return SVG_ICONS.alertTriangle;
+      if (status === "BLOCK") return SVG_ICONS.shieldOff;
+      return SVG_ICONS.checkCircle;
+    }
+
+    const I18N = {
+      "zh-CN": {
+        largeText:"大字模式", professional:"显示技术详情", modeHelp:"在工具卡片中显示命令行、版本摘要和仓库信息。",
+        taskIntro:"选个模板，填好内容，复制给常用的 AI。", relatedTask:"根据收藏推荐", clearSearch:"清空",
+        homeTitle:"今天想让 AI 帮你做什么？", taskSearch:"试试周报、旅行、小红书", shortSearch:"试试周报、旅行", searchLabel:"搜索模板", findTask:"搜索",
+        appNav:"功能导航", sceneTitle:"使用场景", taskHome:"为你推荐", tryTask:"使用模板", instruction:"给 AI 的要求", examplePrefix:"例如：", emptyHint:"现在只会复制要求。填材料时请删掉敏感信息。", exampleHint:"会一起复制要求和示例。你也可以换成自己的内容。", notesHint:"只会复制你填的材料，请先删掉敏感信息。", blankHint:"先写下要求或填入材料。",
+        adjustReply:"回答方式",replyBrief:"简短些",replyPlain:"通俗些",replyList:"分条写",replyAsk:"先问我",
+        replyBriefText:"请尽量简短，保留关键信息。",replyPlainText:"请用日常用语解释，少用专业术语。",
+        replyListText:"请分条列出要点，每条只说一件事。",replyAskText:"如果缺少关键信息，请先问我，等我补充后再回答。",
+        previewTitle:"看看示例回答", previewNote:"仅展示预写的片段，实际回答以你使用的 AI 为准。", fillExample:"填入示例", showExample:"看示例", hideExample:"收起示例", removeExample:"清除示例", copyDone:"已复制", noteLabel:"我的材料：", unsent:"修改还没复制，关闭后会丢失。", keepEditing:"继续编辑", discard:"放弃修改", discardExit:"放弃并退出",
+        chatTitle:"打开 AI 网页版", chatHint:"会在浏览器中打开，请自己粘贴并发送。", chatError:"未能打开网页，请用浏览器访问 {url}",
+        doubao:"豆包", deepseek:"DeepSeek", yuanbao:"腾讯元宝",
+        starterTasks:"可以从这些模板开始", nextSteps:"你可能还需要", followTitle:"收到回答后，还可以这样追问", followCopy:"复制追问",
+        maskedToggle:"预览隐藏后的内容",unmaskedHint:"已取消隐藏，复制时会保留原文中的个人信息。",
+        protectLabel:"复制时隐藏疑似个人信息（{count} 处）", protectedCopy:"已隐藏识别到的内容。粘贴后请检查，再发送。", checkCopy:"请检查姓名、地址等信息。编辑框里的原文不会改变。",
+        copyTask:"复制到剪贴板", copyHint:"会一起复制要求和材料。请先删掉敏感信息。",
+        manualFollow:"请把下方的追问粘贴到刚才的 AI 对话里。", followCopied:"已复制追问，请粘贴到刚才的 AI 对话里。",
+        copiedTask:"在 AI 对话框按 {key} 粘贴，检查后发送。", pasteTouch:"长按 AI 输入框，选择「粘贴」，检查后发送。",
+        manualCopy:"按 {key} 复制选中的内容，再粘贴到 AI 对话框。", manualTouch:"长按选中的文字，点「复制」，再粘贴到 AI 对话框。",
+        noTasks:"没有找到相关模板，换个关键词试试。", emptyTasks:"点击模板右上角的书签，就能在这里找到它。",
+        market: "扩展商店",
+        savedItems: "我的收藏", shuffle: "随便逛逛", moreItems: "继续浏览",
+        bookmarkRemoved: "已取消收藏", undo: "撤销", bookmarkRestored: "已恢复收藏",
+        saveItem: "收藏", unsaveItem: "取消收藏", explore: "继续探索", forYou: "猜你喜欢",
+        becauseSaved: "与你收藏的扩展同类", savedEmpty: "还没有收藏。点击卡片右上角的书签，留着以后再看。",
+        noCompatible: "当前没有适合这个 Agent 的推荐，可以去「全部」看看。",
+        photos:"整理照片", files:"整理文件", meetings:"开会与日程", business:"小店经营", ship: "开发与发布", analyze: "处理表格", design: "界面设计", automate: "工作自动化",
+        write: "写作与研究", inspect: "测试与排错", bookmarkError: "无法保存收藏，请检查本地存储权限。",
+        forgetLocal: "移出空间",
+        forgetPrompt: "从「{profile}」移除 {slug} 的管理记录？本地文件会保留。",
+        uninstallPrompt: "将删除 {agent} 中 {slug} 的安装目录及其内容，并移除「{profile}」中的管理记录。此操作无法撤销。",
+        discover: "探索",
+        manageLocal: "本地管理",
+        systemTools: "系统",
+        library: "本地扩展",
+        spaceItems: "当前空间",
+        maintenance: "同步与缓存",
+        rescan: "重新扫描",
+        findLocal: "搜索名称、Agent 或路径",
+        allKinds: "全部类型",
+        allAgents: "全部 Agent",
+        favorites: "收藏",
+        reveal: "打开目录",
+        cached: "缓存",
+        itemCount: "共 {n} 项",
+        scanning: "正在扫描本地扩展…",
+        importSpace: "扫描并导入当前空间",
+        shared: "共享",
+        noItems: "未找到匹配的扩展",
+        command: "安装命令", copyCommand:"复制安装命令", selectCommand:"已选中命令，请手动复制。",
+        subtitle: "插件市场",
+        searchPlaceholder: "想做什么？试试照片查重、账单、发货…",
+        fmtAll: "全部格式",
+        secPass: "仅看已通过",
+        secAll: "全部状态",
+        filter: "搜索",
+        resetFilters: "重置",
+        saveError: "设置保存失败",
+        searchError: "搜索失败",
+        searching: "正在搜索…",
+        settings: "设置",
+        detecting: "正在查找本机 Agent…",
+        detectFailed: "无法检测本机 Agent",
+        detectedSummary: "已找到 {n}/{total} 个 Agent",
+        detectedTag: "（已找到）",
+        targetAgent: "安装到",
+        redetect: "重新检测",
+        syncSource: "同步源",
+        manifestPlaceholder: "清单地址",
+        syncBtn: "同步插件目录",
+        scanLocalBtn: "扫描本地插件",
+        pruneCacheBtn: "清理无用缓存",
+        quickPass: "可用",
+        quickFail: "不可用",
+        dismiss: "关闭",
+        backTop:"回到顶部", prevPicks:"上一组", nextPicks:"换一组", featuredTitle: "今日精选",
+        featuredTitleDate: "今日精选 · {date}",
+        catalogTitle: "全部",
+        noMatches: "没有找到匹配的插件",
+        slotTrending: "人气上升",
+        slotHiddenGem: "小众精选",
+        slotFresh: "最近通过审核",
+        noSamples: "暂无反馈",
+        passRate: "成功率 {pct}%（{count} 次反馈）",
+        installing:"安装中…", oneClickInstall: "一键安装",
+        unsupported: "暂不支持", incompatibleAgent: "当前 Agent 不支持此格式",
+        blockedInstallTip: "此插件未通过安全检查，无法安装",
+        lockTitle: "插件版本锁定 · {profile}（预设：{preset}）",
+        lockEmpty: "当前空间还没有锁定版本的插件。",
+        lockReadFail: "无法读取版本锁定文件：{err}",
+        thPlugin: "插件",
+        thPin: "锁定版本",
+        thRemote: "最新版本",
+        thStatus: "状态",
+        thActions: "操作",
+        restartBadge: "需要重启",
+        moreWarnings: "（另有 {n} 条警告）",
+        pause: "暂停",
+        enable: "启用",
+        reviewDiff: "查看更新",
+        uninstall: "卸载",
+        cacheSummary: "缓存占用 {bytes}（共 {count} 项）{orphan}",
+        cacheOrphan: " · 可清理 {n} 项",
+        diffTitle: "查看版本变更 · {slug}",
+        diffCancel: "取消",
+        diffConfirm: "更新版本记录",
+        diffHelp: "确认后会更新当前空间的版本记录并启用此项。要更新本机文件，请在商店重新安装。",
+        diffMissing: "暂时没有新版信息，请先同步。",
+        diffBlocked: "新版本未通过安全检查，无法升级。",
+        diffBuildWarn: "构建脚本警告：",
+        settingsTitle: "设置",
+        toolHelp:"Skill、Plugin 或 MCP 有问题？请附上工具来源和版本指纹。漏洞细节请私密提交。",
+        toolIssue:"反馈工具问题", toolPrivate:"私密报告工具漏洞", toolNews:"插件安全公告",
+        appHelp:"Lyrito 桌面端、CLI 或安装程序遇到问题？",
+        appIssue:"反馈应用问题", appPrivate:"私密报告应用漏洞",
+        settingLangLabel: "界面语言",
+        langSystem: "跟随系统",
+        settingProfileLabel: "当前空间",
+        defaultSpace: "默认空间",
+        createSpace: "新建",
+        renameSpace: "重命名",
+        deleteSpace: "删除",
+        spaceName: "空间名称",
+        createPrompt: "创建空间后，点击“保存”切换到新空间。",
+        renamePrompt: "重命名“{name}”后立即生效。",
+        deletePrompt: "确定删除“{name}”吗？记录将移至 deleted-profiles 备份目录，已安装的插件会保留。",
+        invalidSpaceName: "请输入 1 到 40 个字符的空间名称。",
+        duplicateSpace: "该空间名称已被使用。",
+        invalidProfile: "空间不存在或无法修改。",
+        confirmDeletion: "确认删除",
+        settingManifestLabel: "同步清单地址（index-manifest.json）",
+        storageLabel: "存储目录",
+        explicit_flag: "启动参数指定的目录",
+        env_override: "环境变量指定的目录",
+        portable: "便携模式",
+        os_default: "系统默认目录",
+        breakerLabel: "同步保护状态",
+        resetBreaker: "重置保护状态",
+        save: "保存设置",
+        cancel: "取消",
+        savedToast: "设置已保存",
+        sessionSettings: "浏览器限制了存储，设置仅在本次打开期间生效",
+        breakerResetToast: "已重置同步保护，允许重新连接",
+        toggledToast: "{state} {slug}",
+        enabledWord: "已启用",
+        pausedWord: "已暂停",
+        upgradedToast: "已更新 {slug} 的版本记录",
+        upgradeFail: "版本记录更新失败：{err}",
+        uninstalledToast: "已卸载 {slug}{dir}{hint}",
+        uninstallFail: "卸载失败：{err}",
+        verifyAgent: "旧记录未保存安装位置。请核对侧栏选择的目标应用，避免误删同名插件。",
+        mcpRemains: "已合并到应用中的 MCP 配置会保留，请按需手动移除。",
+        INSTALL_TARGET_CHANGED: "安装位置或记录已变更。请重新打开当前空间并核对目标应用。",
+        INSTALL_DIRECTORY_UNAVAILABLE: "安装目录不存在或是链接。已保留记录，请检查安装位置。",
+        restartHint: "（重启安装到 后生效）",
+        installedToast: "已为 {agent} 安装 {slug}，安装目录：{dir}{extra}",
+        installFail: "安装失败：{err}",
+        postInstallMsg: "已为 {agent} 安装 {slug}（#{digest}）{hint}。使用后请告诉我们，插件能正常工作吗？",
+        feedbackToast: "已收到反馈：{outcome}（权重 {weight}）",
+        feedbackFail: "提交反馈失败：{err}",
+        selectAgentFirst: "请先选择安装到",
+        needManifestUrl: "请输入同步清单地址（index-manifest.json）",
+        syncDesktopOnly: "请使用桌面应用或 lyrito 同步插件目录",
+        scanDesktopOnly: "请使用桌面应用或运行 lyrito scan-local 扫描本地插件",
+        pruneDesktopOnly: "请使用桌面应用或运行 lyrito cache prune 清理无用缓存",
+        syncTtlSkip: "最近 6 小时内已检查过更新，本次跳过同步",
+        sync304: "插件目录已是最新版本",
+        syncOffline: "无法连接，正在使用只读缓存。{warn}",
+        syncOk: "已同步至 {rev} · 新下载 {fetched} 项，复用缓存 {reused} 项{extra}",
+        syncSameOrigin: "已拦截 {n} 个跨域请求",
+        syncInvalid: "已跳过 {n} 个无效条目",
+        syncPausedToast: "以下插件的安全状态有变，已暂停使用，请确认：{list}",
+        syncFail: "同步失败：{err}",
+        scanOkToast: "已扫描本地技能和插件，并更新当前空间的版本锁定文件",
+        scanFail: "扫描本地插件失败：{err}",
+        pruneOkToast: "已清理 {n} 项无用缓存，释放 {bytes}",
+        pruneFail: "清理缓存失败：{err}",
+        opFail: "操作失败：{err}",
+        mergedMcp: "；MCP 配置已合并到 {path}",
+        registeredDsh: "；已添加到 DSH 配置 {prof}",
+        restartNeeded: "；重启安装到 后生效",
+        buildWarnShort: "；发现 {n} 项构建脚本警告，脚本未执行",
+        profile: "空间",
+        format: "格式",
+        security: "安全状态",
+        source: "来源",
+        registry_ref: "插件市场",
+        local_unmanaged: "手动安装",
+        reverify: "需要重新验证",
+        yes: "是",
+        no: "否",
+        minimize: "最小化",
+        maximize: "最大化或还原",
+        close: "关闭",
+        PASS: "已通过",
+        WARN: "警告",
+        BLOCK: "已拦截",
+        OPEN: "已暂停连接",
+        CLOSED: "允许连接",
+        HALF_OPEN: "正在尝试恢复连接",
+        breakerStatus: "{state}（连续失败 {n} 次）",
+        matchedTasks: "找到 {n} 个模板", searchResults: "搜索结果"
+      },
+      en: {
+        market: "Extension store",
+        largeText:"Larger text", professional:"Technical details", modeHelp:"Show CLI commands, version digests and repository statistics on cards.",
+        taskIntro:"Choose a template, add your notes, then copy and paste it into your AI chat.", relatedTask:"Based on your saves", clearSearch:"Clear",
+        homeTitle:"What can AI help you with today?", taskSearch:"Try a report or a trip", shortSearch:"Try a trip plan", searchLabel:"Search templates", findTask:"Search",
+        appNav:"Main navigation", sceneTitle:"Browse by task", taskHome:"For you", tryTask:"Use template", instruction:"Instructions for AI", examplePrefix:"Example: ", emptyHint:"Only the instructions will be copied. Leave out sensitive details.", exampleHint:"This copies the instructions and example. You can replace the example with your own notes.", notesHint:"Only your notes will be copied. Leave out sensitive details.", blankHint:"Add instructions or notes first.",
+        adjustReply:"Reply style",replyBrief:"Short",replyPlain:"Plain language",replyList:"Bullets",replyAsk:"Ask first",
+        replyBriefText:"Be concise and keep the key facts.",replyPlainText:"Use everyday language and avoid jargon.",
+        replyListText:"Use bullet points, one idea per point.",replyAskText:"If key information is missing, ask me first and wait for my reply.",
+        previewTitle:"See a sample answer", previewNote:"This is a written example. Your AI’s reply may differ.", fillExample:"Try example", showExample:"View example", hideExample:"Hide example", removeExample:"Clear example", copyDone:"Copied", noteLabel:"My notes: ", unsent:"Close without copying your edits?", keepEditing:"Keep editing", discard:"Discard", discardExit:"Discard and quit",
+        chatTitle:"Open an AI chat in your browser", chatHint:"Paste the text and send it yourself. Nothing is sent automatically.", chatError:"Could not open the page. Visit {url} in your browser.",
+        doubao:"Doubao", deepseek:"DeepSeek", yuanbao:"Yuanbao",
+        starterTasks:"Try these templates", nextSteps:"You might also need", followTitle:"Try this after the first reply", followCopy:"Copy follow-up",
+        maskedToggle:"Preview masked text",unmaskedHint:"Masking is off. Personal details will be copied as written.",
+        protectLabel:"Hide possible personal details when copying ({count})", protectedCopy:"Detected details hidden. Review the pasted text before sending.", checkCopy:"Check for names and addresses. The original text stays unchanged.",
+        copyTask:"Copy to clipboard", copyHint:"This copies instructions and notes together. Remove sensitive details first.",
+        manualFollow:"Paste the follow-up below into the same chat.", followCopied:"Follow-up copied. Paste it into the same chat.",
+        copiedTask:"Press {key} in your AI chat to paste. Review and send.", pasteTouch:"Touch and hold the chat input, tap Paste, then review and send.",
+        manualCopy:"Press {key} to copy the selection, then paste into your AI chat.", manualTouch:"Touch and hold the selected text, tap Copy, then paste into your AI chat.",
+        noTasks:"No templates found. Try another keyword.", emptyTasks:"Bookmark a template to find it here.",
+        savedItems: "Saved", shuffle: "Shuffle", moreItems: "Show more",
+        bookmarkRemoved: "Removed from saved", undo: "Undo", bookmarkRestored: "Restored to saved",
+        saveItem: "Save", unsaveItem: "Remove from saved", explore: "Keep exploring", forYou: "For you",
+        becauseSaved: "Similar to your saved extensions", savedEmpty: "Bookmark an extension to find it here later.",
+        noCompatible: "No recommendations for this agent yet. Try All.",
+        photos:"Photos", files:"Files", meetings:"Meetings", business:"Shop operations", ship: "Build & ship", analyze: "Data analysis", design: "UI design", automate: "Automation",
+        write: "Writing & research", inspect: "Testing & debugging", bookmarkError: "Could not save. Check local storage permissions.",
+        forgetLocal: "Remove from space",
+        forgetPrompt: "Remove the record for {slug} from “{profile}”? Local files will be kept.",
+        uninstallPrompt: "Delete the installation folder for {slug} in {agent} and remove its record from “{profile}”? This cannot be undone.",
+        discover: "Explore",
+        manageLocal: "Local",
+        systemTools: "System",
+        library: "Local extensions",
+        spaceItems: "Current space",
+        maintenance: "Sync & cache",
+        rescan: "Rescan",
+        findLocal: "Search names, agents or paths",
+        allKinds: "All types",
+        allAgents: "All agents",
+        favorites: "Favorites",
+        reveal: "Open folder",
+        cached: "Cached",
+        itemCount: "{n} items",
+        scanning: "Scanning local extensions…",
+        importSpace: "Scan and import into this space",
+        shared: "Shared",
+        noItems: "No matching extensions",
+        command: "Install command", copyCommand:"Copy install command", selectCommand:"Copy the selected command manually.",
+        subtitle: "Plugin marketplace",
+        searchPlaceholder: "Try photos, expenses or orders…",
+        fmtAll: "All formats",
+        secPass: "Passed only",
+        secAll: "All statuses",
+        filter: "Search",
+        resetFilters: "Reset",
+        saveError: "Settings could not be saved",
+        searchError: "Search failed",
+        searching: "Searching…",
+        settings: "Settings",
+        detecting: "Looking for installed agents…",
+        detectFailed: "Couldn’t detect installed agents",
+        detectedSummary: "Agents found · {n}/{total}",
+        detectedTag: " (detected)",
+        targetAgent: "Install to",
+        redetect: "Check again",
+        syncSource: "Sync source",
+        manifestPlaceholder: "Manifest URL",
+        syncBtn: "Sync catalog",
+        scanLocalBtn: "Scan local plugins",
+        pruneCacheBtn: "Clear unused cache",
+        quickPass: "Works",
+        quickFail: "Didn’t work",
+        dismiss: "Dismiss",
+        backTop:"Back to top", prevPicks:"Previous picks", nextPicks:"New picks", featuredTitle: "Today’s picks",
+        featuredTitleDate: "Today’s picks · {date}",
+        catalogTitle: "All",
+        noMatches: "No matching plugins",
+        slotTrending: "Trending",
+        slotHiddenGem: "Hidden gems",
+        slotFresh: "Recently verified",
+        noSamples: "No feedback yet",
+        passRate: "Success rate {pct}% ({count} reports)",
+        installing:"Installing…", oneClickInstall: "Install",
+        unsupported: "Unsupported", incompatibleAgent: "Unsupported format for this agent",
+        blockedInstallTip: "Installation blocked by security checks",
+        lockTitle: "Pinned plugins · {profile} (preset: {preset})",
+        lockEmpty: "No plugin versions are pinned in this space.",
+        lockReadFail: "Couldn’t read the lockfile: {err}",
+        thPlugin: "Plugin",
+        thPin: "Pinned version",
+        thRemote: "Latest version",
+        thStatus: "Status",
+        thActions: "Actions",
+        restartBadge: "Restart required",
+        moreWarnings: " (+{n} more)",
+        pause: "Pause",
+        enable: "Enable",
+        reviewDiff: "Review update",
+        uninstall: "Uninstall",
+        cacheSummary: "Cache: {bytes} ({count} total){orphan}",
+        cacheOrphan: " · {n} unused",
+        diffTitle: "Review changes · {slug}",
+        diffCancel: "Cancel",
+        diffConfirm: "Update version record",
+        diffHelp: "This updates the version record and enables the item in this space. Reinstall from the store to update local files.",
+        diffMissing: "No new version information. Sync first.",
+        diffBlocked: "Upgrade blocked because the new version failed security checks.",
+        diffBuildWarn: "Build script warnings: ",
+        settingsTitle: "Settings",
+        toolHelp:"Issue with a skill, plugin or MCP server? Include its source and version digest. Report vulnerabilities privately.",
+        toolIssue:"Report a tool issue", toolPrivate:"Report a tool vulnerability privately", toolNews:"Tool advisories",
+        appHelp:"Problem with the Lyrito desktop app, CLI or installer?",
+        appIssue:"Report an app issue", appPrivate:"Report an app vulnerability privately",
+        settingLangLabel: "Language",
+        langSystem: "System default",
+        settingProfileLabel: "Current space",
+        defaultSpace: "Default space",
+        createSpace: "New",
+        renameSpace: "Rename",
+        deleteSpace: "Delete",
+        spaceName: "Space name",
+        createPrompt: "After creating a space, click Save to switch to it.",
+        renamePrompt: "Renaming “{name}” takes effect immediately.",
+        deletePrompt: "Delete “{name}”? Records will move to deleted-profiles. Installed plugins will be kept.",
+        invalidSpaceName: "Enter a space name of 1–40 characters.",
+        duplicateSpace: "This space name is already in use.",
+        invalidProfile: "This space is unavailable or protected.",
+        confirmDeletion: "Confirm deletion",
+        settingManifestLabel: "Sync manifest URL (index-manifest.json)",
+        storageLabel: "Storage folder",
+        explicit_flag: "Set by a command-line option",
+        env_override: "Set by an environment variable",
+        portable: "Portable mode",
+        os_default: "System default",
+        breakerLabel: "Sync protection",
+        resetBreaker: "Reset protection",
+        save: "Save",
+        cancel: "Cancel",
+        savedToast: "Settings saved",
+        sessionSettings: "Browser storage is restricted. Settings apply until you reload or close this page.",
+        breakerResetToast: "Sync protection reset. Connections are allowed again.",
+        toggledToast: "{state} {slug}",
+        enabledWord: "Enabled",
+        pausedWord: "Paused",
+        upgradedToast: "Updated version record for {slug}",
+        upgradeFail: "Could not update version record: {err}",
+        uninstalledToast: "Uninstalled {slug}{dir}{hint}",
+        uninstallFail: "Uninstall failed: {err}",
+        verifyAgent: "No location was saved for this older entry. Check the agent selected in the sidebar before deleting a folder with the same name.",
+        mcpRemains: "Merged MCP settings will remain. Remove them manually if needed.",
+        INSTALL_TARGET_CHANGED: "The installation location or record changed. Reopen this space and check the target agent.",
+        INSTALL_DIRECTORY_UNAVAILABLE: "Installation folder missing or linked. Check the location. The record was kept.",
+        restartHint: " (restart the agent to apply changes)",
+        installedToast: "Installed {slug} for {agent} in {dir}{extra}",
+        installFail: "Install failed: {err}",
+        postInstallMsg: "Installed {slug} (#{digest}) for {agent}{hint}. Did it work?",
+        feedbackToast: "Feedback recorded: {outcome} (weight {weight})",
+        feedbackFail: "Couldn’t submit feedback: {err}",
+        selectAgentFirst: "Choose a target agent first",
+        needManifestUrl: "Enter the sync manifest URL (index-manifest.json)",
+        syncDesktopOnly: "Use the desktop app or lyrito to sync the catalog.",
+        scanDesktopOnly: "Use the desktop app or run lyrito scan-local to scan local plugins.",
+        pruneDesktopOnly: "Use the desktop app or run lyrito cache prune to clear unused cache.",
+        syncTtlSkip: "Skipped sync. Updates were checked within the last 6 hours.",
+        sync304: "The catalog is up to date.",
+        syncOffline: "Offline. Using the read-only cache. {warn}",
+        syncOk: "Synced to {rev} · Downloaded: {fetched} · From cache: {reused}{extra}",
+        syncSameOrigin: "Cross-origin requests blocked: {n}",
+        syncInvalid: "Invalid entries skipped: {n}",
+        syncPausedToast: "Paused for review after a security change: {list}",
+        syncFail: "Sync failed: {err}",
+        scanOkToast: "Scanned local skills and plugins and updated the current space’s lockfile.",
+        scanFail: "Local scan failed: {err}",
+        pruneOkToast: "Unused cache entries removed: {n}. Space freed: {bytes}.",
+        pruneFail: "Couldn’t clear the cache: {err}",
+        opFail: "Operation failed: {err}",
+        mergedMcp: ". MCP settings merged into {path}",
+        registeredDsh: ". Added to DSH profile {prof}",
+        restartNeeded: ". Restart the agent to apply changes",
+        buildWarnShort: ". Build script warnings: {n}. No scripts were run",
+        profile: "Space",
+        format: "Format",
+        security: "Security status",
+        source: "Source",
+        registry_ref: "Registry",
+        local_unmanaged: "Manually installed",
+        reverify: "Review required",
+        yes: "Yes",
+        no: "No",
+        minimize: "Minimize",
+        maximize: "Maximize or restore",
+        close: "Close",
+        PASS: "Passed",
+        WARN: "Warning",
+        BLOCK: "Blocked",
+        OPEN: "Connections paused",
+        CLOSED: "Connections allowed",
+        HALF_OPEN: "Testing connection",
+        breakerStatus: "{state} (consecutive failures: {n})",
+        matchedTasks: "Matches: {n}", searchResults: "Search results"
+      }
+    };
+
+    document.querySelectorAll(".supportLinks a").forEach(link => {
+      link.addEventListener("click", async event => {
+        if (!hasDesktopBridge) return;
+        event.preventDefault();
+        try {
+          await window.__TAURI__.core.invoke("cmd_open_support", {url:link.href});
+        } catch {
+          showToast(say("无法打开浏览器，请访问 ","Could not open browser. Visit ") + link.href);
+        }
+      });
+    });
+    const hasDesktopBridge = Boolean(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke);
+    const offlinePreview = !hasDesktopBridge && document.documentElement.hasAttribute("data-offline");
+    const filePreview = !hasDesktopBridge && (location.protocol === "file:" || document.documentElement.hasAttribute("data-preview")) && !offlinePreview;
+    if (offlinePreview) document.getElementById("proMode").closest(".field").style.display = "none";
+
+    function readPreference(key, fallback) {
+      try {
+        return localStorage.getItem("lyrito_" + key) ?? localStorage.getItem("skillstore_" + key) ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    const professional = !offlinePreview;
+    let details = readPreference("professional", "0") === "1";
+    document.body.classList.toggle("technical",details);
+    document.body.classList.toggle("professional",professional);
+    let langPref = "system";
+    let activeLang = "zh-CN";
+    let localAgents = [];
+    let lastInstalled = null;
+    let lastSync = null;
+    let currentLockEntries = {};
+    let pendingDiffSlug = null;
+    let toastTimer = null;
+
+    function resolveLang(pref) {
+      if (pref === "zh-CN" || pref === "en") return pref;
+      const sys = (navigator.language || "zh-CN").toLowerCase();
+      return sys.startsWith("zh") ? "zh-CN" : "en";
+    }
+
+    function t(key, vars = {}) {
+      const dict = I18N[activeLang] || I18N["zh-CN"];
+      let s = dict[key] !== undefined ? dict[key] : (I18N["zh-CN"][key] || key);
+      for (const [k, v] of Object.entries(vars)) {
+        s = s.replaceAll(`{${k}}`, String(v));
+      }
+      return s;
+    }
+
+    function formatName(code) {
+      return ({ skill_md: "SKILL.md", mcp_json: "mcp.json", agent_plugin_v1: "plugin.json", dsh_bundle: "DSH Bundle" })[code] || code;
+    }
+
+    function displayCode(code) {
+      return Object.hasOwn(I18N[activeLang], code) ? t(code) : code;
+    }
+
+    function breakerStatus(br) {
+      return t("breakerStatus", { state: displayCode(br.state), n: br.consecutive_failures }) +
+        (br.last_reason ? " · " + br.last_reason : "");
+    }
+
+    function renderSyncStatus(res) {
+      const statusEl = document.getElementById("syncStatus");
+      if (res.skipped_within_ttl) {
+        statusEl.textContent = t("syncTtlSkip");
+      } else if (res.not_modified_304) {
+        statusEl.textContent = t("sync304");
+      } else if (res.offline_fallback) {
+        statusEl.textContent = t("syncOffline", { warn: res.warning || "" });
+      } else {
+        const extras = [];
+        if (res.same_origin_rejected && res.same_origin_rejected.length) {
+          extras.push(t("syncSameOrigin", { n: res.same_origin_rejected.length }));
+        }
+        if (res.skipped_invalid_entries) {
+          extras.push(t("syncInvalid", { n: res.skipped_invalid_entries }));
+        }
+        statusEl.textContent = t("syncOk", {
+          rev: res.catalog_revision || "",
+          fetched: res.shards_fetched.length,
+          reused: res.shards_reused.length,
+          extra: extras.length ? " · " + extras.join(" / ") : ""
+        });
+      }
+    }
+
+    function renderInstallMessage() {
+      if (!lastInstalled) return;
+      const el = document.getElementById("postInstallMsg");
+      const {agent,kind,merged} = lastInstalled;
+      const zh = activeLang !== "en";
+      if (!details) {
+        el.textContent = kind === "mcp_json"
+          ? (merged ? (zh ? `已写入配置。重启 ${agent}，在 MCP 列表中确认连接。` : `Restart ${agent} and check the MCP connection.`)
+            : (zh ? "已保存服务文件，请在客户端手动添加 MCP 服务。" : "Files saved. Add the MCP server in your client."))
+          : kind === "agent_plugin_v1"
+          ? (zh ? `插件文件已安装。重启 ${agent}，在插件或技能列表中检查是否启用。` : `Files installed. Restart ${agent} and check plugins or skills.`)
+          : (zh ? `已安装。请在 ${agent} 新建对话，选择 ${lastInstalled.slug} 并提供要处理的文件。` : `Start a new chat in ${agent}, select ${lastInstalled.slug} and provide your files.`);
+        return;
+      }
+      el.textContent = t("postInstallMsg", {
+        slug: lastInstalled.slug,
+        digest: String(lastInstalled.digest).slice(0, 10),
+        agent: lastInstalled.agent,
+        hint: lastInstalled.restart ? t("restartHint") : ""
+      });
+    }
+
+    const narrowSearch = window.matchMedia("(max-width:420px)");
+    function updateSearchLabel() {
+      const input = byId("q");
+      input.placeholder = professional ? t("searchPlaceholder") : t(narrowSearch.matches ? "shortSearch" : "taskSearch");
+      input.setAttribute("aria-label", t(professional ? "searchPlaceholder" : "searchLabel"));
+    }
+    narrowSearch.addEventListener("change", updateSearchLabel);
+
+    function applyLanguage(pref) {
+      langPref = pref || "system";
+      const previousLang = activeLang;
+      activeLang = resolveLang(langPref);
+      if (hasDesktopBridge) safetyLabels();
+      if (previousLang !== activeLang) {
+        renderInstallMessage();
+        if (lastSync) renderSyncStatus(lastSync);
+      }
+      document.documentElement.lang = activeLang;
+      byId("libraryQuery").placeholder = t("findLocal");
+      if (inventory) renderLibrary();
+      document.title = `Lyrito — ${t("subtitle")}`;
+
+      document.getElementById("subtitleText").textContent = t("subtitle");
+      updateSearchLabel();
+      document.getElementById("fmtAll").textContent = t("fmtAll");
+      document.getElementById("secPass").textContent = t("secPass");
+      document.getElementById("secAll").textContent = t("secAll");
+      document.getElementById("manifestUrl").placeholder = t("manifestPlaceholder");
+      document.getElementById("langOptSystem").textContent = t("langSystem");
+
+      for (const attr of ["title", "aria-label"]) {
+        document.querySelectorAll(`[data-${attr}]`).forEach(el => {
+          el.setAttribute(attr, t(el.getAttribute("data-" + attr)));
+        });
+      }
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+      if (!professional) {
+        document.querySelector("#pageMarket h1").textContent = t("homeTitle");
+        document.querySelector("#searchBtn span").textContent = t("findTask");
+        document.querySelector("#resetBtn span").textContent = t("clearSearch");
+        document.title = "Lyrito — " + t("taskHome");
+      }
+      byId("scenes").setAttribute("aria-label", t("sceneTitle"));
+      byId("browseModes").setAttribute("aria-label", t("discover"));
+      byId("sideNav").setAttribute("aria-label", t("appNav"));
+    }
+
+    function setupWindowControls() {
+      if (!hasDesktopBridge || !window.__TAURI__.window || !window.__TAURI__.window.getCurrentWindow) return;
+      const appWindow = window.__TAURI__.window.getCurrentWindow();
+      const wrap = document.getElementById("winControls");
+      wrap.classList.add("visible");
+      appWindow.onCloseRequested(event => {
+        if (!hasUncopiedEdits()) return;
+        event.preventDefault();
+        confirmDiscard(true, true);
+      }).catch(err => showToast(String(err)));
+
+      document.getElementById("winMinBtn").addEventListener("click", () => appWindow.minimize());
+      document.getElementById("winMaxBtn").addEventListener("click", () => appWindow.toggleMaximize());
+      document.getElementById("winCloseBtn").addEventListener("click", () => appWindow.close());
+    }
+
+    let selectedProfile = "default";
+    let spaces = { default: "default" };
+    function spaceLabel(id) {
+      return id === "default" ? t("defaultSpace") : spaces[id] || id;
+    }
+    function currentProfile() {
+      return selectedProfile;
+    }
+
+    async function backendGetAgents() {
+      if (hasDesktopBridge) {
+        return await window.__TAURI__.core.invoke("cmd_detect_local_agents", { onlyDetected: false });
+      }
+      const res = await fetch("/v1/agents/local");
+      return await res.json();
+    }
+
+    async function backendGetFeatured() {
+      if (hasDesktopBridge) {
+        return await window.__TAURI__.core.invoke("cmd_get_featured_today");
+      }
+      const res = await fetch("/v1/featured/today");
+      return await res.json();
+    }
+
+    async function backendSearchPlugins({ q, format, security }) {
+      if (hasDesktopBridge) {
+        return await window.__TAURI__.core.invoke("cmd_search_plugins", {
+          q: q || null,
+          category: null,
+          format: format || null,
+          security: security || null
+        });
+      }
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (format) params.set("format", format);
+      if (security) params.set("security", security);
+      const res = await fetch("/v1/plugins?" + params.toString());
+      return await res.json();
+    }
+
+    async function backendInstall({ slug, agentId, digest }) {
+      if (hasDesktopBridge) {
+        return await window.__TAURI__.core.invoke("cmd_install_plugin_for_agent", {
+          slug,
+          agentId,
+          digest: digest || null,
+          scope: "user",
+          profile: currentProfile(),
+          dshProfile: "web",
+          allowBlocked: false
+        });
+      }
+      const res = await fetch("/v1/agents/install", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, agent_id: agentId, digest, scope: "user" })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || String(res.status));
+      return data;
+    }
+
+    async function backendFeedback({ digest, outcome, runtime }) {
+      if (hasDesktopBridge) {
+        return await window.__TAURI__.core.invoke("cmd_submit_feedback", {
+          req: {
+            version_digest: digest,
+            client_runtime: runtime,
+            outcome,
+            sandbox_level: "local",
+            fail_reason: null,
+            voter_tier: "anon",
+            voter_id: "desktop_local"
+          }
+        });
+      }
+      const res = await fetch("/v1/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          version_digest: digest,
+          client_runtime: runtime,
+          outcome,
+          voter_tier: "anon"
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || String(res.status));
+      return data;
+    }
+
+    function showToast(msg, undo = null) {
+      const action = document.getElementById("toastUndo");
+      action.hidden = !undo;
+      action.onclick = undo;
+      if (undo) action.innerHTML = SVG_ICONS.undo + t("undo");
+      const el = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      el.style.display = "inline-flex";
+      if (toastTimer) clearTimeout(toastTimer);
+      const dismiss = () => {
+        if (undo && (action.matches(":focus-visible") || el.matches(":hover"))) {
+          toastTimer = setTimeout(dismiss, 1000);
+          return;
+        }
+        el.style.display = "none";
+        action.onclick = null;
+      };
+      toastTimer = setTimeout(dismiss, undo ? 6500 : 4200);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, ch => (
+        {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]
+      ));
+    }
+
+    function formatBytes(bytes) {
+      const n = Number(bytes || 0);
+      if (n < 1024) return `${n} B`;
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    const spaceSelect = document.getElementById("settingProfile");
+    const spaceInput = document.getElementById("spaceName");
+    const spaceConfirm = document.getElementById("confirmSpace");
+    let spaceAction = "", settingsBusy = false;
+    function setSettingsBusy(busy) {
+      settingsBusy = busy;
+      byId("settingsModal").setAttribute("aria-busy",String(busy));
+      byId("settingsCloseIcon").disabled = byId("settingsCancelBtn").disabled = busy;
+      byId("settingsSaveBtn").disabled = busy || !!spaceAction;
+      document.querySelector(".settings-body").inert = busy;
+    }
+    function renderSpaces(id) {
+      spaceSelect.innerHTML = Object.keys(spaces).map(key =>
+        `<option value="${escapeHtml(key)}">${escapeHtml(spaceLabel(key))}</option>`
+      ).join("");
+      spaceSelect.value = Object.hasOwn(spaces, id) ? id : "default";
+      editSpace("");
+    }
+
+    function editSpace(action) {
+      spaceAction = action;
+      const id = spaceSelect.value;
+      document.getElementById("spaceEditor").hidden = !action;
+      document.getElementById("spaceActions").hidden = !!action;
+      document.getElementById("settingsSaveBtn").disabled = settingsBusy || !!action;
+      document.getElementById("createSpace").disabled = !hasDesktopBridge;
+      document.getElementById("renameSpace").disabled = id === "default";
+      document.getElementById("deleteSpace").disabled = id === "default";
+      document.getElementById("spaceError").textContent = "";
+      if (!action) return;
+      document.getElementById("spacePrompt").textContent = t(action + "Prompt", {name: spaceLabel(id)});
+      draftButton("confirmSpace", {create:"plus",rename:"create",delete:"trash"}[action],
+        action === "delete" ? "confirmDeletion" : action + "Space");
+      spaceInput.hidden = action === "delete";
+      spaceInput.value = action === "rename" ? spaceLabel(id) : "";
+      if (!spaceInput.hidden) {
+        spaceInput.focus();
+        spaceInput.select();
+      } else byId("cancelSpace").focus();
+    }
+
+    async function loadProfiles() {
+      if (hasDesktopBridge) {
+        spaces = { default: "default", ...await window.__TAURI__.core.invoke("cmd_list_profiles") };
+      }
+      renderSpaces(selectedProfile);
+    }
+
+    async function confirmSpaceChange() {
+      if (settingsBusy || !spaceAction) return;
+      const action = spaceAction;
+      const id = spaceSelect.value;
+      const name = spaceInput.value.trim();
+      setSettingsBusy(true);
+      try {
+        const next = await window.__TAURI__.core.invoke("cmd_manage_profile", {action, id, name});
+        if (action === "delete") {
+          delete spaces[id];
+          if (selectedProfile === id) {
+            selectedProfile = "default";
+            await persistSharedConfig();
+            await loadCatalog();
+          }
+        } else {
+          spaces[next] = name;
+        }
+        renderSpaces(action === "delete" ? selectedProfile : next);
+        await loadProfileLock();
+      } catch (err) {
+        document.getElementById("spaceError").textContent =
+          Object.hasOwn(I18N[activeLang], String(err)) ? t(String(err)) : String(err);
+      } finally {
+        setSettingsBusy(false);
+        if (!spaceAction) spaceSelect.focus();
+        else if (!spaceInput.hidden) spaceInput.focus();
+        else byId("cancelSpace").focus();
+      }
+    }
+
+    spaceSelect.addEventListener("change", () => editSpace(""));
+    for (const action of ["create", "rename", "delete"]) {
+      document.getElementById(action + "Space").addEventListener("click", () => editSpace(action));
+    }
+    byId("cancelSpace").onclick = () => {
+      const source = byId(spaceAction + "Space");
+      editSpace("");
+      source?.focus();
+    };
+    spaceInput.onkeydown = e => {
+      if (!e.isComposing && e.key === "Enter" && !spaceInput.hidden) {
+        e.preventDefault();
+        confirmSpaceChange();
+      }
+    };
+    spaceConfirm.addEventListener("click", confirmSpaceChange);
+
+    async function loadSharedConfig() {
+      if (!hasDesktopBridge) {
+        const savedUrl = offlinePreview ? "" : readPreference("manifest_url", "");
+        if (savedUrl) document.getElementById("manifestUrl").value = savedUrl;
+        const savedLang = readPreference("lang", "system");
+        applyLanguage(savedLang);
+        return;
+      }
+      try {
+        const cfg = await window.__TAURI__.core.invoke("cmd_get_config");
+        if (cfg && cfg.manifest_url) {
+          document.getElementById("manifestUrl").value = cfg.manifest_url;
+        }
+        if (cfg?.default_profile && Object.hasOwn(spaces, cfg.default_profile)) {
+          selectedProfile = cfg.default_profile;
+        }
+        applyLanguage((cfg && cfg.language) || "system");
+      } catch (_) {
+        applyLanguage("system");
+      }
+    }
+
+    async function persistSharedConfig(overrides = {}) {
+      const manifestUrl = overrides.manifest_url !== undefined
+        ? overrides.manifest_url
+        : document.getElementById("manifestUrl").value.trim();
+      const defaultProfile = overrides.default_profile !== undefined
+        ? overrides.default_profile
+        : currentProfile();
+      const language = overrides.language !== undefined ? overrides.language : langPref;
+
+      try {
+        if (!hasDesktopBridge) {
+          if (!offlinePreview) localStorage.setItem("lyrito_manifest_url", manifestUrl || "");
+          localStorage.setItem("lyrito_lang", language || "system");
+          return true;
+        }
+        await window.__TAURI__.core.invoke("cmd_save_config", {
+          cfg: {
+            manifest_url: manifestUrl || null,
+            default_profile: defaultProfile || null,
+            language: language || "system"
+          }
+        });
+        return true;
+      } catch (err) {
+        if (!offlinePreview) showToast(t("saveError") + " · " + String(err));
+        return false;
+      }
+    }
+
+    async function loadCacheStatus() {
+      if (!hasDesktopBridge) return;
+      try {
+        const s = await window.__TAURI__.core.invoke("cmd_get_cache_status");
+        const orphanCount = (s.orphan_shards || []).length;
+        const orphan = orphanCount ? t("cacheOrphan", { n: orphanCount }) : "";
+        document.getElementById("cacheStatus").textContent =
+          t("cacheSummary", { count: s.shard_count, bytes: formatBytes(s.total_bytes), orphan });
+      } catch (_) {}
+    }
+
+    let detectionId = 0;
+    async function loadLocalAgents() {
+      const id = ++detectionId;
+      byId("agentSummary").textContent = t("detecting");
+      byId("refreshAgentsBtn").disabled = true;
+      try {
+        const data = await backendGetAgents();
+        if (id !== detectionId) return;
+        localAgents = data.agents || [];
+        const pills = document.getElementById("agentPills");
+        const detected = localAgents.filter(a => a.detected);
+        document.getElementById("agentSummary").innerHTML =
+          SVG_ICONS.cpu + escapeHtml(t("detectedSummary", { n: detected.length, total: localAgents.length }));
+        pills.innerHTML = localAgents.map(a =>
+            `<span class="agent-pill ${a.detected ? "on" : ""}" title="${escapeHtml(a.skills_dir)}"><span class="dot"></span>${escapeHtml(a.name)}</span>`
+          ).join("");
+
+        const select = document.getElementById("targetAgent");
+        const prev = select.value;
+        const ordered = [...detected, ...localAgents.filter(a => !a.detected)];
+        select.innerHTML = (detected.length ? "" : '<option value="" disabled selected>' + escapeHtml(t("selectAgentFirst")) + '</option>') + ordered.map(a =>
+          `<option class="${a.detected ? "detected" : ""}" value="${escapeHtml(a.id)}" title="${escapeHtml(a.name + (a.detected ? t("detectedTag") : ""))}">${escapeHtml(a.name.replace(/ [(]DSH[)]$/, ""))}</option>`
+        ).join("");
+        if (prev && ordered.some(a => a.id === prev)) select.value = prev;
+      } catch (err) {
+        if (id !== detectionId) return;
+        byId("agentPills").replaceChildren();
+        byId("agentSummary").textContent = t("detectFailed");
+      } finally {
+        if (id === detectionId) byId("refreshAgentsBtn").disabled = false;
+      }
+    }
+
+    let lockRequest = 0;
+    async function loadProfileLock() {
+      if (!hasDesktopBridge) return;
+
+      const request = ++lockRequest;
+      const profile = currentProfile();
+      try {
+        const lock = await window.__TAURI__.core.invoke("cmd_get_profile_lock", { profile });
+        if (request !== lockRequest || profile !== currentProfile()) return;
+        currentLockEntries = lock.entries || {};
+        if (professional && items.length) renderStore();
+        document.getElementById("lockTitle").textContent =
+          t("lockTitle", { profile: spaceLabel(lock.profile), preset: lock.active_preset || "default" });
+        const entries = Object.entries(currentLockEntries);
+        if (!entries.length) {
+          document.getElementById("lockTableWrap").innerHTML = `<p class="desc">${escapeHtml(t("lockEmpty"))}</p>`;
+          return;
+        }
+        const rows = entries.map(([slug, e]) => {
+          const targetId = e.install_target?.agent_id;
+          const targetName = localAgents.find(a => a.id === targetId)?.name || targetId;
+          const location = targetName ? ` · ${escapeHtml(targetName)}` : "";
+          const pinShort = (e.pinned_digest || "").replace("sha256:", "").slice(0, 10);
+          const remShort = (e.remote_latest_digest || "").replace("sha256:", "").slice(0, 10);
+          const hasDiff = e.remote_latest_digest && e.remote_latest_digest !== e.pinned_digest;
+          const restartBadge = e.restart_required
+            ? ` <span class="badge INFO">${SVG_ICONS.rotateCw}${escapeHtml(t("restartBadge"))}</span>`
+            : "";
+          const buildWarnings = (e.build_script_warnings || []);
+          const buildHtml = buildWarnings.length
+            ? `<div class="warn-list">${SVG_ICONS.alertTriangle}<span>${escapeHtml(buildWarnings[0])}${buildWarnings.length > 1 ? escapeHtml(t("moreWarnings", { n: buildWarnings.length - 1 })) : ""}</span></div>`
+            : "";
+          const isBlocked = (e.remote_security_status || e.security_status_at_pin) === "BLOCK";
+          const toggleBtn = (!e.needs_reverify && !isBlocked)
+            ? `<button class="btn btn-sm" data-toggle="${escapeHtml(slug)}" data-enable="${!e.enabled}">${e.enabled ? SVG_ICONS.pause : SVG_ICONS.play}${escapeHtml(e.enabled ? t("pause") : t("enable"))}</button>`
+            : "";
+          const upgradeBtn = (e.needs_reverify || hasDiff)
+            ? `<button class="btn btn-sm" data-diff="${escapeHtml(slug)}">${SVG_ICONS.gitDiff}${escapeHtml(t("reviewDiff"))}</button>`
+            : "";
+          const uninstallBtn = e.source_mode === "local_unmanaged"
+            ? `<button class="btn btn-sm" data-forget="${escapeHtml(slug)}">${SVG_ICONS.trash}${t("forgetLocal")}</button>`
+            : `<button class="btn btn-sm" data-uninstall="${escapeHtml(slug)}">${SVG_ICONS.trash}${escapeHtml(t("uninstall"))}</button>`;
+          const stateBadge = e.needs_reverify
+            ? `<span class="badge WARN">${SVG_ICONS.alertTriangle}${t("reverify")}</span>`
+            : (e.enabled
+                ? `<span class="badge PASS">${SVG_ICONS.shieldCheck}${t("enabledWord")}</span>`
+                : `<span class="pill">${SVG_ICONS.pause}${t("pausedWord")}</span>`);
+
+          return `<tr>
+            <td><strong>${escapeHtml(slug)}</strong>${restartBadge}<br/><span style="color:var(--muted)">${escapeHtml(displayCode(e.source_mode))} · ${escapeHtml(formatName(e.format_type))}${location}</span>${buildHtml}</td>
+            <td><code>${escapeHtml(pinShort)}</code> <span class="pill">${escapeHtml(displayCode(e.security_status_at_pin))}</span></td>
+            <td>${remShort ? `<code>${escapeHtml(remShort)}</code> <span class="pill">${escapeHtml(displayCode(e.remote_security_status || "-"))}</span>` : "-"}</td>
+            <td>${stateBadge}</td>
+            <td><div class="strip-group" style="gap:6px;">${toggleBtn}${upgradeBtn}${uninstallBtn}</div></td>
+          </tr>`;
+        }).join("");
+        document.getElementById("lockTableWrap").innerHTML =
+          `<div class="table-card"><table class="lock-table"><thead><tr><th>${escapeHtml(t("thPlugin"))}</th><th>${escapeHtml(t("thPin"))}</th><th>${escapeHtml(t("thRemote"))}</th><th>${escapeHtml(t("thStatus"))}</th><th>${escapeHtml(t("thActions"))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      } catch (err) {
+        if (request !== lockRequest || profile !== currentProfile()) return;
+        document.getElementById("lockTableWrap").innerHTML = `<p class="desc">${escapeHtml(t("lockReadFail", { err }))}</p>`;
+      }
+    }
+
+    function openDiffModal(slug) {
+      const e = currentLockEntries[slug];
+      if (!e) return;
+      pendingDiffSlug = slug;
+      const isBlocked = (e.remote_security_status || e.security_status_at_pin) === "BLOCK";
+      document.getElementById("diffModalTitle").textContent = t("diffTitle", { slug });
+      document.getElementById("diffModalBody").textContent = [
+        `${t("profile")} · ${spaceLabel(currentProfile())}`,
+        `${t("format")} · ${formatName(e.format_type)}`,
+        `${t("source")} · ${displayCode(e.source_mode)}`,
+        `${t("thPin")} · ${e.pinned_digest || "-"} (${displayCode(e.security_status_at_pin)})`,
+        `${t("thRemote")} · ${e.remote_latest_digest || "-"} (${displayCode(e.remote_security_status || "-")})`,
+        `${t("reverify")} · ${t(e.needs_reverify ? "yes" : "no")}`,
+        `${t("restartBadge")} · ${t(e.restart_required ? "yes" : "no")}`
+      ].join("\n");
+      const warnList = e.build_script_warnings || [];
+      const warnEl = document.getElementById("diffModalWarnings");
+      if (isBlocked) {
+        warnEl.innerHTML = `${SVG_ICONS.shieldOff}<span>${escapeHtml(t("diffBlocked"))}</span>`;
+      } else if (!e.remote_latest_digest) {
+        warnEl.textContent = t("diffMissing");
+      } else if (warnList.length) {
+        warnEl.innerHTML = `${SVG_ICONS.alertTriangle}<span>${escapeHtml(t("diffBuildWarn") + warnList.join(" | "))}</span>`;
+      } else {
+        warnEl.innerHTML = "";
+      }
+      byId("diffConfirmBtn").disabled = isBlocked || !e.remote_latest_digest;
+      byId("diffHelp").hidden = byId("diffConfirmBtn").disabled;
+      byId("diffError").hidden = true;
+      warnEl.hidden = !warnEl.textContent;
+      byId("diffModal").showModal();
+    }
+
+    function closeDiffModal() {
+      pendingDiffSlug = null;
+      byId("diffModal").close();
+    }
+
+    const largeText = byId("largeText");
+    let preferLargeText = readPreference("large_text", "0") === "1";
+    function applyTextSize(large) {
+      document.documentElement.classList.toggle("large-text", large);
+    }
+    applyTextSize(preferLargeText);
+    largeText.onchange = () => applyTextSize(largeText.checked);
+
+    byId("settingsModal").addEventListener("keydown", e => {
+      if (e.key !== "Escape" || e.isComposing || settingsBusy) return;
+      if (CSS.supports("selector(select:open)") && e.currentTarget.querySelector("select:open")) return;
+      if (spaceAction) byId("cancelSpace").click();
+      else closeSettingsModal();
+    });
+    async function openSettingsModal() {
+      byId("settingsModal").style.display = "flex";
+      document.querySelector(".container").inert = true;
+      document.querySelector(".topbar").inert = true;
+      document.querySelector(".settings-body").scrollTop = 0;
+      byId("settingsCloseIcon").focus();
+      largeText.checked = preferLargeText;
+      byId("proMode").checked = details;
+      byId("settingsModal").classList.toggle("advanced",professional);
+      document.getElementById("settingLang").value = langPref;
+      renderSpaces(selectedProfile);
+      document.getElementById("settingManifest").value = document.getElementById("manifestUrl").value.trim();
+
+      if (hasDesktopBridge) {
+        document.getElementById("storageField").style.display = "flex";
+        document.getElementById("breakerField").style.display = "flex";
+        try {
+          const info = await window.__TAURI__.core.invoke("cmd_get_storage_info");
+          document.getElementById("storageInfoBox").textContent =
+            `${displayCode(info.mode)}\n${info.root}`;
+        } catch (_) {}
+        try {
+          const br = await window.__TAURI__.core.invoke("cmd_get_circuit_breaker");
+          document.getElementById("breakerStatusText").textContent =
+            breakerStatus(br);
+        } catch (_) {}
+      }
+    }
+
+    function closeSettingsModal() {
+      if (settingsBusy) return;
+      applyTextSize(preferLargeText);
+      document.querySelector(".container").inert = false;
+      document.querySelector(".topbar").inert = false;
+      byId("settingsBtn").focus({preventScroll:true});
+      document.getElementById("settingsModal").style.display = "none";
+    }
+
+    async function saveSettingsFromModal() {
+      if (settingsBusy || spaceAction) return;
+      const nextLang = document.getElementById("settingLang").value;
+      const nextProfile = document.getElementById("settingProfile").value;
+      const nextManifest = document.getElementById("settingManifest").value.trim();
+
+      setSettingsBusy(true);
+      const saved = await persistSharedConfig({
+        manifest_url: nextManifest,
+        default_profile: nextProfile,
+        language: nextLang
+      });
+
+      setSettingsBusy(false);
+      if (!saved && !offlinePreview) return byId("settingsSaveBtn").focus();
+      let temporary = !saved;
+      if (preferLargeText !== largeText.checked) {
+        try { localStorage.setItem("lyrito_large_text", largeText.checked ? "1" : "0"); }
+        catch {
+          if (!offlinePreview) { showToast(t("saveError")); return; }
+          temporary = true;
+        }
+        preferLargeText = largeText.checked;
+      }
+      const nextMode = !offlinePreview && byId("proMode").checked;
+      const retainTasks = !professional && !nextMode;
+      if (details !== nextMode && professional) {
+        try { localStorage.setItem("lyrito_professional",nextMode ? "1" : "0"); }
+        catch { showToast(t("saveError")); return; }
+        details = nextMode;
+        document.body.classList.toggle("technical",details);
+      }
+      selectedProfile = nextProfile;
+      document.getElementById("manifestUrl").value = nextManifest;
+      applyLanguage(nextLang);
+      closeSettingsModal();
+      showToast(t(temporary ? "sessionSettings" : "savedToast"));
+      if (retainTasks) movePicks(0);
+      else await loadHome();
+    }
+
+    async function toggleEntry(slug, enabled) {
+      if (!hasDesktopBridge) return;
+      try {
+        await window.__TAURI__.core.invoke("cmd_toggle_lock_entry", {
+          profile: currentProfile(),
+          slug,
+          enabled
+        });
+        showToast(t("toggledToast", { state: enabled ? t("enabledWord") : t("pausedWord"), slug }));
+        loadProfileLock();
+      } catch (err) {
+        showToast(t("opFail", { err: err.message || err }));
+      }
+    }
+
+    function confirmRemoval(forget, slug, profile, agentId, entry) {
+      const dialog = document.getElementById("removalDialog");
+      const action = t(forget ? "forgetLocal" : "uninstall");
+      const agent = localAgents.find(a => a.id === agentId)?.name || agentId;
+      document.getElementById("removalTitle").textContent = action;
+      document.getElementById("removalBody").textContent = t(forget ? "forgetPrompt" : "uninstallPrompt", {
+        slug, profile: spaceLabel(profile), agent
+      });
+      byId("removalLocation").hidden = forget;
+      byId("removalLocation").textContent = entry.install_target?.installed_dir || t("verifyAgent");
+      byId("removalNote").hidden = forget || entry.format_type !== "mcp_json";
+      byId("removalNote").textContent = t("mcpRemains");
+      document.getElementById("removeConfirm").innerHTML = SVG_ICONS.trash + escapeHtml(action);
+      dialog.returnValue = "";
+      dialog.showModal();
+      return new Promise(resolve => dialog.addEventListener("close",
+        () => resolve(dialog.returnValue === "confirm"), {once:true}));
+    }
+
+    let removing = false;
+    async function removeEntry(slug, forget) {
+      if (!hasDesktopBridge || removing) return;
+      const profile = currentProfile();
+      const entry = currentLockEntries[slug];
+      if (!entry || (entry.source_mode === "local_unmanaged") !== forget) return;
+      const target = entry.install_target;
+      const agentId = target?.agent_id || byId("targetAgent").value;
+      if (!forget && !agentId) { showToast(t("selectAgentFirst")); return; }
+      removing = true;
+      try {
+        if (!await confirmRemoval(forget, slug, profile, agentId, entry)) return;
+        const invoke = window.__TAURI__.core.invoke;
+        if (forget) {
+          await invoke("cmd_forget_local", {profile, slug});
+        } else {
+          const res = await invoke("cmd_uninstall_plugin", {
+            slug, agentId, scope: target?.scope || "user", profile,
+            dshProfile: target?.dsh_profile || "web", formatType: entry.format_type
+          });
+          showToast(t("uninstalledToast", {
+            slug,
+            dir: res.removed_dir ? `: ${res.removed_dir}` : "",
+            hint: res.restart_required ? t("restartHint") : ""
+          }));
+        }
+        await loadProfileLock();
+      } catch (err) {
+        const message = String(err.message || err);
+        showToast(["INSTALL_TARGET_CHANGED","INSTALL_DIRECTORY_UNAVAILABLE"].includes(message)
+          ? t(message) : forget ? message : t("uninstallFail", {err: message}));
+      } finally { removing = false; }
+    }
+
+    async function acceptUpgrade(slug) {
+      if (!hasDesktopBridge || byId("diffConfirmBtn").disabled) return;
+      byId("diffConfirmBtn").disabled = true;
+      byId("diffError").hidden = true;
+      try {
+        await window.__TAURI__.core.invoke("cmd_upgrade_lock_entry", {
+          profile: currentProfile(),
+          slug,
+          acceptDiff: true
+        });
+        showToast(t("upgradedToast", { slug }));
+        if (pendingDiffSlug === slug) closeDiffModal();
+        loadProfileLock();
+      } catch (err) {
+        const message = t("upgradeFail", { err: err.message || err });
+        if (pendingDiffSlug !== slug) return showToast(message);
+        byId("diffError").textContent = message;
+        byId("diffError").hidden = false;
+        byId("diffConfirmBtn").disabled = false;
+      }
+    }
+
+    const installing = new Set();
+    const voting = new Set();
+    function syncBusyButtons() {
+      for (const btn of document.querySelectorAll("[data-install]:not([title])")) {
+        const busy = installing.has(btn.dataset.install);
+        if (btn.disabled === busy) continue;
+        btn.disabled = busy;
+        btn.setAttribute("aria-busy",String(busy));
+        btn.innerHTML = busy ? SVG_ICONS.rotateCw + t("installing") : SVG_ICONS.bolt + t("oneClickInstall");
+      }
+      for (const btn of document.querySelectorAll("[data-feedback]"))
+        btn.disabled = voting.has(btn.dataset.digest);
+      byId("quickPassBtn").disabled = byId("quickFailBtn").disabled = voting.has(lastInstalled?.digest);
+    }
+    async function oneClickInstall(slug, digest) {
+      if (installing.has(slug)) return;
+      const agentId = document.getElementById("targetAgent").value;
+      if (!agentId) {
+        showToast(t("selectAgentFirst"));
+        return;
+      }
+      const profile = currentProfile();
+      installing.add(slug);
+      syncBusyButtons();
+      try {
+        const kind = items.find(i => i.slug === slug)?.format_type;
+        const data = await backendInstall({ slug, agentId, digest });
+        let extra = "";
+        if (data.merged_mcp_config) {
+          extra += t("mergedMcp", { path: data.merged_mcp_config });
+        } else if (data.dsh_profile_manifest) {
+          extra += t("registeredDsh", { prof: data.dsh_profile });
+        }
+        if (data.restart_required) {
+          extra += t("restartNeeded");
+        }
+        if (data.build_script_warnings && data.build_script_warnings.length) {
+          extra += t("buildWarnShort", { n: data.build_script_warnings.length });
+        }
+        showToast(t("installedToast", {
+          slug: data.slug,
+          agent: data.agent_name,
+          dir: data.installed_dir,
+          extra
+        }));
+
+        if (profile !== currentProfile() || !professional) return;
+        lastInstalled = { kind, merged:!!data.merged_mcp_config, slug: data.slug, digest: data.version_digest || digest, runtime: agentId, agent: data.agent_name, restart: data.restart_required };
+        renderInstallMessage();
+        document.getElementById("postInstallFeedback").style.display = "flex";
+        loadProfileLock();
+      } catch (err) {
+        showToast(t("installFail", { err: err.message || err }));
+      } finally {
+        installing.delete(slug);
+        syncBusyButtons();
+      }
+    }
+
+    async function sendFeedback(digest, outcome, runtimeOverride) {
+      if (voting.has(digest)) return false;
+      voting.add(digest);
+      syncBusyButtons();
+      try {
+        const runtime = runtimeOverride || document.getElementById("targetAgent").value || "desktop_ui";
+        const data = await backendFeedback({ digest, outcome, runtime });
+        showToast(t("feedbackToast", { outcome: t(outcome === "pass" ? "quickPass" : "quickFail"), weight: data.weight }));
+        if (professional) loadCatalog();
+        return true;
+      } catch (err) {
+        showToast(t("feedbackFail", { err: err.message || err }));
+        return false;
+      } finally {
+        voting.delete(digest);
+        syncBusyButtons();
+      }
+    }
+
+    async function copyCommand(button) {
+      const code = button.parentElement.querySelector("code");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        if (!button.isConnected) return;
+        button.innerHTML = SVG_ICONS.checkCircle;
+        showToast(t("copyDone"));
+        setTimeout(() => button.innerHTML = SVG_ICONS.copy, 1800);
+      } catch {
+        if (!button.isConnected || code.parentElement.hidden) return;
+        window.getSelection().selectAllChildren(code);
+        showToast(t("selectCommand"));
+      }
+    }
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || button.disabled) return;
+      const data = button.dataset;
+      if ("command" in data) toggleCommand(button);
+      else if ("copyCommand" in data) copyCommand(button);
+      else if (data.install) oneClickInstall(data.install, data.digest);
+      else if (data.feedback) sendFeedback(data.digest, data.feedback);
+      else if (data.toggle) toggleEntry(data.toggle, data.enable === "true");
+      else if (data.diff) openDiffModal(data.diff);
+      else if (data.uninstall || data.forget) removeEntry(data.uninstall || data.forget, !!data.forget);
+    });
+
+    function toggleCommand(button) {
+      const command = button.closest(".card").querySelector(".cmd");
+      command.hidden = !command.hidden;
+      button.setAttribute("aria-expanded", String(!command.hidden));
+    }
+
+    function saveButton(item) {
+      const saved = bookmarks.has(item.slug);
+      return `<button class="save-item" data-save="${escapeHtml(item.slug)}" aria-pressed="${saved}" title="${t(saved ? "unsaveItem" : "saveItem")}" aria-label="${t(saved ? "unsaveItem" : "saveItem")} · ${escapeHtml(item.name)}">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg>
+            </button>`;
+    }
+    const shop = id => document.getElementById(id);
+    function pluginInfo(item, audit) {
+      const {author,owner} = Storefront.attribution(item);
+      const {score,count} = Storefront.rating(item);
+      return {
+        count,
+        label:owner ? say("仓库所有者","Repo owner") : say("作者","Author"),
+        name:author || owner || say("未提供","Unknown"),
+        rating:score === null ? say("暂无评分","Not rated") : score + " / 5"
+      };
+    }
+    document.addEventListener("click", event => {
+      const card = event.target.closest("[data-plugin]");
+      if (!card || event.target.closest(".cmd,[data-save],a,button:not(.pluginTitle)")) return;
+      const item = items.find(i => i.slug === card.dataset.plugin && (i.version_digest || "") === card.dataset.digest);
+      if (!item) return;
+      const audit = safetyState?.reports?.[item.slug + ":" + item.version_digest];
+      const info = pluginInfo(item,audit);
+      const view = Storefront.localize(item,activeLang === "en");
+      const unknown = say("未提供","Unknown");
+      const n = info.count;
+      const confidence = !n ? say("暂无反馈","No reports") : n < 5 ? say("低","Low") : n < 20 ? say("中","Medium") : say("高","High");
+      const facts = [
+        [info.label,info.name],
+        [say("发布者","Publisher"),Storefront.origin(item)?.publisher || Storefront.attribution(item).owner || item.publisher?.name || (typeof item.publisher === "string" && item.publisher) || unknown],
+        [say("来源","Source"),item.repo_url || unknown],
+        [say("类型","Type"),formatName(item.format_type)],
+        [say("综合评分","Overall rating"),info.rating],
+        [say("评分置信度","Rating confidence"),confidence + (n ? say(" · "+n+" 次反馈"," · "+n+" reports") : "")],
+        ...(n ? [[say("加权成功率","Weighted success rate"),Math.round(item.pass_rate*100)+"%"]] : []),
+        [say("安全检查","Safety checks"),audit ? auditSummary(audit) : displayCode(item.security_status)],
+        [say("版本指纹","Version digest"),item.version_digest || unknown]
+      ];
+      shop("pluginTitle").textContent = view.name;
+      shop("pluginDescription").textContent = view.description;
+      shop("pluginClose").textContent = t("close");
+      shop("pluginFacts").innerHTML = facts.map(([key,value]) => `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
+      shop("pluginExplanation").textContent = say(
+        "评分只看当前版本的使用反馈。按加权成功率折算为 5 分，另计 5 次中性反馈，避免少数评价拉高或拉低分数。置信度按实际反馈量估算，5 次起为中，20 次起为高。",
+        "Ratings use this version’s weighted success rate on a five-point scale, with five neutral reports to soften extremes. Confidence reflects sample size, reaching medium at 5 actual reports and high at 20.");
+      const dialog = shop("pluginDialog");
+      dialog.showModal();
+      dialog.querySelector(".modal").scrollTop = 0;
+    });
+    shop("pluginDialog").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+
+    function renderCard(item, why = "") {
+      const passText = item.pass_rate === null || item.pass_rate === undefined
+        ? t("noSamples")
+        : t("passRate", { pct: (item.pass_rate * 100).toFixed(0), count: item.feedback_events });
+      const digestShort = (item.version_digest || "").slice(0, 10);
+      const audit = safetyState?.reports?.[item.slug + ":" + item.version_digest];
+      const isBlocked = audit?.denied || item.security_status === "BLOCK";
+      const info = pluginInfo(item,audit);
+      const agent = localAgents.find(a => a.id === document.getElementById("targetAgent").value);
+      const incompatible = agent?.supported_formats && !agent.supported_formats.includes(item.format_type);
+      const zh = activeLang !== "en";
+      const view = Storefront.localize(item,!zh);
+      const pin = currentLockEntries[item.slug];
+      const installed = agent && pin?.install_target?.agent_id === agent.id && pin.pinned_digest?.replace(/^sha256:/,"") === item.version_digest && pin.enabled !== false;
+      const alternative = incompatible && localAgents.find(a => a.detected && a.supported_formats?.includes(item.format_type));
+      const reason = isBlocked ? t("blockedInstallTip") : incompatible ? (alternative ? (zh ? "请切换到 " : "Switch to ") + alternative.name : t("incompatibleAgent")) :
+        item.needs_reverify || item.security_status !== "PASS" ? (zh ? "需重新审核" : "Review required") :
+        filePreview ? (zh ? "请在桌面版安装" : "Install in desktop app") : !agent ? t("selectAgentFirst") : installed ? (zh ? "已安装" : "Installed") : "";
+      const kind = ({skill_md:"Skill",agent_plugin_v1:"Plugin",mcp_json:"MCP"})[item.format_type] || formatName(item.format_type);
+      const agentId = document.getElementById("targetAgent").value;
+      const canCopy = !reason && [item.slug,currentProfile(),agentId].every(v => v && /^[a-zA-Z0-9_][a-zA-Z0-9._-]*$/.test(v));
+      return `
+        <article class="card" data-plugin="${escapeHtml(item.slug)}" data-digest="${escapeHtml(item.version_digest)}">
+          <div class="card-head">
+            <div class="card-title"><button class="pluginTitle" aria-haspopup="dialog">${escapeHtml(view.name)}</button>${why ? `<span class="why">${escapeHtml(why)}</span>` : ""}</div>
+            <span class="badge ${escapeHtml(item.security_status)}">${securityIcon(item.security_status)}${escapeHtml(displayCode(item.security_status))}</span>
+${saveButton(item)}
+          </div>
+          <p class="desc">${escapeHtml(view.description)}</p>
+          ${audit ? '<div class="auditNote">'+escapeHtml(auditSummary(audit))+'</div>' : ""}
+          <div class="meta">
+            <span class="pill">${SVG_ICONS.box}${escapeHtml(details ? formatName(item.format_type) : kind)}</span>
+            <span class="credit">${info.label} · ${escapeHtml(info.name)}</span>
+            <span class="rating" title="${say("综合评分","Overall rating")}">${SVG_ICONS.star}${info.rating}</span>
+            <span class="pill">${SVG_ICONS.tag}${escapeHtml(item.category)}</span>
+            ${item.github_stars > 0 ? `<span class="pill">GitHub ★ ${Number(item.github_stars)}</span>` : ""}
+            <span class="pill">${SVG_ICONS.checkCircle}${escapeHtml(passText)}</span>
+            <span class="pill">${SVG_ICONS.hash}${escapeHtml(digestShort)}</span>
+          </div>
+          <div class="card-footer">
+          <div class="actions">
+            <button type="button" class="cli-toggle" ${!canCopy ? "disabled" : ""} title="${escapeHtml(t("command"))}" aria-expanded="false" data-command>${SVG_ICONS.caret}CLI</button>
+            <button class="btn btn-sm btn-primary" ${reason ? `disabled title="${escapeHtml(reason)}"` : ""} data-install="${escapeHtml(item.slug)}" data-digest="${escapeHtml(item.version_digest)}">${reason ? escapeHtml(incompatible && !alternative ? t("unsupported") : reason) : SVG_ICONS.bolt + escapeHtml(t("oneClickInstall"))}</button>
+            <button class="btn btn-sm" data-feedback="pass" data-digest="${escapeHtml(item.version_digest)}" title="${t("quickPass")}" aria-label="${t("quickPass")}">${SVG_ICONS.thumbUp}<span>${t("quickPass")}</span></button>
+            <button class="btn btn-sm" data-feedback="fail" data-digest="${escapeHtml(item.version_digest)}" title="${t("quickFail")}" aria-label="${t("quickFail")}">${SVG_ICONS.thumbDown}<span>${t("quickFail")}</span></button>
+          </div>
+          ${canCopy ? `<div class="cmd" hidden>
+            <code>lyrito install ${escapeHtml(item.slug)} --digest ${escapeHtml(item.version_digest)} --profile ${escapeHtml(currentProfile())} --agent ${escapeHtml(agentId)} --json</code>
+            <button class="btn" data-copy-command aria-label="${t("copyCommand")}" title="${t("copyCommand")}">${SVG_ICONS.copy}</button>
+          </div>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    const slotLabels = {trending:"slotTrending", hidden_gem:"slotHiddenGem", fresh_verified:"slotFresh"};
+    const bookmarks = new Set();
+    let mode = "discover", topic = "", seed = "", catalogRequest = 0;
+    let items = [], daily = {}, feed = [], shown = 0, filtering = false;
+    let interests = new Set();
+    const bookmarkKey = () => professional ? "lyrito_saved_" + currentProfile() : "lyrito_tasks";
+
+    function taskCard(i, related = false) {
+      const reason = related ? `<span class="reason">${SVG_ICONS.savedItems}${t("relatedTask")}</span>` : i.label;
+      return `<article class="card task" data-task="${i.slug}">
+        <div class="card-head"><div class="card-title">${i.name}</div>${saveButton(i)}</div>
+        <p class="desc">${escapeHtml(i.summary)}</p>
+        <footer><span>${reason}</span><button class="btn btn-sm" aria-label="${t("tryTask")} · ${escapeHtml(i.name)}">${t("tryTask")}${SVG_ICONS.arrow}</button></footer>
+      </article>`;
+    }
+
+    let selectPicks = Daybook.pickHistory();
+    let pickInterests = "";
+    function movePicks(step) {
+      const count = shown;
+      renderTasks(step);
+      while (shown < count && shown < feed.length) renderBatch();
+      if (step < 0 && shop("prevPicks").hidden) shop("nextPicks").focus({preventScroll:true});
+    }
+    shop("nextPicks").onclick = () => movePicks(1);
+    shop("prevPicks").onclick = () => movePicks(-1);
+    function renderTasks(step = 0) {
+      const en = activeLang === "en";
+      items = Daybook.catalog(en);
+      const scenes = Object.entries(Daybook.scenes).map(([key,names]) => [key,names[+en]]);
+      const nav = ([key,label]) => `<button class="btn" data-mode="${key}" aria-pressed="${!filtering && mode === key}">${SVG_ICONS[key]}${label}</button>`;
+      const navFocus = shop("scenes").contains(document.activeElement);
+      shop("scenes").innerHTML = [["discover",t("taskHome")],["savedItems",t("savedItems")],["shuffle",t("shuffle")]].map(nav).join("") +
+        `<div class="strip-label">${t("sceneTitle")}</div>` + scenes.map(nav).join("");
+      const selected = shop("scenes").querySelector('[aria-pressed=true]');
+      if (selected && navFocus) selected.focus({preventScroll:true});
+      const scene = !filtering && Object.hasOwn(Daybook.scenes,mode) ? mode : "";
+      const shuffle = !filtering && mode === "shuffle";
+      const day = new Date().toLocaleDateString("sv-SE");
+      let ranked = Daybook.recommend({en,saved:bookmarks,scene,shuffle,
+        query:filtering ? shop("q").value.trim() : "",
+        seed:shuffle ? seed : day});
+      const home = !filtering && mode === "discover";
+      const saved = !filtering && mode === "savedItems";
+      shop("nextPicks").hidden = !home || !ranked.rest.length;
+      if (home) {
+        // Keep the current group during searches. Refresh recommendations
+        // when the user returns to Discover with changed interests.
+        const interests = JSON.stringify([...bookmarks].sort());
+        ranked = selectPicks(ranked, day, step);
+        if (!pickInterests) pickInterests = interests;
+      }
+      const previous = shop("prevPicks");
+      previous.hidden = !home || !ranked.hasPrevious;
+      previous.title = t("prevPicks");
+      previous.setAttribute("aria-label", previous.title);
+      shop("featuredSection").hidden = !home;
+      shop("featuredDate").textContent = t("featuredTitle");
+      shop("featuredSlots").innerHTML = home ? ranked.picks.map(i =>
+        taskCard(i, ranked.interests.has(i.category) && !bookmarks.has(i.slug))).join("") : "";
+      feed = home ? ranked.rest : saved ? savedFeed() : [...ranked.picks,...ranked.rest];
+      shop("catalogTitle").textContent = scene ? Daybook.scenes[scene][+en] :
+        t(filtering ? "searchResults" : home ? "explore" : mode);
+      const suggestions = !feed.length
+        ? items.filter(item => ["weekly", "food", "group"].includes(item.slug))
+        : filtering ? Daybook.related(feed, items) : [];
+      shop("relatedTasks").querySelector("h2").textContent = t(feed.length ? "nextSteps" : "starterTasks");
+      shop("relatedTasks").hidden = !suggestions.length;
+      shop("relatedList").innerHTML = suggestions.map(i =>
+        `<button class="btn" data-task="${i.slug}">${SVG_ICONS[i.category]}${escapeHtml(i.name)}${SVG_ICONS.arrow}</button>`).join("");
+      shop("catalogGrid").replaceChildren();
+      shown = 0;
+      renderBatch();
+      if (!feed.length) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "grid-column:1 / -1;display:flex;align-items:center;flex-wrap:wrap;gap:12px;line-height:1.6";
+        empty.textContent = t(saved ? "emptyTasks" : "noTasks") + " ";
+        const back = document.createElement("button");
+        back.className = "btn btn-sm";
+        back.innerHTML = SVG_ICONS.discover + t("taskHome");
+        back.onclick = () => shop("scenes").querySelector('[data-mode="discover"]').click();
+        empty.append(back);
+        shop("catalogGrid").append(empty);
+      }
+    }
+
+    const taskDialog = shop("taskDialog");
+    function clipboardHint(manual) {
+      if (matchMedia("(pointer: coarse)").matches) return t(manual ? "manualTouch" : "pasteTouch");
+      const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+      return t(manual ? "manualCopy" : "copiedTask", {key:modifier + (manual ? "+C" : "+V")});
+    }
+    const notes = shop("taskInput"), instructions = shop("taskInstruction");
+    let revision = 0, original, copied, exampleInserted, sampleText;
+    function draftButton(id, icon, key) {
+      const button = shop(id);
+      if (button.dataset.label === key && button.textContent === t(key)) return;
+      button.dataset.label = key;
+      button.innerHTML = SVG_ICONS[icon] + "<span></span>";
+      button.querySelector("span").textContent = t(key);
+    }
+    const draft = () => JSON.stringify([instructions.value, notes.value]);
+    let exitRequested = false;
+    function hasUncopiedEdits() {
+      if (!taskDialog.open) return false;
+      const current = draft();
+      return current !== original && current !== copied &&
+        !(exampleInserted && JSON.stringify([instructions.value,""]) === original);
+    }
+    window.addEventListener("beforeunload", event => {
+      if (!hasUncopiedEdits()) return;
+      event.preventDefault();
+      event.returnValue = true;
+    });
+    function confirmDiscard(show, exit = false) {
+      exitRequested = exit;
+      draftButton("discard","trash",exit ? "discardExit" : "discard");
+      shop("discardRow").hidden = !show;
+      shop("copyRow").hidden = show;
+      if (show) shop("keepEditing").focus();
+    }
+    const chatPages = {
+      doubao:"https://www.doubao.com/chat/",
+      deepseek:"https://chat.deepseek.com/",
+      yuanbao:"https://yuanbao.tencent.com/"
+    };
+    for (const [provider,url] of Object.entries(chatPages)) {
+      shop(provider).onclick = async () => {
+        const pending = revision, error = shop("chatError");
+        error.hidden = true;
+        if (!hasDesktopBridge) {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.click();
+          return;
+        }
+        try {
+          await window.__TAURI__.core.invoke("cmd_open_chat", {provider});
+        } catch {
+          if (pending !== revision || !taskDialog.open) return;
+          error.hidden = false;
+          error.textContent = t("chatError", {url});
+          error.scrollIntoView({block:"nearest"});
+        }
+      };
+    }
+    function resetFollowUp() {
+      shop("chatError").hidden = true;
+      shop("openChat").hidden = true;
+      shop("openChat").open = false;
+      shop("followUp").hidden = true;
+      shop("followUp").open = false;
+      shop("followStatus").hidden = true;
+      draftButton("followCopy","copy","followCopy");
+    }
+    shop("followCopy").onclick = async () => {
+      const pending = ++revision, text = shop("followText");
+      try {
+        await navigator.clipboard.writeText(text.textContent);
+        if (!taskDialog.open || pending !== revision) return;
+        shop("openChat").hidden = true;
+        shop("manualText").hidden = true;
+        shop("taskHint").textContent = t("followCopied");
+        draftButton("followCopy","checkCircle","copyDone");
+        draftButton("taskCopy","copy","copyTask");
+        shop("followStatus").hidden = true;
+      } catch {
+        if (!taskDialog.open || pending !== revision || !shop("followUp").open) return;
+        shop("manualText").hidden = true;
+        shop("manualText").value = "";
+        shop("taskHint").textContent = t("manualFollow");
+        draftButton("taskCopy","copy","copyTask");
+        draftButton("followCopy","copy","followCopy");
+        window.getSelection()?.selectAllChildren(text);
+        shop("followStatus").hidden = false;
+        shop("followStatus").textContent = clipboardHint(true);
+        shop("followStatus").scrollIntoView({block:"nearest"});
+      }
+    };
+    function promptText() {
+      const request = instructions.value.trim(), material = notes.value.trim();
+      return request && material ? request + "\n\n" + t("noteLabel") + material : request || material;
+    }
+    // Insert editable lines. Only remove an exact line the user can still see.
+    const replyOptions = shop("replyOptions");
+    function showReplyOptions(show) {
+      replyOptions.hidden = !show;
+      shop("adjustReply").setAttribute("aria-expanded", String(show));
+    }
+    // Size the built-in text after the dialog is visible. Keep long personal
+    // notes scrollable and leave the user's manual resizing alone while typing.
+    function fitTemplateText(field) {
+      field.style.height = "";
+      const border = field.offsetHeight - field.clientHeight;
+      if (field.scrollHeight > field.clientHeight) {
+        field.style.height = Math.min(250, field.scrollHeight + border) + "px";
+      }
+    }
+    shop("adjustReply").onclick = () => showReplyOptions(replyOptions.hidden);
+    replyOptions.onclick = event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const phrase = t(button.id + "Text");
+      const lines = instructions.value.split("\n");
+      const index = lines.lastIndexOf(phrase);
+      if (index >= 0) lines.splice(index, 1);
+      else if (instructions.value) lines.push(phrase);
+      else lines[0] = phrase;
+      instructions.value = lines.join("\n");
+      fitTemplateText(instructions);
+      instructions.scrollTop = index < 0 ? instructions.scrollHeight : 0;
+      refreshDraft();
+    };
+    const exampleReference = shop("exampleReference");
+    function updateExampleButton() {
+      const button = shop("fillExample");
+      if (!exampleInserted && notes.value) {
+        button.setAttribute("aria-controls", exampleReference.id);
+        button.setAttribute("aria-expanded", String(!exampleReference.hidden));
+        if (exampleReference.hidden) draftButton("fillExample","eye","showExample");
+        else draftButton("fillExample","close","hideExample");
+        return;
+      }
+      exampleReference.hidden = true;
+      button.removeAttribute("aria-controls");
+      button.removeAttribute("aria-expanded");
+      if (exampleInserted) draftButton("fillExample","close","removeExample");
+      else draftButton("fillExample","plus","fillExample");
+    }
+    function refreshDraft(event) {
+      const lines = instructions.value.split("\n");
+      for (const button of replyOptions.children) {
+        const phrase = t(button.id + "Text");
+        button.title = phrase;
+        button.setAttribute("aria-pressed", String(lines.includes(phrase)));
+      }
+      const {count, value} = Daybook.redact(promptText(), activeLang === "en");
+      if (event?.target !== shop("protectCopy")) shop("protectCopy").checked = true;
+      shop("protectRow").hidden = !count;
+      const mask = count && shop("protectCopy").checked;
+      shop("maskedPreview").hidden = !mask;
+      if (!mask) shop("maskedPreview").open = false;
+      shop("maskedText").textContent = mask ? value : "";
+      shop("protectLabel").textContent = t("protectLabel", {count});
+      resetFollowUp();
+      revision++;
+      confirmDiscard(false);
+      shop("manualText").hidden = true;
+      shop("manualText").value = "";
+      if (notes.value !== sampleText) exampleInserted = false;
+      shop("sampleResult").open = false;
+      shop("sampleResult").hidden = !exampleInserted || JSON.stringify([instructions.value,""]) !== original;
+      updateExampleButton();
+      draftButton("taskCopy","copy","copyTask");
+      const hasRequest = !!instructions.value.trim(), hasNotes = !!notes.value.trim();
+      shop("taskCopy").disabled = !hasRequest && !hasNotes;
+      const hint = !hasRequest ? (hasNotes ? "notesHint" : "blankHint")
+        : exampleInserted ? "exampleHint" : hasNotes ? "copyHint" : "emptyHint";
+      shop("taskHint").textContent = t(count ? (mask ? "checkCopy" : "unmaskedHint") : hint);
+    }
+    document.addEventListener("click", e => {
+      const card = e.target.closest("[data-task]");
+      if (!card || e.target.closest("[data-save]")) return;
+      const item = items.find(i => i.slug === card.dataset.task);
+      if (!item) return;
+      shop("taskTitle").textContent = item.name;
+      shop("taskBookmark").innerHTML = saveButton(item);
+      shop("taskSaveError").hidden = true;
+      showReplyOptions(false);
+      instructions.value = item.description;
+      instructions.scrollTop = 0;
+      notes.value = "";
+      shop("taskQuestion").textContent = item.question;
+      shop("followText").textContent = item.followUp;
+      shop("previewText").textContent = item.preview;
+      exampleInserted = false;
+      sampleText = item.example;
+      notes.placeholder = t("examplePrefix") + sampleText;
+      exampleReference.textContent = notes.placeholder;
+      original = draft();
+      copied = null;
+      refreshDraft();
+      // Touch users can browse examples without first dismissing a keyboard.
+      notes.autofocus = !matchMedia("(pointer: coarse)").matches;
+      shop("taskClose").autofocus = !notes.autofocus;
+      taskDialog.showModal();
+      fitTemplateText(instructions);
+      fitTemplateText(notes);
+      taskDialog.querySelector(".modal").scrollTop = 0;
+    });
+    shop("fillExample").onclick = () => {
+      if (notes.value && !exampleInserted) {
+        exampleReference.hidden = !exampleReference.hidden;
+        updateExampleButton();
+        if (!exampleReference.hidden) exampleReference.scrollIntoView({block:"nearest"});
+        return;
+      }
+      exampleInserted = !exampleInserted;
+      notes.value = exampleInserted ? sampleText : "";
+      refreshDraft();
+      if (notes.autofocus) notes.focus();
+      if (!shop("sampleResult").hidden) shop("sampleResult").scrollIntoView({block:"nearest"});
+    };
+    for (const id of ["sampleResult", "followUp", "maskedPreview", "openChat"]) {
+      shop(id).ontoggle = event => {
+        const details = event.currentTarget;
+        if (!taskDialog.open || !details.open || details.hidden) return;
+        details.scrollIntoView({block:"nearest"});
+        if (id === "maskedPreview") shop("copyRow").scrollIntoView({block:"nearest"});
+      };
+    }
+    function requestClose() {
+      if (!hasUncopiedEdits()) taskDialog.close();
+      else confirmDiscard(true);
+    }
+    shop("taskClose").onclick = requestClose;
+    taskDialog.oncancel = e => {
+      e.preventDefault();
+      if (shop("discardRow").hidden) requestClose();
+      else shop("keepEditing").click();
+    };
+    shop("keepEditing").onclick = () => { confirmDiscard(false); notes.focus(); };
+    shop("discard").onclick = () => {
+      taskDialog.close();
+      if (exitRequested) window.__TAURI__.window.getCurrentWindow().close().catch(err => showToast(String(err)));
+    };
+    taskDialog.onclose = () => {
+      if (taskDialog.open) return;
+      revision++;
+      notes.value = instructions.value = shop("manualText").value = "";
+      shop("maskedText").textContent = "";
+      shop("maskedPreview").open = false;
+      resetFollowUp();
+      original = copied = null;
+      shop("taskBookmark").replaceChildren();
+      if (!filtering && mode === "savedItems" && document.activeElement === document.body)
+        shop("catalogGrid").querySelector("button")?.focus({preventScroll:true});
+    };
+    taskDialog.oninput = refreshDraft;
+    taskDialog.onkeydown = e => {
+      if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key === "Enter" && shop("discardRow").hidden) {
+        e.preventDefault();
+        shop("taskCopy").click();
+      }
+    };
+    shop("taskCopy").onclick = async () => {
+      const raw = promptText();
+      const text = shop("protectCopy").checked ? Daybook.redact(raw, activeLang === "en").value : raw;
+      if (!text) return instructions.focus();
+      const pending = ++revision;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (!taskDialog.open || pending !== revision) return;
+        copied = draft();
+        shop("sampleResult").hidden = true;
+        resetFollowUp();
+        shop("openChat").hidden = false;
+        shop("followUp").hidden = false;
+        draftButton("taskCopy","checkCircle","copyDone");
+        confirmDiscard(false);
+        shop("manualText").hidden = true;
+        shop("taskHint").textContent = text === raw ? clipboardHint(false) : t("protectedCopy");
+        shop("followUp").scrollIntoView({block:"nearest"});
+      } catch {
+        if (!taskDialog.open || pending !== revision) return;
+        draftButton("taskCopy","copy","copyTask");
+        resetFollowUp();
+        const area = shop("manualText");
+        area.hidden = false;
+        area.value = text;
+        shop("maskedPreview").open = false;
+        // A selection is not proof of a successful copy. Keep the unsaved guard.
+        shop("sampleResult").hidden = true;
+        shop("openChat").hidden = false;
+        shop("followUp").hidden = false;
+        shop("taskHint").textContent = clipboardHint(true);
+        area.focus();
+        area.select();
+        area.scrollTop = 0;
+        shop("copyRow").scrollIntoView({block:"nearest"});
+        area.scrollIntoView({block:"nearest"});
+      }
+    };
+
+    function renderBatch() {
+      const batch = feed.slice(shown, shown + (professional ? 12 : 16));
+      shop("catalogGrid").insertAdjacentHTML("beforeend", batch.map(i => {
+        if (!professional) return taskCard(i);
+        const similar = mode === "discover" && !filtering && interests.has(i.category) && !bookmarks.has(i.slug);
+        return renderCard(i, similar ? t("becauseSaved") : "");
+      }).join(""));
+      if (professional && (installing.size || voting.size)) syncBusyButtons();
+      shown += batch.length;
+      shop("moreItems").hidden = shown >= feed.length;
+      shop("feedNote").textContent = shown < feed.length ? shown + " / " + feed.length
+        : filtering && !professional ? t("matchedTasks",{n:feed.length}) : "";
+    }
+
+    function renderStore() {
+      if (!professional) return renderTasks();
+      const agent = localAgents.find(a => a.id === shop("targetAgent").value);
+      const supported = i => !agent?.supported_formats || agent.supported_formats.includes(i.format_type);
+      const ranked = Storefront.rank(items.filter(i => !safetyState?.reports?.[i.slug+":"+i.version_digest]?.denied), {
+        saved:bookmarks, formats:agent?.supported_formats, slots:daily.slots,
+        seed:mode === "shuffle" ? seed : daily.date || new Date().toISOString().slice(0,10),
+        shuffle:mode === "shuffle"
+      });
+      const reasons = ranked.reasons;
+      interests = ranked.interests;
+      const modes = {discover:"discover", ...slotLabels, catalogTitle:"catalogTitle", savedItems:"savedItems", shuffle:"shuffle"};
+      if (ranked.groups.has(mode) && !ranked.groups.get(mode).length) mode = "discover";
+      const modeIcons = {trending:"flame", hidden_gem:"gem", fresh_verified:"checkCircle"};
+      const focused = document.activeElement.dataset;
+      shop("browseModes").innerHTML = Object.entries(modes)
+        .filter(([key]) => !ranked.groups.has(key) || ranked.groups.get(key).length)
+        .map(([key,label]) => `<button data-mode="${key}" aria-pressed="${!filtering && key === mode}">${SVG_ICONS[modeIcons[key] || key]}${t(label)}</button>`).join("");
+      const discovering = !filtering && mode === "discover";
+      const otherTools = items.filter(i => !supported(i) && i.security_status === "PASS" && !i.needs_reverify);
+      const eligible = [...ranked.picks,...ranked.rest,...otherTools];
+      const topics = discovering ? Storefront.topics.filter(k => eligible.some(i => Storefront.matches(i,k))) : [];
+      if (!topics.includes(topic)) topic = "";
+      shop("topics").innerHTML = topics.map(k =>
+        `<button data-topic="${k}" aria-pressed="${topic === k}">${SVG_ICONS[k === "write" ? "create" : k] || SVG_ICONS.box}${t(k)}</button>`).join("");
+      if (focused.topic) shop("topics").querySelector(`[data-topic="${focused.topic}"]`)?.focus({preventScroll:true});
+      if (focused.mode) shop("browseModes").querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+      const picks = discovering && !topic ? ranked.picks : [];
+      shop("prevPicks").hidden = shop("nextPicks").hidden = true;
+      shop("featuredSection").hidden = !picks.length;
+      shop("featuredDate").textContent = t("featuredTitle");
+      shop("featuredSlots").innerHTML = picks.map(i =>
+        renderCard(i, reasons.has(i.slug) ? t(slotLabels[reasons.get(i.slug)]) : "")).join("");
+
+      let title = modes[mode];
+      if (filtering) { feed = items; title = "searchResults"; }
+      else if (topic) { feed = eligible.filter(i => Storefront.matches(i, topic)); title = topic; }
+      else if (mode === "savedItems") feed = savedFeed();
+      else if (mode === "catalogTitle") feed = items.filter(i => i.security_status === "PASS");
+      else if (ranked.groups.has(mode)) feed = ranked.groups.get(mode);
+      else {
+        feed = [...ranked.rest,...otherTools];
+        if (discovering) title = feed.some(i => interests.has(i.category) && !bookmarks.has(i.slug)) ? "forYou" : "explore";
+      }
+      shop("catalogGrid").closest("section").hidden = !!picks.length && !feed.length;
+      shop("catalogTitle").textContent = t(title);
+      shop("catalogGrid").innerHTML = "";
+      shown = 0;
+      renderBatch();
+      if (!feed.length) {
+        const empty = filtering || mode === "catalogTitle" ? "noMatches" : mode === "savedItems" ? "savedEmpty" : "noCompatible";
+        shop("catalogGrid").textContent = t(empty);
+      }
+    }
+
+    async function loadCatalog() {
+      const request = ++catalogRequest;
+      const q = shop("q").value.trim(), format = shop("format").value, security = shop("security").value;
+      filtering = Boolean(q || format || security !== "PASS");
+      shop("resetBtn").hidden = !filtering;
+      shop("featuredSection").hidden = true;
+      shop("moreItems").hidden = true;
+      shop("catalogGrid").closest("section").hidden = false;
+      shop("relatedTasks").hidden = true;
+      shop("catalogGrid").textContent = t("searching");
+      shop("feedNote").textContent = "";
+      shop("topics").replaceChildren();
+      shop("browseModes").replaceChildren();
+      if (!shop("toastUndo").hidden) {
+        shop("toast").style.display = "none";
+        shop("toastUndo").hidden = true;
+        shop("toastUndo").onclick = null;
+      }
+      bookmarks.clear();
+      for (const slug of readBookmarks()) bookmarks.add(slug);
+      if (!professional) return renderTasks();
+      if (filePreview) {
+        if (!Storefront.upstream.length) {
+          try {
+            const response = await fetch("https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/cards.json");
+            if (!response.ok) throw new Error(response.statusText);
+            const cards = await response.json();
+            if (request !== catalogRequest) return;
+            Storefront.upstream.push(...cards.filter(i => i.security_status === "PASS" && !i.needs_reverify));
+          } catch (err) {
+            if (request === catalogRequest) shop("catalogGrid").textContent = t("searchError") + " · " + String(err);
+            return;
+          }
+        }
+        items = Storefront.search(Storefront.upstream.filter(i => (!format || i.format_type === format) && (!security || security === "PASS")),q);
+        daily = {};
+        return renderStore();
+      }
+      try {
+        const [data, featured] = await Promise.all([
+          backendSearchPlugins({q:"",format,security:filtering ? security : ""}),
+          filtering ? {} : backendGetFeatured().catch(() => ({}))
+        ]);
+        if (request !== catalogRequest) return;
+        items = Storefront.search(Array.from(new Map(data.items.filter(i => !Storefront.isDemo(i) && i.security_status === "PASS" && !i.needs_reverify && !i.repo_url?.startsWith("lyrito://")).map(i => [i.slug,i])).values()), q);
+        daily = featured;
+        renderStore();
+      } catch (err) {
+        if (request === catalogRequest) shop("catalogGrid").textContent = t("searchError") + " · " + String(err);
+      }
+    }
+    shop("moreItems").addEventListener("click", event => {
+      const firstNew = shown;
+      renderBatch();
+      if (event.detail !== 0) return;
+      const card = shop("catalogGrid").children[firstNew];
+      card?.querySelector("button:enabled")?.focus({preventScroll:true});
+      card?.scrollIntoView({block:"nearest"});
+    });
+    for (const nav of [shop("browseModes"),shop("scenes")]) nav.addEventListener("click", e => {
+      const button = e.target.closest("[data-mode]");
+      if (!button) return;
+      window.scrollTo(0,0);
+      mode = button.dataset.mode;
+      if (!professional && mode === "discover" && pickInterests !== JSON.stringify([...bookmarks].sort())) {
+        selectPicks = Daybook.pickHistory();
+        pickInterests = "";
+      }
+      topic = "";
+      seed = String(Math.random());
+      if (filtering) clearFilters(false);
+      else renderStore();
+    });
+    shop("topics").addEventListener("click", e => {
+      const key = e.target.closest("[data-topic]")?.dataset.topic;
+      if (!key) return;
+      topic = topic === key ? "" : key;
+      renderStore();
+    });
+    function savedFeed() {
+      const bySlug = new Map(items.map(item => [item.slug, item]));
+      return [...bookmarks].reverse().map(slug => bySlug.get(slug)).filter(Boolean);
+    }
+    function readBookmarks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(bookmarkKey()) || "[]");
+        if (Array.isArray(saved)) return new Set(saved.filter(key => typeof key === "string"));
+      } catch {}
+      return new Set();
+    }
+    window.addEventListener("storage", event => {
+      if (event.key === bookmarkKey() || event.key === null) displayBookmarks(readBookmarks());
+    });
+    function updateBookmarks(next) {
+      try { localStorage.setItem(bookmarkKey(), JSON.stringify([...next])); }
+      catch {
+        if (taskDialog.open) {
+          shop("taskSaveError").hidden = false;
+          shop("taskSaveError").textContent = t("bookmarkError");
+        } else showToast(t("bookmarkError"));
+        return false;
+      }
+      displayBookmarks(next);
+      return true;
+    }
+    function displayBookmarks(next) {
+      bookmarks.clear();
+      for (const key of next) bookmarks.add(key);
+      if (!filtering && mode === "savedItems") {
+        const count = shown;
+        const buttons = () => [...shop("catalogGrid").querySelectorAll("[data-save]")];
+        const active = buttons().indexOf(document.activeElement);
+        renderStore();
+        while (shown < count && shown < feed.length) renderBatch();
+        if (active >= 0) {
+          const current = buttons();
+          (current[Math.min(active, current.length - 1)] || shop("catalogGrid").querySelector("button") ||
+            shop("browseModes").querySelector("[aria-pressed=true]"))?.focus({preventScroll:true});
+        }
+      }
+      const bySlug = new Map(items.map(i => [i.slug, i]));
+      for (const button of document.querySelectorAll("[data-save]")) {
+        const item = bySlug.get(button.dataset.save);
+        if (!item) continue;
+        const saved = next.has(item.slug);
+        if (button.getAttribute("aria-pressed") === String(saved)) continue;
+        button.setAttribute("aria-pressed", String(saved));
+        button.title = t(saved ? "unsaveItem" : "saveItem");
+        button.setAttribute("aria-label",button.title + " · " + item.name);
+      }
+    }
+    document.addEventListener("click", e => {
+      const button = e.target.closest("[data-save]");
+      if (!button) return;
+      const slug = button.dataset.save;
+      const before = readBookmarks();
+      const next = new Set(before);
+      if (button.getAttribute("aria-pressed") === "true") next.delete(slug); else next.add(slug);
+      if (!updateBookmarks(next)) return;
+      const key = bookmarkKey();
+      if (taskDialog.open) shop("taskSaveError").hidden = true;
+      if (!next.has(slug) && !taskDialog.open) {
+        showToast(t("bookmarkRemoved"), () => {
+          if (key !== bookmarkKey()) return;
+          const current = [...readBookmarks()];
+          if (current.includes(slug)) return;
+          // Keep the original position without reverting edits from another window.
+          const older = [...before].slice(0, [...before].indexOf(slug));
+          const index = current.findIndex(id => !older.includes(id));
+          current.splice(index < 0 ? current.length : index, 0, slug);
+          if (updateBookmarks(new Set(current))) showToast(t("bookmarkRestored"));
+        });
+      } else if (!shop("toastUndo").hidden) {
+        shop("toast").style.display = "none";
+        shop("toastUndo").hidden = true;
+        shop("toastUndo").onclick = null;
+      }
+    });
+
+    document.getElementById("format").addEventListener("change", loadCatalog);
+    document.getElementById("security").addEventListener("change", loadCatalog);
+    function clearFilters(focusInput) {
+      document.getElementById("q").value = "";
+      document.getElementById("format").value = "";
+      document.getElementById("security").value = "PASS";
+      if (focusInput) shop("q").focus({preventScroll:true});
+      return loadCatalog();
+    }
+    shop("resetBtn").addEventListener("click", () => clearFilters(true));
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      if (!professional && !shop("q").value.trim()) shop("q").focus();
+      else loadCatalog();
+    });
+    document.addEventListener("keydown", e => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || e.isComposing || e.altKey ||
+          !shop("q").getClientRects().length || document.querySelector("dialog[open], .container[inert]") ||
+          shop("diffModal").getClientRects().length) return;
+      e.preventDefault();
+      window.scrollTo(0,0);
+      shop("q").select();
+    });
+    document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
+    document.getElementById("settingsCancelBtn").addEventListener("click", closeSettingsModal);
+    document.getElementById("settingsCloseIcon").addEventListener("click", closeSettingsModal);
+    document.getElementById("settingsSaveBtn").addEventListener("click", saveSettingsFromModal);
+    document.getElementById("settingsModal").addEventListener("click", e => {
+      if (e.target.id === "settingsModal") closeSettingsModal();
+    });
+    document.getElementById("resetBreakerBtn").addEventListener("click", async () => {
+      if (!hasDesktopBridge) return;
+      try {
+        await window.__TAURI__.core.invoke("cmd_reset_circuit_breaker");
+        showToast(t("breakerResetToast"));
+        const br = await window.__TAURI__.core.invoke("cmd_get_circuit_breaker");
+        document.getElementById("breakerStatusText").textContent = breakerStatus(br);
+      } catch (err) {
+        showToast(t("opFail", { err: err.message || err }));
+      }
+    });
+
+    document.getElementById("refreshAgentsBtn").addEventListener("click", async () => { await loadLocalAgents(); if (professional) await loadCatalog(); });
+    document.getElementById("targetAgent").addEventListener("change", () => { loadCatalog(); });
+    document.getElementById("manifestUrl").addEventListener("change", () => persistSharedConfig());
+    document.getElementById("diffCancelBtn").addEventListener("click", closeDiffModal);
+    byId("diffModal").oncancel = () => { pendingDiffSlug = null; };
+    document.getElementById("diffCloseIcon").addEventListener("click", closeDiffModal);
+    document.getElementById("diffConfirmBtn").addEventListener("click", () => {
+      if (pendingDiffSlug) acceptUpgrade(pendingDiffSlug);
+    });
+    document.getElementById("diffModal").addEventListener("click", e => {
+      if (e.target.id === "diffModal") closeDiffModal();
+    });
+    shop("q").addEventListener("keydown", e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") {
+        if (professional) return loadCatalog();
+        e.preventDefault();
+        if (!e.currentTarget.value.trim() || e.repeat) return;
+        const first = shop("catalogGrid").querySelector(".task footer button");
+        if (feed.length === 1) first?.click();
+        else if (first) first.focus();
+        else if (matchMedia("(pointer: coarse)").matches) e.currentTarget.blur();
+      }
+      if (e.key === "Escape" && shop("q").value) {
+        shop("q").value = "";
+        loadCatalog();
+      }
+    });
+    shop("q").addEventListener("input", e => {
+      if (!professional && !e.isComposing) loadCatalog();
+    });
+    shop("q").addEventListener("compositionend", () => {
+      if (!professional) loadCatalog();
+    });
+
+    for (const [id,outcome] of [["quickPassBtn","pass"],["quickFailBtn","fail"]]) {
+      byId(id).onclick = async () => {
+        const item = lastInstalled;
+        if (item && await sendFeedback(item.digest,outcome,item.runtime) && item === lastInstalled)
+          byId("postInstallFeedback").style.display = "none";
+      };
+    }
+    document.getElementById("dismissFbBtn").addEventListener("click", () => {
+      document.getElementById("postInstallFeedback").style.display = "none";
+    });
+
+    document.getElementById("syncBtn").addEventListener("click", async () => {
+      if (!hasDesktopBridge) { showToast(t("syncDesktopOnly")); return; }
+      const url = document.getElementById("manifestUrl").value.trim();
+      if (!url) { showToast(t("needManifestUrl")); return; }
+      await persistSharedConfig();
+      try {
+        const res = await window.__TAURI__.core.invoke("cmd_sync_profile_catalog", {
+          profile: currentProfile(),
+          manifestUrl: url,
+          forceRefresh: false
+        });
+        lastSync = res;
+        renderSyncStatus(res);
+        if (res.paused_for_reverify && res.paused_for_reverify.length) {
+          showToast(t("syncPausedToast", { list: res.paused_for_reverify.join(", ") }));
+        }
+        loadCatalog();
+        loadProfileLock();
+        loadCacheStatus();
+      } catch (err) {
+        showToast(t("syncFail", { err: err.message || err }));
+      }
+    });
+
+    document.getElementById("scanLocalBtn").addEventListener("click", async () => {
+      if (!hasDesktopBridge) { showToast(t("scanDesktopOnly")); return; }
+      try {
+        await window.__TAURI__.core.invoke("cmd_scan_unmanaged_local", { profile: currentProfile() });
+        showToast(t("scanOkToast"));
+        loadProfileLock();
+      } catch (err) {
+        showToast(t("scanFail", { err: err.message || err }));
+      }
+    });
+
+    document.getElementById("pruneCacheBtn").addEventListener("click", async () => {
+      if (!hasDesktopBridge) { showToast(t("pruneDesktopOnly")); return; }
+      try {
+        const res = await window.__TAURI__.core.invoke("cmd_prune_cache");
+        showToast(t("pruneOkToast", { n: res.removed_shards.length, bytes: formatBytes(res.reclaimed_bytes) }));
+        loadCacheStatus();
+      } catch (err) {
+        showToast(t("pruneFail", { err: err.message || err }));
+      }
+    });
+
+
+    function byId(id) { return document.getElementById(id); }
+    let inventory = null;
+    const starKey = "lyrito_library_stars";
+    let stars = new Set();
+    const itemKey = item => JSON.stringify([item.path, item.name, item.agent]);
+    function renderLibrary() {
+      const agent = byId("libraryAgent");
+      const previous = agent.value;
+      const agents = [...new Set(inventory.map(i => i.agent))].sort();
+      agent.innerHTML = '<option value="">' + t("allAgents") + '</option>' +
+        agents.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a === "Shared" ? t("shared") : a)}</option>`).join("");
+      agent.value = agents.includes(previous) ? previous : "";
+      const query = byId("libraryQuery").value.toLowerCase().trim();
+      const kind = byId("libraryKind").value;
+      const rows = [];
+      inventory.forEach((item,index) => {
+        const starred = stars.has(itemKey(item));
+        const label = item.agent === "Shared" ? t("shared") : item.agent;
+        if ((agent.value && agent.value !== item.agent) || (kind && kind !== item.kind) ||
+            (byId("onlyStars").checked && !starred) ||
+            ![item.name,label,item.path].some(v => v.toLowerCase().includes(query))) return;
+        rows.push(`<article class="libraryItem">
+          <button class="icon-btn" data-index="${index}" data-star aria-label="${t("favorites")}" aria-pressed="${starred}">${SVG_ICONS.star}</button>
+          <div><strong>${escapeHtml(item.name)}</strong>
+            <small>${escapeHtml(label)} · ${escapeHtml(item.kind)}${item.cached ? " · "+t("cached") : ""}</small>
+            <small>${escapeHtml(item.path)}</small></div>
+          <button class="btn btn-sm" data-index="${index}">${SVG_ICONS.folder}${t("reveal")}</button>
+        </article>`);
+      });
+      byId("libraryCount").textContent = rows.length ? t("itemCount",{n:rows.length}) : t("noItems");
+      byId("libraryList").innerHTML = rows.join("");
+    }
+    async function refreshLibrary() {
+      if (byId("refreshLibrary").disabled) return;
+      byId("refreshLibrary").disabled = true;
+      byId("libraryCount").textContent = t("scanning");
+      try {
+        inventory = await window.__TAURI__.core.invoke("cmd_inventory");
+        renderLibrary();
+      } catch (err) {
+        byId("libraryCount").textContent = t("scanFail",{err:String(err)});
+      } finally { byId("refreshLibrary").disabled = false; }
+    }
+    byId("libraryList").addEventListener("click", async e => {
+      const button = e.target.closest("button[data-index]");
+      if (!button) return;
+      const item = inventory[Number(button.dataset.index)];
+      try {
+        if (button.hasAttribute("data-star")) {
+          const key = itemKey(item);
+          const next = new Set(stars);
+          if (next.has(key)) next.delete(key); else next.add(key);
+          localStorage.setItem(starKey,JSON.stringify([...next]));
+          stars = next;
+          renderLibrary();
+        } else await window.__TAURI__.core.invoke("cmd_reveal_item",{path:item.path});
+      } catch(err) { showToast(String(err)); }
+    });
+    for (const id of ["libraryQuery","libraryKind","libraryAgent","onlyStars"]) {
+      byId(id).addEventListener("input", () => { if (inventory) renderLibrary(); });
+    }
+    byId("refreshLibrary").addEventListener("click",refreshLibrary);
+    const pages = ["Market","Library","Locks","Tools"];
+    function navigate(page) {
+      window.scrollTo(0,0);
+      for (const name of pages) {
+        byId("page"+name).hidden = name !== page;
+        byId("nav"+name).className = name === page ? "btn selected" : "btn";
+      }
+      if (page === "Library") return refreshLibrary();
+      if (page === "Locks") return loadProfileLock();
+    }
+    for (const page of pages) byId("nav"+page).addEventListener("click",()=>navigate(page));
+    navigate("Market");
+    if (hasDesktopBridge) {
+      try {
+        for (const key of JSON.parse(localStorage.getItem(starKey) ?? localStorage.getItem("skillstore_library_stars") ?? "[]")) stars.add(key);
+      } catch {}
+    } else {
+      byId("sideNav").hidden = true;
+      document.getElementById("syncBar").style.display = "none";
+    }
+    setupWindowControls();
+
+    async function loadHome() {
+      if (!professional || filePreview) return loadCatalog();
+      await loadLocalAgents();
+      await Promise.all([loadCatalog(), loadProfileLock(), loadCacheStatus()]);
+    }
+    function say(zh,en){return activeLang==="en"?en:zh}
+    function permissions(r){
+      const a=[];
+      if(r.read)a.push(say("读取文件","read files"));
+      if(r.write)a.push(say("修改文件","change files"));
+      if(r.network)a.push(say("联网","go online"));
+      if(r.command)a.push(say("运行程序","run programs"));
+      return a.length?say("可能会","May ")+a.join(say("、",", ")):say("暂未识别出具体权限","Permissions unclear");
+    }
+    function auditSummary(a){
+      if(a.revoked)return say("这个版本已撤回，请停止使用。","This version was withdrawn. Stop using it.");
+      if(a.denied)return say("未通过检查，无法安装","Checks failed. Installation unavailable.");
+      return ({bundled:say("应用自带","Built in"),verified:say("已核对发布者","Publisher verified"),unknown:say("发布者未经验证","Unverified publisher")})[a.source]+" · "+permissions(a.report);
+    }
+    function safetyLabels(){
+      byId("safetyOpen").hidden=false;
+      for(const [id,zh,en] of [
+        ["safetyOpen","安全检查","Safety checks"],["safetyTitle","安全检查","Safety checks"],["safetyClose","关闭","Close"],
+        ["healthRun","检查本机工具","Check local tools"],["feedRun","更新撤回名单","Refresh withdrawals"],
+        ["trustTitle","可信来源与撤回名单（高级）","Trusted sources and withdrawals (advanced)"],
+        ["trustHint","只添加你从发布者本人核对过的公钥。开启 require_signed 后，只允许安装自带工具和签名匹配的工具。撤回的版本无法在这里恢复。","Only use keys confirmed with the publisher. With require_signed, only built-in or verified tools can be installed. Withdrawals cannot be undone here."],
+        ["trustSave","保存并重新检查","Save and recheck"]
+      ])byId(id).textContent=say(zh,en);
+      const a=safetyState;
+      byId("feedRun").disabled=!a?.subscribed;
+      byId("feedStatus").textContent=!a?say("未能读取安全设置","Safety settings unavailable"):a.offline?say("更新失败，仍在使用本机名单。","Update failed. Using the saved list."):a.subscribed?(a.version?say("已验证安全名单 · 第 "+a.version+" 期","Verified list · Version "+a.version):say("已开启安全更新，等待首次验证","Waiting for the first verified update")):say("仅使用本机名单，尚未订阅撤回通知。","Local list only. No withdrawal feed configured.");
+      const banner=byId("safetyAlert");
+      banner.hidden=!!a&&!a.alerts.length&&!a.offline;
+      banner.textContent=a?.alerts?.length?say("请在使用这些工具的应用中停用或移除它们，正在运行的工具不会自动停止。","Disable or remove these tools in their host apps. Running tools will not stop automatically. ")+a.alerts.join(" · "):byId("feedStatus").textContent;
+    }
+    async function securityUpdate(refresh,config=null){
+      const data=await window.__TAURI__.core.invoke("cmd_security",{refresh,config});
+      if(!data?.reports)return;
+      safetyState=data;
+      safetyLabels();
+      if(!byId("safetyDialog").open||config!==null)byId("trustConfig").value=data.config;
+      if(professional)renderStore();
+    }
+    byId("safetyOpen").onclick=()=>{
+      safetyLabels();byId("trustConfig").value=safetyState?.config||"";
+      byId("safetyDialog").showModal();
+    };
+    for(const id of ["feedRun","trustSave","healthRun"])byId(id).onclick=async()=>{
+      const msg=byId("safetyMessage"),list=byId("healthList");
+      msg.textContent=say("正在检查…","Checking…");
+      byId(id).disabled=true;
+      try{
+        if(id!=="healthRun"){
+          await securityUpdate(id==="feedRun",id==="trustSave"?byId("trustConfig").value:null);
+          msg.textContent=safetyState?.offline?byId("feedStatus").textContent:say("已完成检查","Checks complete");return;
+        }
+        list.replaceChildren();
+        const rows=await window.__TAURI__.core.invoke("cmd_health");
+        const rank=({report:r})=>r.blocked?3:r.warn?2:r.partial?1:0;
+        msg.textContent=say("找到 "+rows.length+" 项。只在本机查看文件，不运行工具。检查可能遗漏风险，MCP 只检查连接设置。","Found "+rows.length+" entries. Local files only, no tools run. Checks may miss risks. MCP checks cover configuration only.");
+        for(const row of rows.sort((a,b)=>rank(b)-rank(a))){
+          const {item:i,report:r}=row;
+          const risk=r.blocked?(r.hidden?say("疑似有隐藏指令，建议停用","Possible hidden instructions. Disable this tool."):say("发现高风险内容，建议停用","High risk. Disable this tool.")):r.warn?say("请确认这些操作符合用途","Check whether these actions are expected"):say("未发现明显风险","No obvious risk found");
+          const el=document.createElement("div");el.className="auditRow";
+          const detail=document.createElement("div"),note=document.createElement("p"),btn=document.createElement("button");
+          detail.textContent=i.name+" · "+i.agent+" · "+i.kind+(i.cached?say("（缓存）"," (cached)"):"");
+          note.textContent=risk+" · "+permissions(r)+(r.partial?say(" · 仅检查了部分内容"," · Partial check"):"");
+          detail.append(note);btn.className="btn btn-sm";btn.textContent=say("查看位置","Show folder");
+          btn.onclick=()=>window.__TAURI__.core.invoke("cmd_reveal_item",{path:i.path}).catch(()=>msg.textContent=say("无法打开文件夹","Cannot open folder"));
+          el.append(detail,btn);list.append(el);
+        }
+      }catch{msg.textContent=id==="trustSave"?say("保存或复查失败，请检查格式和公钥。","Save or recheck failed. Check format and keys."):say("检查失败，请稍后重试。","Check failed. Try again later.")}
+      finally{byId(id).disabled=false}
+    };
+    if(hasDesktopBridge){
+      const refresh=()=>securityUpdate(true).catch(()=>{safetyState=null;safetyLabels()});
+      securityUpdate(false).then(refresh,refresh);
+      setInterval(refresh,6*3600*1000);
+    }
+    loadProfiles().catch(err => showToast(String(err)))
+      .then(() => loadSharedConfig()).then(loadHome);
+  </script>
+</body>
+</html>

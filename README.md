@@ -1,0 +1,213 @@
+<div align="center">
+
+<img src="web/icon.svg" width="80" alt="">
+
+# Lyrito
+
+### 按日常场景发现 Skill、Plugin 和 MCP
+
+**简体中文** · [English](README.en.md)
+
+**桌面应用与 CLI** · **本地扩展管理** · **静态安全扫描** · **每日推荐**
+
+[快速开始](#快速开始) · [核心特性](#核心特性) · [支持格式与 Agent](#支持格式与本地-agent) · [安全检查](#安全检查) · [CLI 契约](#lyrito-cli-与退出码)
+
+</div>
+
+打开 Lyrito，选择要安装到的 AI 客户端。按整理照片、处理表格、开会与日程等场景逛商店，也可以直接搜「照片查重」或「发货」。
+
+例如，安装「找出相册里的重复照片」后，在客户端新建对话，选用 lyrito-duplicates 并指定相册目录。这个技能需要 Python 3，会按文件内容比对并生成清单，保留原图。
+
+安装会写入本地文件。插件可能需要启用，MCP 服务可能需要重启客户端或补充配置。直接打开 HTML 只能预览内置目录。
+
+## 核心特性
+
+- **单核心双壳架构 + Portable 优先存储**
+  - **`lyrito-ui.exe`**（Tauri v2 桌面端）：浏览每日精选、切换 Profile、审核 `needs_reverify` Diff 弹窗、一键安装/启停/卸载；内置柔和浅/深色主题与**原生多语言（跟随系统 / 简体中文 / English）**，在 `⚙ 设置` 中实时切换。
+  - **`lyrito.exe`**（无头 Agent CLI）：面向自动化调用，默认输出 `--json`，严格执行退出码与安全闸门，**不提供 `--force` 绕过安全拦截**。
+  - 两者共享 Rust 核心 `lyrito_lib` 与 `StorageRoot` 解析器（`--data-dir` > `LYRITO_DATA_DIR` > `<exe_dir>/data/` 便携模式 > `%LOCALAPPDATA%\lyrito\`），共用 `registry/index.sqlite`、`config/settings.json`、`profiles/<name>/skill-lock.json`、跨进程 `locks/` 和持久化熔断状态 `logs/circuit-breaker.json`。
+- **静态安全扫描与防 Rug Pull 熔断**
+  - `OnceLock` 预编译正则引擎，覆盖危险 Shell（含 Windows PowerShell `iex`/`irm`）、外发隧道域名、密钥文件读取和 Prompt Injection 模式，输出 `PASS` / `WARN` / `BLOCK`。
+  - 桌面端和 CLI 仅安装审核状态为 `PASS` 且无需复核的版本。写入前逐个检查包内文件、验证路径并重新计算 SHA-256。安装命令建议指定 `--digest` 锁定已查看的版本。
+  - `PASS` 仅代表未命中当前静态规则。摘要用于比对内容，无法验证发布者身份，也不覆盖运行时下载的依赖。商店排名和安装量不作为安全凭证。
+  - 规则更新不会自动清理已安装的工具。遇到可疑版本时，先停用相关工具，保留来源、版本摘要及安装时间，检查关联脚本和 Agent 配置，再决定是否移除。
+  - 检测 `package.json` 中的 `preinstall`/`install`/`postinstall`/`allowBuilds` 与 `pnpm.onlyBuiltDependencies`，**永不自动执行构建脚本**并显式预警。
+  - 远端同步绝不自动覆盖本地 `pinned_digest`；风险升级自动置 `needs_reverify = true` 并暂停启用。
+- **Cloudflare R2 静态分片 + 本地 6h TTL / ETag 同步**
+  - 首页固定只拉 `today.json`，索引按分类合并并带内容哈希（`immutable` 长缓存），不让客户端直打 GitHub Search API。
+  - 支持 6 小时本地 TTL 短路、`If-None-Match` / `304`、同源分片校验、SHA-256 校验、逐条容错解析、孤儿分片清理和离线只读回退。
+- **版本绑定反馈与每日 50/30/20 轮换**
+  - 评价严格绑定 `(version_digest, client_runtime, sandbox_level)`，安装后弹窗支持 1 秒 `Pass / Fail` 表态，采用威尔逊置信下界聚合与抗女巫加权（匿名 `0.1` / 验证 `1.0`）。
+  - 首页按 **50% 实用高增速 / 30% 细分冷门宝藏 / 20% 新过审面孔** 轮换，强制 **21 天冷却期** 且禁止 `BLOCK` 上榜。
+
+## 架构一览
+
+```text
+GitHub Actions (22:00 UTC)
+  └─ Lyrito-Registry → upstream.json + cards.json
+       └─ GitHub → Lyrito
+
+本机共享 StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > 系统目录)
+  ├─ core.meta.json · config/settings.json · profiles/<name>/skill-lock.json
+  ├─ registry/{shards/, index.sqlite, installed/} · cache/http/ · locks/ · logs/
+  ├─ lyrito_lib  (Rust Core: storage · agents · sync · scanner · feedback · rotator · db)
+  ├─ lyrito-ui.exe    (Tauri v2 桌面端, web/index.html, 原生多语言)
+  └─ lyrito.exe    (无头 CLI, 供人或 Agent 调用)
+```
+
+## 支持格式与本地 Agent
+
+| `format_type` | 清单文件 | 安装/卸载行为 |
+| --- | --- | --- |
+| `skill_md` | `SKILL.md` | 写入目标 Agent 的 `skills/<slug>/` |
+| `mcp_json` | `mcp.json` | 无损合并进 Agent MCP 配置（先生成 `.bak` 备份），标记 `restart_required` |
+| `agent_plugin_v1` | `plugin.json` | 写入标准插件目录，标记 `restart_required` |
+| `dsh_bundle` | `package.json` + `cordis.patch.yml` | 写入 `$DSH_HOME/plugins/<slug>/` 并注册到 `$DSH_HOME/profiles/<profile>/package.json`（卸载自动摘除并备份 `.bak`） |
+
+自动检测 **DeepSeek Harness (DSH)**、**Claude Code**、**Cursor**、**OpenAI Codex CLI**、**Gemini CLI**、**Antigravity**、**Grok Build**、**Qoder CN**、**Devin Desktop**、**OpenCode**、**Hermes**、**Kiro**、**Oh My Pi**、**GitHub Copilot** 和 **Windsurf**。
+
+以上均支持 Skill 安装。新增的 Agent 中，Qoder CN、Kiro 和 Oh My Pi 还支持合并 MCP 配置。
+
+## 安全检查
+
+### 问题反馈与漏洞报告
+
+- **Skill、Plugin、MCP 和目录**（使用异常、信息纠错、收录建议）请到 [Lyrito-Registry 反馈](https://github.com/SerialNumber9/Lyrito-Registry/issues/new/choose)。怀疑存在漏洞时，请[私密报告](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new)。[查看插件漏洞通告](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories) · [撤回名单](https://serialnumber9.github.io/Lyrito-Registry/)
+- **应用本身**（桌面端、CLI、安装程序）请到 [Lyrito 反馈](https://github.com/SerialNumber9/Lyrito/issues/new/choose)或[私密报告应用漏洞](https://github.com/SerialNumber9/Lyrito/security/advisories/new)。
+
+点击工具卡片即可查看来源、版本指纹和反馈入口。公开反馈请勿附带个人文件、密钥或漏洞细节。
+
+桌面端启动时和运行期间每 6 小时自动检查一次撤回名单。Lyrito 用内置公钥验证公告签名，并拒绝比本机已验证期号更早的公告。更新失败时会保留本机已有的名单。你也可以在「设置 → 安全检查」中手动更新并查看期号。
+
+收到撤回通知后，Lyrito 会拦截对应版本的新安装，并提醒已安装该版本的用户。已经运行的工具不会自动停止。更新名单时无需上传本机工具清单。
+
+在桌面端打开「设置 → 安全检查 → 检查本机工具」。检查只读取本地文件。看到「建议停用」时，请先在对应的 Agent 中停用该工具，再核实来源。MCP 只检查连接配置，无法判断远端服务实际做了什么。权限提示根据文件内容推断，不限制程序实际行为。
+
+## 快速开始
+
+### 1. 启动桌面应用
+
+以下命令适用于 Windows PowerShell。请先安装 Git、Python 3.10+、Node.js 22 或更高版本、Rust 稳定版，以及 [Tauri 2 所需的 Windows 构建工具和 WebView2](https://v2.tauri.app/start/prerequisites/)。
+
+```powershell
+git clone https://github.com/SerialNumber9/Lyrito.git
+Set-Location Lyrito
+npm install
+npm run tauri:dev
+```
+
+首次启动后，在设置中查看已检测到的 Agent，再到本地管理页面查看已有的技能、插件和 MCP 服务。展开市场卡片的 CLI 可查看对应安装命令。
+
+如需生成 Windows 安装包，在项目根目录运行 `npm run tauri:build`。
+
+### 2. 测试并构建 CLI
+
+```powershell
+Set-Location (git rev-parse --show-toplevel)
+python -m registry.catalog
+cargo test --manifest-path src-tauri/Cargo.toml
+cargo build --release --manifest-path src-tauri/Cargo.toml --bin lyrito
+$env:Path = "$(Resolve-Path .\src-tauri\target\release);$env:Path"
+lyrito agents --only-detected --json
+```
+
+每次打包都会从独立仓库下载最新离线目录。下载失败时停止打包，避免沿用旧缓存。
+
+### 3. 商店自动更新
+
+[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) 每天北京时间 06:00 从 5 个指定仓库采集真实工具，固定到具体提交。只收录带许可、文件完整且静态检查通过的文本包。按名称、内容摘要和相似度去重，MCP 仅允许指定远程服务。桌面端启动时在后台检查更新，成功后 6 小时内不重复请求，离线时沿用本地目录。静态检查无法保证远程服务的运行行为。
+
+```powershell
+python -m registry.catalog  # Lyrito-Registry → data/upstream.json
+```
+
+### 4. Python 参考 MVP（Python 3.10+，发布者验签需安装 cryptography）
+
+```powershell
+Set-Location (git rev-parse --show-toplevel)
+python -m registry.cli init
+python -m registry.cli ingest
+python -m registry.cli rotate
+python -m registry.cli serve          # 默认 127.0.0.1:8080
+```
+
+### 日常版测试与打包
+
+运行以下命令需要 Node.js、Python 和 Chrome。没有安装 Playwright 时，Python 测试会跳过浏览器用例。布局检查会遍历全部模板，覆盖中英文、浅色和深色。加上 `--touch` 可测试触屏操作，`--manual` 会模拟浏览器拒绝写入剪贴板。
+
+```powershell
+python -m pip install playwright
+python -X utf8 -m unittest discover -s tests -v
+node --test tests/storefront.test.mjs
+python -X utf8 tests/check_layout.py --engine chrome --large
+python -X utf8 marketing/preview.py
+```
+
+离线商店预览页输出到 `marketing/成品/Lyrito.html`。安装工具需使用桌面版。
+
+## `lyrito` CLI 与退出码
+
+```powershell
+lyrito storage --json                          # 查看当前 StorageRoot 模式与路径
+lyrito breaker status --json                   # 查看上游熔断器状态（或 breaker reset）
+lyrito agents --only-detected --json
+lyrito config set --manifest-url <MANIFEST_URL> --default-profile work --language zh-CN --json
+lyrito search "sqlite" --security PASS --json
+lyrito install sqlite-explain-skill --profile work --agent claude_code --dry-run --json
+lyrito install sqlite-explain-skill --profile work --agent claude_code --json --non-interactive
+lyrito sync --profile work --json              # 6h TTL + ETag 增量同步（--force-refresh 仅跳过 TTL）
+lyrito scan-local --profile work --json        # 盘点本机 skills/ 与 DSH plugins/
+lyrito enable sqlite-explain-skill --off --json
+lyrito upgrade sqlite-explain-skill --accept-diff --json
+lyrito uninstall sqlite-explain-skill --profile work --agent claude_code --json
+lyrito cache status --json
+lyrito cache prune --json
+lyrito report --digest <VERSION_DIGEST> --runtime claude_code --outcome pass --json
+```
+
+卸载前请确认当前空间和安装记录一致。`uninstall` 只处理由 Lyrito 安装的包。旧记录缺少目标时需要明确指定 `--agent` 和实际安装范围（`--scope user` 或 `--scope project`）。项目级安装请在原项目目录运行。卸载会保留已合并到其他配置中的 MCP 服务条目。
+
+稳定退出码：
+- `0`：成功（含命中本地缓存的增量同步）
+- `2`：参数或 Profile 校验错误（不计入熔断）
+- `10`：命中 `BLOCK` 安全熔断或 R2 分片 SHA-256 校验失败（**硬拦截**）
+- `11`：命中 `WARN` 或 `needs_reverify`（暂停安装，需重新审核通过）
+- `20`：锁冲突或存储目录不可写（提示占用方 PID/锁名，不计入网络熔断）
+- `30`：上游限流/超时，熔断器已打开（`OPEN`），冷却窗口结束前快速失败
+
+更多 Agent 调用规范见 [skills/lyrito/SKILL.md](skills/lyrito/SKILL.md)。
+
+## 项目结构
+
+```text
+Lyrito/
+├── schema.sql                            # PostgreSQL / SQLite 通用表结构
+├── scripts/
+│   ├── ingest.mjs                        # Node 22+ 采集与分片生成器
+│   └── gen-icons.mjs                     # 从 web/icon.svg 生成 PNG 和 ICO
+├── src-tauri/                            # Rust 核心 (lyrito_lib) + lyrito-ui + lyrito
+├── web/index.html                        # 桌面端与回退 Web UI
+├── web/daybook.js                        # 日常场景、模板、搜索与推荐
+├── web/storefront.js                     # 扩展商店排序与筛选
+├── marketing/preview.py                  # 生成离线商店预览页
+├── skills/lyrito/SKILL.md              # 供 Agent 调用 lyrito 的技能说明
+├── registry/                             # Python 3.10+ 零依赖参考 MVP
+└── tests/                                # 单元测试与浏览器回归测试
+```
+
+## 相关文档
+
+- [skills/lyrito/SKILL.md](skills/lyrito/SKILL.md) — Agent 安全调用 `lyrito` 指南
+
+## 安全策略配置
+
+安全设置保存在数据目录的 `config/security.json`。要让桌面端与 Python 服务共享策略，请将两者的 `LYRITO_DATA_DIR` 设为同一目录。Python 验签需要安装 `cryptography`，缺少时无法安装要求验签的包。
+
+- `publishers` 将完整仓库 URL 映射到独立核实过的 Ed25519 公钥。已配置仓库必须通过验签。`require_signed` 默认为 false，开启后仅接受已验证来源。
+- `signatures` 以版本摘要为键。签名原文为 UTF-8 编码的 `lyrito-v1\n{repo_url}\n{slug}\n{format_type}\n{version_digest}`，其中 `\n` 为换行，末尾无换行。公钥和签名分别使用 32、64 字节的十六进制表示。
+- `revoked` 是已撤回版本的 SHA-256 摘要数组，使用 64 位小写十六进制，不带前缀。撤回会累积，不能通过设置页删去旧记录。
+- 桌面端只从 Lyrito-Registry 获取公告，公告地址和验签公钥内置于客户端。公告包含字符串 `payload` 和 `signature`。前者是含正整数 `version`、数组 `revoked` 和可选 `signatures` 的 JSON，后者是对 `lyrito-feed-v1\n` 后接原始 payload 字符串的 UTF-8 字节签名。参见[公告仓库](https://github.com/SerialNumber9/Lyrito-Registry)。
+
+## 许可证
+
+Lyrito 采用 [GNU Affero 通用公共许可证第 3 版](LICENSE)（`AGPL-3.0-only`）。第三方依赖和商店收录的工具遵循各自的许可证。

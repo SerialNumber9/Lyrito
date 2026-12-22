@@ -1,0 +1,29 @@
+name: Windows desktop
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: rustup default stable
+      - run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+      - run: npm run tauri:build -- --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lyrito-windows-x64-unsigned
+          path: src-tauri/target/release/bundle/nsis/*_x64-setup.exe
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Local database & caches
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.lyrito/
+.skillstore/
+
+# Ingestion artifacts (pushed to R2, never committed to Git)
+artifacts/
+etag-cache.json
+
+# Local plugin installs & config backups
+.agent-plugins/
+*.bak
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+
+# Rust / Tauri v2
+src-tauri/target/
+src-tauri/gen/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local project notes
+/SPEC.md
+/AGENTS.md
+
+# Generated social images
+/marketing/成品/
+
+# Local signing keys, trust policy and desktop state
+*.dpapi
+*.pem
+*.key
+*.p12
+*.pfx
+Lyrito-Signing/
+security.json
+/config/
+/data/
+/src-tauri/data/
+**/config/settings.json
+*.sqlite
+*.sqlite3

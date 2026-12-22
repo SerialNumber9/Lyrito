@@ -1,0 +1,19 @@
+name: 应用反馈 / App feedback
+description: 桌面端、CLI、安装程序的缺陷或建议
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。请勿上传个人文件、密钥、完整日志或未公开的漏洞细节。[私密报告漏洞](https://github.com/SerialNumber9/Lyrito/security/advisories/new)
+        Public issue. Remove secrets and personal data. Report vulnerabilities privately.
+  - type: textarea
+    attributes:
+      label: Lyrito 版本、操作系统
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 遇到了什么问题，或希望如何改进？ / What happened or should change?
+      description: 请说明操作步骤、预期和实际结果。涉及特定 Agent 时请注明名称和版本。
+    validations:
+      required: true

@@ -1,0 +1,199 @@
+<div align="center">
+
+<img src="web/icon.svg" width="80" alt="">
+
+# Lyrito
+
+### Discover Skills, Plugins and MCP servers for everyday tasks
+
+[简体中文](README.md) · **English**
+
+**Desktop app and CLI** · **Local extension management** · **Static security checks** · **Daily picks**
+
+[Quick Start](#quick-start) · [Key Features](#key-features) · [Formats & Agents](#supported-formats--local-agents) · [Safety checks](#safety-checks) · [CLI Contract](#lyrito-cli--exit-codes)
+
+</div>
+
+Choose a client in Lyrito, browse by task or search for photos, expenses or orders. Install a tool and open it in your AI client.
+
+For example, install Find duplicate photos, select lyrito-duplicates in a new chat and choose a folder. It uses Python 3 to compare file contents and leaves the originals untouched.
+
+Plugins may require activation. MCP servers may require configuration or a restart. Opening the HTML file directly provides a read-only catalog preview.
+
+## Key Features
+
+- **Single Core + Dual Shell Architecture + Portable-First Storage**
+  - **`lyrito-ui.exe`** (Tauri v2 Desktop App): Browse daily featured picks, switch profiles, review `needs_reverify` diffs in a confirmation modal, and one-click install, enable/pause, or uninstall — with soft light/dark theming and **native multi-language support (`system` / `zh-CN` / `en`)** switched live in Settings.
+  - **`lyrito.exe`** (Headless Agent CLI): Designed for automation with default `--json` output, strict exit codes, and safety gates — **no `--force` bypass for security blocks**.
+  - Both shells share the Rust core `lyrito_lib` and `StorageRoot` resolver (`--data-dir` > `LYRITO_DATA_DIR` > portable `<exe_dir>/data/` > `%LOCALAPPDATA%\lyrito\`), sharing `registry/index.sqlite`, `config/settings.json`, `profiles/<name>/skill-lock.json`, cross-process `locks/`, and persistent `logs/circuit-breaker.json`.
+- **Static Security Scanning & Anti-Rug-Pull Breaker**
+  - `OnceLock`-compiled regex rules covering dangerous shell commands (including Windows PowerShell `iex`/`irm`), exfiltration endpoints, credential file access, and prompt injection patterns (`PASS` / `WARN` / `BLOCK`).
+  - Detects `preinstall`/`install`/`postinstall`/`allowBuilds` and `pnpm.onlyBuiltDependencies` in `package.json` — **never executes build scripts automatically** and surfaces warnings explicitly.
+  - Remote sync never overwrites local `pinned_digest`; risk escalations flip `needs_reverify = true` and pause the entry until human review.
+- **Cloudflare R2 Static Shards + 6h TTL / ETag Sync**
+  - Homepage fetches a single `today.json`; category shards carry content-hashed filenames (`immutable` caching) so clients never hit GitHub Search directly.
+  - Supports a 6-hour local TTL window, `If-None-Match` / `304`, same-origin shard checks, SHA-256 verification, tolerant per-entry parsing, orphan cache pruning, and offline read-only fallback.
+- **Version-Bound Feedback & Daily 50/30/20 Rotation**
+  - Feedback binds strictly to `(version_digest, client_runtime, sandbox_level)` with a 1-second post-install `Pass / Fail` prompt, Wilson lower bound aggregation, and anti-Sybil weighting (`0.1` anon / `1.0` verified).
+  - Daily slots rotate as **50% trending / 30% hidden gems / 20% fresh verified** with a **21-day cooldown** and strict exclusion of `BLOCK` items.
+
+## Architecture Overview
+
+```text
+GitHub Actions (22:00 UTC)
+  └─ Lyrito-Registry → upstream.json + cards.json
+       └─ GitHub → Lyrito
+
+Local Shared StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > OS default)
+  ├─ core.meta.json · config/settings.json · profiles/<name>/skill-lock.json
+  ├─ registry/{shards/, index.sqlite, installed/} · cache/http/ · locks/ · logs/
+  ├─ lyrito_lib  (Rust Core: storage · agents · sync · scanner · feedback · rotator · db)
+  ├─ lyrito-ui.exe    (Tauri v2 desktop UI, web/index.html, native i18n)
+  └─ lyrito.exe    (headless CLI for humans & AI agents)
+```
+
+## Supported Formats & Local Agents
+
+| `format_type` | Manifest | Install / Uninstall Behavior |
+| --- | --- | --- |
+| `skill_md` | `SKILL.md` | Writes to target Agent `skills/<slug>/` |
+| `mcp_json` | `mcp.json` | Non-destructive merge into Agent MCP config (with `.bak` backup); marks `restart_required` |
+| `agent_plugin_v1` | `plugin.json` | Installs standard plugin bundle; marks `restart_required` |
+| `dsh_bundle` | `package.json` + `cordis.patch.yml` | Writes to `$DSH_HOME/plugins/<slug>/` and registers in `$DSH_HOME/profiles/<profile>/package.json` (uninstall unregisters with `.bak` backup) |
+
+Auto-detects **DeepSeek Harness (DSH)**, **Claude Code**, **Cursor**, **OpenAI Codex CLI**, **Gemini CLI**, **Antigravity**, **Grok Build**, **Qoder CN**, **Devin Desktop**, **OpenCode**, **Hermes**, **Kiro**, **Oh My Pi**, **GitHub Copilot**, and **Windsurf**.
+
+All support Skill installation. Among the new agents, Qoder CN, Kiro and Oh My Pi also support MCP configuration merging.
+
+## Safety checks
+
+### Feedback and security reports
+
+- **Skills, plugins, MCP and catalog listings** belong in [Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry/issues/new/choose). [Report vulnerabilities privately](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new) · [Tool advisories](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories) · [Withdrawals](https://serialnumber9.github.io/Lyrito-Registry/)
+- **Desktop, CLI and installer** issues belong in [Lyrito](https://github.com/SerialNumber9/Lyrito/issues/new/choose). [Report app vulnerabilities privately](https://github.com/SerialNumber9/Lyrito/security/advisories/new).
+
+Open a tool card to find its source, version digest and reporting links. Keep personal files, secrets and vulnerability details out of public issues.
+
+The desktop app checks the withdrawal list at startup and every six hours. It verifies the signature with a built-in public key, rejects older revisions and keeps the last saved list if an update fails. Your local inventory stays on your device.
+
+Open **Settings → Safety checks** to refresh the list or scan local tools without running them. Lyrito blocks new installations of withdrawn versions and warns affected users. Disable any flagged tool in its host app. Running processes do not stop automatically.
+
+File, network and command indicators are estimates based on static checks. MCP checks only cover connection settings. A clean result cannot guarantee runtime safety.
+
+To share policy between the desktop app and Python, point both at the same `LYRITO_DATA_DIR`. Keep `config/security.json` local. Set `require_signed` to true to allow only matching built-in packages and verified publishers. Python publisher verification requires `cryptography`. The desktop app only fetches advisories from Lyrito-Registry using a built-in URL and verification key. See the [feed repository](https://github.com/SerialNumber9/Lyrito-Registry) for the signed format.
+
+## Quick Start
+
+### 1. Run the desktop app
+
+These examples use PowerShell on Windows. Install Git, Python 3.10+, Node.js 22 or newer, stable Rust, and the [Windows build tools and WebView2 required by Tauri 2](https://v2.tauri.app/start/prerequisites/).
+
+```powershell
+git clone https://github.com/SerialNumber9/Lyrito.git
+Set-Location Lyrito
+npm install
+npm run tauri:dev
+```
+
+Open Settings to see detected agents, then browse local skills, plugins, and MCP servers. Expand CLI on a marketplace card to see its install command.
+
+To build a Windows installer, run `npm run tauri:build` from the project root.
+
+### 2. Test and build the CLI
+
+```powershell
+Set-Location (git rev-parse --show-toplevel)
+python -m registry.catalog
+cargo test --manifest-path src-tauri/Cargo.toml
+cargo build --release --manifest-path src-tauri/Cargo.toml --bin lyrito
+$env:Path = "$(Resolve-Path .\src-tauri\target\release);$env:Path"
+lyrito agents --only-detected --json
+```
+
+Every installer build fetches a fresh offline snapshot. A failed download stops packaging.
+
+### 3. Scheduled catalog
+
+[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) scans five allowlisted repositories daily. Only complete text packages with permitted licenses and passing static checks are published. Each source is pinned to a commit. The desktop checks for updates on launch at most once every six hours. Offline mode uses the last local snapshot. Static checks cannot guarantee remote service behavior.
+
+```powershell
+python -m registry.catalog  # Lyrito-Registry → data/upstream.json
+```
+
+### 4. Python Reference MVP (Python 3.10+, cryptography for publisher verification)
+
+```powershell
+Set-Location (git rev-parse --show-toplevel)
+python -m registry.cli init
+python -m registry.cli ingest
+python -m registry.cli rotate
+python -m registry.cli serve          # Default: 127.0.0.1:8080
+```
+
+### Everyday mode tests and packaging
+
+These commands assume Node.js, Python and Chrome. Python skips the browser tests if Playwright is missing. The layout check covers all templates in both languages and color schemes. Add `--touch` to simulate taps and `--manual` to test denied clipboard access.
+
+```powershell
+python -m pip install playwright
+python -X utf8 -m unittest discover -s tests -v
+node --test tests/storefront.test.mjs
+python -X utf8 tests/check_layout.py --engine chrome --large
+python -X utf8 marketing/preview.py
+```
+
+The offline store preview is written to `marketing/成品/Lyrito.html`. Installing tools requires the desktop app.
+
+## `lyrito` CLI & Exit Codes
+
+```powershell
+lyrito storage --json                          # Show resolved StorageRoot mode and path
+lyrito breaker status --json                   # Check upstream circuit breaker (or breaker reset)
+lyrito agents --only-detected --json
+lyrito config set --manifest-url <MANIFEST_URL> --default-profile work --language en --json
+lyrito search "sqlite" --security PASS --json
+lyrito install sqlite-explain-skill --profile work --agent claude_code --dry-run --json
+lyrito install sqlite-explain-skill --profile work --agent claude_code --json --non-interactive
+lyrito sync --profile work --json              # 6h TTL + ETag sync (--force-refresh bypasses TTL only)
+lyrito scan-local --profile work --json        # Index local skills/ and DSH plugins/
+lyrito enable sqlite-explain-skill --off --json
+lyrito upgrade sqlite-explain-skill --accept-diff --json
+lyrito uninstall sqlite-explain-skill --profile work --agent claude_code --json
+lyrito cache status --json
+lyrito cache prune --json
+lyrito report --digest <VERSION_DIGEST> --runtime claude_code --outcome pass --json
+```
+
+Run `uninstall` in the profile that owns the managed install. For older records without a target, supply `--agent` and the original scope (`--scope user` or `--scope project`). Run project-scoped removals from the original project directory. MCP entries merged into other configuration files remain in place.
+
+Stable exit codes:
+- `0` — Success (including cached incremental sync)
+- `2` — Invalid arguments or profile validation error (does not trip breaker)
+- `10` — `BLOCK` security circuit breaker or R2 shard SHA-256 mismatch (**hard stop**)
+- `11` — `WARN` or `needs_reverify` (**requires human diff review in `lyrito-ui`**)
+- `20` — Lock conflict or unwritable storage dir (reports holder PID/lock; does not trip breaker)
+- `30` — Upstream rate-limit / timeout circuit breaker `OPEN` (fast-fail until cooldown expires)
+
+See [skills/lyrito/SKILL.md](skills/lyrito/SKILL.md) for Agent-facing usage rules.
+
+## Project Structure
+
+```text
+Lyrito/
+├── schema.sql                            # PostgreSQL / SQLite DDL
+├── scripts/
+│   ├── ingest.mjs                        # Node 22+ ingestion & shard generator
+│   └── gen-icons.mjs                     # Zero-dep PNG/ICO icon generator
+├── src-tauri/                            # Rust core (lyrito_lib) + lyrito-ui + lyrito
+├── web/index.html                        # Desktop & fallback Web UI
+├── web/daybook.js                        # Everyday tasks, search and recommendations
+├── web/storefront.js                     # Extension filtering and ranking
+├── marketing/preview.py                  # Build the offline store preview
+├── skills/lyrito/SKILL.md              # Agent skill guide for lyrito
+├── registry/                             # Python 3.10+ zero-dep reference MVP
+└── tests/                                # Unit and browser regression tests
+```
+
+## Documentation
+
+- [skills/lyrito/SKILL.md](skills/lyrito/SKILL.md) — Safe Agent usage guide for `lyrito`

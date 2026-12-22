@@ -1,0 +1,46 @@
+[package]
+name = "lyrito"
+default-run = "lyrito-ui"
+version = "0.1.0"
+license = "AGPL-3.0-only"
+description = "Unified AI Agent Skill & Plugin Registry (Core Engine + Tauri v2 Desktop GUI + lyrito CLI)"
+authors = ["Lyrito Contributors"]
+edition = "2021"
+
+[lib]
+name = "lyrito_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "lyrito-ui"
+path = "src/main.rs"
+
+[[bin]]
+name = "lyrito"
+path = "src/bin/lyrito.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+ring = "0.17"
+toml = '1'
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+regex = "1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+dirs = "5"
+which = "7"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+webbrowser = { version = "1", default-features = false }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lyrito-registry"
+version = "0.1.0"
+license = { file = "LICENSE" }
+description = "Unified AI Agent Skill & Plugin Registry (MVP)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+lyrito-registry = "registry.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["registry*"]

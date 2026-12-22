@@ -1,0 +1,133 @@
+/* Pure storefront ranking shared by the web and desktop views. */
+globalThis.Storefront = (() => {
+  // Pinned display metadata. Never assign upstream credit to a different build.
+  const upstream = [];
+  const origin = item => {
+    const pinned = upstream.find(t => t.repo_url === item.repo_url && t.version_digest === item.version_digest);
+    if (pinned) return pinned;
+    const match = /^https:\/\/github\.com\/([\w-]+)\/[\w.-]+\/tree\/[a-f0-9]{40}\/.+$/.exec(item.repo_url);
+    return match ? {publisher:match[1]} : undefined;
+  };
+
+  const topics = {
+    photos: /照片|相册|图片|\b(photo[s]?|image[s]?|exif)\b/i,
+    files: /文件夹|文件整理|\b(filesystem|folders?|downloads?)\b/i,
+    meetings: /会议|时区|日程|\b(meetings?|calendar|transcript|timezone)\b/i,
+    business: /订单|发货|快递|\b(orders?|shipping|inventory)\b/i,
+    ship: /\b(git|github|commit|release|changelog|makefile|ci|devops|build|deploy)\b|发布|构建/i,
+    analyze: /\b(data|sql|sqlite|postgres|database|analytics|csv|excel)\b|数据|表格/i,
+    design: /\b(frontend|ui|ux|react|css|figma|design|tailwind)\b|设计|前端/i,
+    automate: /\b(automation|automate|workflow|browser|playwright|scrape)\b|自动化|工作流/i,
+    write: /\b(writing|docs|markdown|slides|ppt|pdf|research|paper)\b|文档|写作|论文/i,
+    inspect: /\b(security|debug|lint|audit|test|review|regex)\b|安全|调试|测试/i
+  };
+  function matches(item, topic) {
+    return topics[topic].test([item.category,item.name,item.description].join(" "));
+  }
+  function hash(key) {
+    let h = 2166136261;
+    for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return (h >>> 0) / 4294967296;
+  }
+  function rank(items, {saved, formats, slots, seed, shuffle}) {
+    const groups = new Map();
+    const reasons = new Map();
+    const current = new Map(items.map(i => [i.slug,i]));
+    const eligible = i => i.security_status === "PASS" && !i.needs_reverify &&
+      (!formats || formats.includes(i.format_type));
+
+    for (const key of ["hidden_gem","trending","fresh_verified"]) {
+      const group = [];
+      for (const entry of slots?.[key] || []) {
+        const i = current.get(entry.slug);
+        if (!i || !eligible(i) || i.version_digest !== entry.version_digest || reasons.has(i.slug)) continue;
+        reasons.set(i.slug,key);
+        group.push(i);
+      }
+      groups.set(key,group);
+    }
+    return {...order(items.filter(eligible), {saved,seed,shuffle,reasons}),groups,reasons};
+  }
+  function order(items, {saved,seed,shuffle,reasons = new Map()}) {
+    const interests = new Set(items.filter(i => saved.has(i.slug)).map(i => i.category));
+    const score = i => {
+      const noise = hash(seed + ":" + i.slug);
+      if (shuffle) return noise;
+      const interest = interests.has(i.category) && !saved.has(i.slug);
+      const confidence = rating(i).offset;
+      return noise * .4 + confidence + (interest ? .55 : 0) +
+        (reasons.has(i.slug) ? .18 : 0) - (saved.has(i.slug) ? .4 : 0);
+    };
+    const ranked = items.map(item => ({item, value:score(item)}))
+      .sort((a,b) => b.value - a.value).map(x => x.item);
+    // Prefer two different editorial slots and categories above the fold.
+    const picks = [];
+    if (!shuffle) {
+      const external = ranked.filter(i => origin(i));
+      const pool = external.length >= 2 ? external : ranked.filter(i => reasons.has(i.slug));
+      const first = pool[0] || ranked[0];
+      if (first) {
+        picks.push(first);
+        const other = pool.filter(i => reasons.get(i.slug) !== reasons.get(first.slug));
+        const differentPublisher = external.find(i => origin(i).publisher !== origin(first)?.publisher);
+        const next = (origin(first) && differentPublisher) || other.find(i => i.category !== first.category) || other[0] ||
+          pool[1] || ranked.find(i => i !== first && i.category !== first.category) || ranked.find(i => i !== first);
+        if (next) picks.push(next);
+      }
+    }
+    const rest = ranked.filter(i => !picks.includes(i));
+    // Avoid a block of near-identical results at the start of the feed.
+    if (!shuffle) {
+      for (let n = 1; n < Math.min(12, rest.length); n++) {
+        if (rest[n].category !== rest[n-1].category) continue;
+        const j = rest.findIndex((i,k) => k > n && i.category !== rest[n-1].category);
+        if (j > n) rest.splice(n,0,rest.splice(j,1)[0]);
+      }
+    }
+    return {picks,rest,interests};
+  }
+  const localize = item => item;
+  const aliases = {
+    photos:"照片 相册 图片 查重 照片查重 重复照片 photo",
+    files:"文件整理 整理文件 下载目录 文件夹",
+    meetings:"开会 会议 日程 安排时间",
+    business:"开店 物流 发货 查订单 电商 漏发",
+    analyze:"表格 数据分析 统计 Excel CSV",
+    write:"写作 文档 阅读 PDF",
+    automate:"自动化 批处理",
+    design:"设计 界面",
+    ship:"发布 开发",
+    inspect:"排错 测试"
+  };
+  function search(items, query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    const related = Object.keys(aliases).filter(k => aliases[k].toLowerCase().includes(q));
+    const direct = [], extra = [];
+    for (const i of items) {
+      const en = localize(i,true);
+      if ([i.name,i.description,i.slug,i.category,i.format_type,origin(i)?.author,origin(i)?.publisher,en.name,en.description].join(" ").toLowerCase().includes(q)) direct.push(i);
+      else if (related.some(k=>matches(i,k))) extra.push(i);
+    }
+    return direct.concat(extra);
+  }
+  function isDemo(i) {
+    return /^https:\/\/github\.com\/(?:example-org\/(?:git-commit-pro|postgres-schema-mcp|tailwind-audit-plugin|pytest-flaky-hunter|openapi-diff-guard)|indie-dev\/(?:sqlite-explain-skill|changelog-craft-mcp|a11y-focus-trap-check|makefile-doctor)|dsh-external\/dsh-session-search|new-author\/(?:regex-explainer-skill|docker-size-trim)|random-fork\/git-commit-pro|ops-tools\/sys-tune-skill|bad-actor\/free-tokens-helper)$/.test(i.repo_url);
+  }
+  // Same neutral prior as discovery, before personalization and daily rotation.
+  function rating(i) {
+    const n = i.feedback_events, rate = i.pass_rate;
+    if (!Number.isSafeInteger(n) || n < 1 || !Number.isFinite(rate) || rate < 0 || rate > 1)
+      return {offset:0, score:null, count:0};
+    const offset = (rate - .5) * n / (n + 5);
+    return {offset, score:((.5 + offset) * 5).toFixed(1), count:n};
+  }
+  function attribution(i) {
+    if (origin(i)?.author) return {author:origin(i).author};
+    const name = typeof i.author === "string" ? i.author : i.author?.name;
+    if (typeof name === "string" && name.trim()) return {author:name.trim()};
+    const match = /^https:\/\/github\.com\/([\w-]+)\/[\w.-]+(?:\/tree\/[a-f0-9]{40}\/.+|\/?)$/i.exec(i.repo_url);
+    return {owner:match?.[1]};
+  }
+  return {upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
+})();
