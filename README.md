@@ -4,19 +4,19 @@
 
 # Lyrito
 
-### 一家可以随手逛逛的 AI 工具商店
+### 一个可以随手逛逛的开源 AI 工具广场
 
 **简体中文** · [English](README.en.md)
 
-逛逛每日精选，发现用得上的 Skill、Plugin 和 MCP 服务。Lyrito 收录时核验来源，安装前在本机复查内容。
+从每日精选和小众推荐里，发现用得上的 Skill、Plugin 和 MCP 服务。Lyrito 收录时核验来源，安装前在本机复查内容。
 
 **[↓ 下载 Windows 免安装版](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [开发者自荐](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [推荐好工具](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20) · [快速开始](#快速开始) · [安全审查](#安全检查) · [支持的客户端](#支持格式与本地-agent) · [从源码构建](#从源码构建)
 
 ![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
 
-<img src="docs/storefront.gif" width="900" alt="商店离线预览：浏览每日精选，搜索 expo-overview，查看来源和安全检查结果">
+<img src="docs/storefront.gif" width="900" alt="工具广场离线预览：浏览每日精选，搜索 expo-overview，查看来源和安全检查结果">
 
-<sub>商店预览 · 浏览精选 → 搜索扩展 → 核对来源与安全检查结果</sub>
+<sub>工具广场预览 · 浏览精选 → 搜索扩展 → 核对来源与安全检查结果</sub>
 
 </div>
 
@@ -25,7 +25,7 @@
 1. [直接下载最新版 Lyrito.exe](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)，也可以在 [GitHub Releases](https://github.com/SerialNumber9/Lyrito/releases/latest) 查看更新说明。
 2. 将 `Lyrito.exe` 放到固定文件夹，双击运行。系统需要 WebView2，无需配置开发环境。
 3. 打开「今日精选」随便逛逛，或在设置中查看已检测到的 AI 客户端。
-4. 在扩展商店选好目标 Agent，优先点击卡片上的**官方安装**。未标记为官方的仓库显示**上游安装**。
+4. 在扩展列表中选好目标 Agent，优先点击卡片上的**官方安装**。未标记为官方的仓库显示**上游安装**。
 
 **官方安装或上游安装**会从收录版本对应的 README 提取命令，优先展示适合当前 Agent 的步骤。扩展目录里找不到安装命令时，Lyrito 会查找仓库根目录的 README，其中的说明可能适用于整个工具集。你可以打开原文或复制命令，Lyrito 不会自动执行。
 
@@ -52,7 +52,7 @@
 - **静态安全扫描与防 Rug Pull 熔断**
   - `OnceLock` 预编译正则引擎，覆盖危险 Shell（含 Windows PowerShell `iex`/`irm`）、外发隧道域名、密钥文件读取和 Prompt Injection 模式，输出 `PASS` / `WARN` / `BLOCK`。
   - 桌面端和 CLI 仅安装审核状态为 `PASS` 且无需复核的版本。写入前逐个检查包内文件、验证路径并重新计算 SHA-256。安装命令建议指定 `--digest` 锁定已查看的版本。
-  - `PASS` 仅代表未命中当前静态规则。摘要用于比对内容，无法验证发布者身份，也不覆盖运行时下载的依赖。商店排名和安装量不作为安全凭证。
+  - `PASS` 仅代表未命中当前静态规则。摘要用于比对内容，无法验证发布者身份，也不覆盖运行时下载的依赖。榜单排名和安装量不作为安全凭证。
   - 规则更新不会自动清理已安装的工具。遇到可疑版本时，先停用相关工具，保留来源、版本摘要及安装时间，检查关联脚本和 Agent 配置，再决定是否移除。
   - 检测 `package.json` 中的 `preinstall`/`install`/`postinstall`/`allowBuilds` 与 `pnpm.onlyBuiltDependencies`，**永不自动执行构建脚本**并显式预警。
   - 远端同步绝不自动覆盖本地 `pinned_digest`；风险升级自动置 `needs_reverify = true` 并暂停启用。
@@ -158,7 +158,7 @@ npm install
 npm run tauri:dev
 ```
 
-首次启动后，在设置中查看已检测到的 Agent，再到本地管理页面查看已有的技能、插件和 MCP 服务。展开市场卡片的 CLI 可查看对应安装命令。
+首次启动后，在设置中查看已检测到的 Agent，再到本地管理页面查看已有的技能、插件和 MCP 服务。展开扩展卡片的 CLI 可查看对应安装命令。
 
 在项目根目录运行 `npm run tauri:build`，即可生成 Windows 单文件版 `dist/Lyrito.exe`。
 
@@ -176,7 +176,7 @@ lyrito agents --only-detected --json
 
 每次打包都会从独立仓库下载最新离线目录。下载失败时停止打包，避免沿用旧缓存。
 
-### 3. 商店自动更新
+### 3. 工具目录自动更新
 
 [Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) 每天 22:00（UTC+0） 从已批准的仓库采集真实工具，固定到具体提交。只收录带许可、文件完整且静态检查通过的文本包。按名称、内容摘要和相似度去重，MCP 仅允许指定远程服务。客户端用内置公钥验证 sources.json 的 Ed25519 签名、有效期、版本、仓库与所有者 ID 及目录摘要，拒绝回退。桌面端启动时在后台检查更新，成功后 6 小时内不重复请求，离线时沿用本地目录。静态检查无法保证远程服务的运行行为。
 
@@ -208,7 +208,7 @@ python -X utf8 tests/check_layout.py --engine chrome --large
 python -X utf8 marketing/preview.py
 ```
 
-离线商店预览页输出到 `marketing/成品/Lyrito.html`。安装工具需使用桌面版。
+工具广场离线预览页输出到 `marketing/成品/Lyrito.html`。安装工具需使用桌面版。
 
 ## `lyrito` CLI 与退出码
 
@@ -253,8 +253,8 @@ Lyrito/
 ├── src-tauri/                            # Rust 核心 (lyrito_lib) + lyrito-ui + lyrito
 ├── web/index.html                        # 桌面端与回退 Web UI
 ├── web/daybook.js                        # 日常场景、模板、搜索与推荐
-├── web/storefront.js                     # 扩展商店排序与筛选
-├── marketing/preview.py                  # 生成离线商店预览页
+├── web/storefront.js                     # 工具广场排序与筛选
+├── marketing/preview.py                  # 生成工具广场离线预览页
 ├── skills/lyrito/SKILL.md              # 供 Agent 调用 lyrito 的技能说明
 ├── registry/                             # Python 3.10+ 零依赖参考 MVP
 └── tests/                                # 单元测试与浏览器回归测试
@@ -275,4 +275,4 @@ Lyrito/
 
 ## 许可证
 
-Lyrito 采用 [GNU Affero 通用公共许可证第 3 版](LICENSE)（`AGPL-3.0-only`）。第三方依赖和商店收录的工具遵循各自的许可证。
+Lyrito 采用 [GNU Affero 通用公共许可证第 3 版](LICENSE)（`AGPL-3.0-only`）。第三方依赖和工具广场收录的工具遵循各自的许可证。

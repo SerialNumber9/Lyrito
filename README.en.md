@@ -4,11 +4,11 @@
 
 # Lyrito
 
-### An AI tool store worth browsing
+### An open-source hub for discovering AI tools
 
 [简体中文](README.md) · **English**
 
-Explore daily picks for Skills, Plugins and MCP servers. Lyrito checks sources at intake and scans content locally before installation.
+Browse daily picks and hidden gems across skills, plugins and MCP servers. Lyrito checks sources at intake and scans content locally before installation.
 
 **[↓ Download for Windows](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [Submit your extension](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [Recommend a tool](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20) · [Quick Start](#quick-start) · [Safety checks](#safety-checks) · [Supported clients](#supported-formats--local-agents) · [Build from source](#build-from-source)
 
@@ -16,7 +16,7 @@ Explore daily picks for Skills, Plugins and MCP servers. Lyrito checks sources a
 
 <img src="docs/storefront.gif" width="900" alt="Offline preview of daily picks, search for expo-overview and review of its source and scan results">
 
-<sub>Store preview · Browse picks → Search → Check the source and scan results</sub>
+<sub>Hub preview · Browse picks → Search → Check the source and scan results</sub>
 
 </div>
 
@@ -25,7 +25,7 @@ Explore daily picks for Skills, Plugins and MCP servers. Lyrito checks sources a
 1. [Download the latest Lyrito.exe](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe) or read the release notes on [GitHub Releases](https://github.com/SerialNumber9/Lyrito/releases/latest).
 2. Save `Lyrito.exe` in a permanent folder and double-click it. Windows needs WebView2. No installer or development tools are required.
 3. Browse today’s picks or open Settings to see which AI clients Lyrito detected.
-4. In the extension store, select your Agent and choose **Official install** on the card. Repositories without an official label show **Upstream install**.
+4. In the extension list, select your Agent and choose **Official install** on the card. Repositories without an official label show **Upstream install**.
 
 **Official or upstream instructions** come from the extension’s README at the pinned commit. Lyrito lists matching commands for your Agent first. If it finds none in the extension directory, it checks the repository README, which may cover several tools. You can open the source or copy a command. Lyrito never runs these commands automatically.
 
@@ -155,7 +155,7 @@ npm install
 npm run tauri:dev
 ```
 
-Open Settings to see detected agents, then browse local skills, plugins, and MCP servers. Expand CLI on a marketplace card to see its install command.
+Open Settings to see detected agents, then browse local skills, plugins, and MCP servers. Expand CLI on a tool card to see its install command.
 
 Run `npm run tauri:build` from the project root to produce a standalone `dist/Lyrito.exe`.
 
@@ -204,7 +204,7 @@ python -X utf8 tests/check_layout.py --engine chrome --large
 python -X utf8 marketing/preview.py
 ```
 
-The offline store preview is written to `marketing/成品/Lyrito.html`. Installing tools requires the desktop app.
+The offline hub preview is written to `marketing/成品/Lyrito.html`. Installing tools requires the desktop app.
 
 ## `lyrito` CLI & Exit Codes
 
@@ -250,7 +250,7 @@ Lyrito/
 ├── web/index.html                        # Desktop & fallback Web UI
 ├── web/daybook.js                        # Everyday tasks, search and recommendations
 ├── web/storefront.js                     # Extension filtering and ranking
-├── marketing/preview.py                  # Build the offline store preview
+├── marketing/preview.py                  # Build the offline hub preview
 ├── skills/lyrito/SKILL.md              # Agent skill guide for lyrito
 ├── registry/                             # Python 3.10+ zero-dep reference MVP
 └── tests/                                # Unit and browser regression tests
