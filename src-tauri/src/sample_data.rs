@@ -229,7 +229,7 @@ fn apply_catalog(conn: &Connection, data: &str, refreshed: i64) -> Result<bool, 
     let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
     tx.execute_batch(include_str!("../../registry/retire_examples.sql"))
         .map_err(|e| e.to_string())?;
-    let pinned = regex::Regex::new(r"^https://github\.com/(github/github-mcp-server|kepano/obsidian-skills|obsidianmd/obsidian-skills|anthropics/skills|mattpocock/skills|microsoft/skills|expo/skills|supabase/agent-skills|vuejs-ai/skills)/tree/[a-f0-9]{40}/[\w./-]+$").unwrap();
+    let pinned = regex::Regex::new(r"^https://github\.com/(github/github-mcp-server|kepano/obsidian-skills|obsidianmd/obsidian-skills|anthropics/skills|mattpocock/skills|microsoft/skills|expo/skills|supabase/agent-skills|vuejs-ai/skills|obra/superpowers)/tree/[a-f0-9]{40}/[\w./-]+$").unwrap();
     let old = tx
         .prepare(
             "SELECT slug,repo_url FROM plugins WHERE repo_url LIKE 'https://github.com/%/tree/%'",

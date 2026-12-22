@@ -18,7 +18,8 @@ globalThis.Storefront = (() => {
     ["microsoft/skills", [1135891523, 6154722, true]],
     ["expo/skills", [1106846196, 12504344, false]],
     ["supabase/agent-skills", [1135501937, 54469796, false]],
-    ["vuejs-ai/skills", [1138832642, 257730754, false]]
+    ["vuejs-ai/skills", [1138832642, 257730754, false]],
+    ["obra/superpowers", [1073224795, 45416, false]]
   ]);
   function sourceLevel(item) {
     const p = item.provenance;
