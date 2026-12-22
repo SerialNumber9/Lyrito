@@ -108,6 +108,16 @@ To share policy between the desktop app and Python, point both at the same `LYRI
 
 ## Quick Start
 
+### Portable Windows app (recommended)
+
+1. [Download the latest Lyrito.exe](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe) or read the release notes on [GitHub Releases](https://github.com/SerialNumber9/Lyrito/releases/latest).
+2. Save `Lyrito.exe` in a permanent folder and double-click it. Windows needs WebView2. No installer or development tools are required.
+3. Browse today’s picks or open Settings to see which AI clients Lyrito detected.
+
+If you use MCP, replace the executable in place when updating so its path stays the same.
+
+## Build from source
+
 ### 1. Run the desktop app
 
 These examples use PowerShell on Windows. Install Git, Python 3.10+, Node.js 22 or newer, stable Rust, and the [Windows build tools and WebView2 required by Tauri 2](https://v2.tauri.app/start/prerequisites/).
@@ -121,7 +131,7 @@ npm run tauri:dev
 
 Open Settings to see detected agents, then browse local skills, plugins, and MCP servers. Expand CLI on a marketplace card to see its install command.
 
-Run `npm run tauri:build` from the project root to produce a standalone `dist/Lyrito.exe`. Double-click to run on Windows with WebView2. For MCP, keep the executable at a stable path and update it in place.
+Run `npm run tauri:build` from the project root to produce a standalone `dist/Lyrito.exe`.
 
 ### 2. Test and build the CLI
 

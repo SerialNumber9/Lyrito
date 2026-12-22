@@ -111,6 +111,16 @@ Lyrito 在采集和安装时都检查 Skill 的文件清单。比如，一个写
 
 ## 快速开始
 
+### Windows 免安装版（推荐）
+
+1. [直接下载最新版 Lyrito.exe](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)，也可以在 [GitHub Releases](https://github.com/SerialNumber9/Lyrito/releases/latest) 查看更新说明。
+2. 将 `Lyrito.exe` 放到固定文件夹，双击运行。系统需要 WebView2，无需配置开发环境。
+3. 打开「今日精选」随便逛逛，或在设置中查看已检测到的 AI 客户端。
+
+使用 MCP 时，请在原位置替换程序进行更新，保持文件路径不变。
+
+## 从源码构建
+
 ### 1. 启动桌面应用
 
 以下命令适用于 Windows PowerShell。请先安装 Git、Python 3.10+、Node.js 22 或更高版本、Rust 稳定版，以及 [Tauri 2 所需的 Windows 构建工具和 WebView2](https://v2.tauri.app/start/prerequisites/)。
@@ -124,7 +134,7 @@ npm run tauri:dev
 
 首次启动后，在设置中查看已检测到的 Agent，再到本地管理页面查看已有的技能、插件和 MCP 服务。展开市场卡片的 CLI 可查看对应安装命令。
 
-在项目根目录运行 `npm run tauri:build`，即可生成 Windows 单文件版 `dist/Lyrito.exe`。双击运行，无需安装 Lyrito。系统需有 WebView2。使用 MCP 时请将程序放在固定位置，更新时原位替换。
+在项目根目录运行 `npm run tauri:build`，即可生成 Windows 单文件版 `dist/Lyrito.exe`。
 
 ### 2. 测试并构建 CLI
 
