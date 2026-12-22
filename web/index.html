@@ -3005,14 +3005,20 @@
     }
     let remoteServices={};
     function remoteStatus(info){
-      return ({login:say("登录后才能检查","Sign in to check"),changed:say("功能待复核，已暂停安装","Pending review · Installation paused"),stable:say("公开功能列表未变","Public tool list unchanged")})[info.status] || say("暂时无法检查功能","Tool list unavailable");
+      return ({
+        login:say("需要授权，未能查看服务功能","Access required · Tools not checked"),
+        changed:say("服务功能有变化，已暂停安装","Tools changed · Installation paused"),
+        pending:say("首次获取功能列表，等待审核","First tool list awaiting review"),
+        expired:say("检查结果已过期","Check out of date"),
+        stable:say("公开功能列表与审核时一致","Public tools match the reviewed list")
+      })[info.status] || say("暂时无法确认服务功能","Unable to verify tools right now");
     }
     function confirmRemote(info,agent){
       const dlg=byId("mcpConfirm"), box=byId("guardCheck");
       if(dlg.open)return null;
       const available=info?.guard && ["cursor","claude_code"].includes(agent);
       const paused=info?.status==="changed";
-      byId("remoteTitle").textContent=info?new URL(info.url).hostname:say("连接远程服务","Connect to a remote service");
+      byId("remoteTitle").textContent=info?.url?new URL(info.url).hostname:say("连接远程服务","Connect to a remote service");
       byId("remoteNote").textContent=(info?remoteStatus(info)+say("。 ",". "):"")+say("使用时，AI 可能把任务内容发给这项服务。它能做的事也可能变化。","AI may send task content to this service. Its tools may change.");
       byId("guardChoice").hidden=!available||paused;
       byId("guardText").textContent=say("每次使用前都问我","Ask before every action");
@@ -3263,7 +3269,7 @@
         [say("综合评分","Overall rating"),info.rating],
         [say("评分置信度","Rating confidence"),confidence + (n ? say(" · "+info.count+" 人评分"," · "+info.count+" ratings") : "")],
         [say("安全检查","Safety checks"),audit ? auditSummary(audit) : displayCode(item.security_status)],
-        ...(remoteServices[item.version_digest]?[ [say("接收方","Destination"),remoteServices[item.version_digest].url],[say("公开检查","Public check"),remoteStatus(remoteServices[item.version_digest])+" · "+(remoteServices[item.version_digest].checked?new Date(remoteServices[item.version_digest].checked).toLocaleString():unknown)] ]:[]),
+        ...(remoteServices[item.version_digest]?[ [say("接收方","Destination"),remoteServices[item.version_digest].url||unknown],[say("公开检查","Public check"),remoteStatus(remoteServices[item.version_digest])+" · "+(remoteServices[item.version_digest].checked?new Date(remoteServices[item.version_digest].checked).toLocaleString():unknown)] ]:[]),
         [say("版本指纹","Version digest"),item.version_digest || unknown]
       ];
       shop("pluginTitle").textContent = view.name;
@@ -3302,13 +3308,13 @@
         <article class="card" data-plugin="${escapeHtml(item.slug)}" data-digest="${escapeHtml(item.version_digest)}">
           <div class="card-head">
             <div class="card-title"><button class="pluginTitle" aria-haspopup="dialog">${escapeHtml(view.name)}</button>${why ? `<span class="why">${escapeHtml(why)}</span>` : ""}</div>
-            <span class="badge ${escapeHtml(item.security_status)}">${securityIcon(item.security_status)}${escapeHtml(displayCode(item.security_status))}</span>
+            <span class="badge ${escapeHtml(item.security_status)}">${securityIcon(item.security_status)}${escapeHtml(remoteServices[item.version_digest] && item.security_status==="PASS"?say("配置已检查","Configuration checked"):displayCode(item.security_status))}</span>
 ${saveButton(item)}
           </div>
           <p class="desc">${escapeHtml(view.description)}</p>
           <div class="auditNote">
             ${escapeHtml(audit?auditSummary(audit,item):sourceLabel(item))}
-            ${remoteServices[item.version_digest]?'<div>'+say("远程服务","Remote service")+" · "+escapeHtml(new URL(remoteServices[item.version_digest].url).hostname)+" · "+remoteStatus(remoteServices[item.version_digest])+'</div>':""}
+            ${remoteServices[item.version_digest]?'<div>'+say("远程服务","Remote service")+" · "+(remoteServices[item.version_digest].url?escapeHtml(new URL(remoteServices[item.version_digest].url).hostname)+" · ":"")+remoteStatus(remoteServices[item.version_digest])+'</div>':""}
           </div>
           <div class="meta">
             <span class="pill">${SVG_ICONS.box}${escapeHtml(details ? formatName(item.format_type) : kind)}</span>
@@ -4300,7 +4306,7 @@ ${saveButton(item)}
       safetyLabels();
       const labels={guarded:say("已设置逐次确认","Confirmation configured"),direct:say("直连，仅检查配置","Direct · configuration only"),review:say("配置有变化，请检查","Configuration changed"),revoked:say("已撤回，请停用","Withdrawn · disable now"),other:say("自行添加，未检查","Custom · unchecked"),unknown:say("无法读取配置","Cannot read settings")};
       byId("connections").textContent=(data.connections||[]).map(c=>[c.agent,c.service,labels[c.mode]].filter(Boolean).join(" · ")).join("\n");
-      try{remoteServices=await window.__TAURI__.core.invoke("mcp_status",{refresh})||{}}catch{}
+      if(refresh||!Object.keys(remoteServices).length)try{remoteServices=await window.__TAURI__.core.invoke("mcp_status",{refresh})||{}}catch{}
       if(!byId("safetyDialog").open||config!==null)byId("trustConfig").value=data.config;
       renderStore();
     }

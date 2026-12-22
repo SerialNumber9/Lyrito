@@ -74,6 +74,11 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   await page.waitForFunction(() => typeof window.finishOld === "function");
   assert.ok(await page.isHidden("#safetyAlert"));
   assert.equal(await page.locator("#catalogGrid .loading-card").count(), 4);
+  const statuses = await page.evaluate(() =>
+    ["login","pending","changed","stable","expired","unavailable"].map(status => remoteStatus({status})));
+  assert.equal(new Set(statuses).size, 6);
+  assert.match(statuses[0], /需要授权/);
+  assert.match(statuses[2], /暂停安装/);
   await page.evaluate(() => window.finishSafety({reports:{}, alerts:[], offline:true}));
   await page.waitForFunction(() => document.querySelector("#safetyAlert").textContent.length > 0);
   assert.ok(await page.isHidden("#safetyAlert"));

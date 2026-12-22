@@ -76,27 +76,67 @@ pub async fn mcp_status(refresh: bool) -> Value {
         .await
         .unwrap_or_default()
 }
-fn status(refresh: bool) -> Value {
-    let mut data = Value::Null;
-    if refresh {
-        if let Ok(client) = client() {
-            if let Ok(response)=client.get("https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/mcp-status.json").send(){
- let mut raw=Vec::new();
- if response.take(16385).read_to_end(&mut raw).is_ok() && raw.len()<=16384 {data=serde_json::from_slice(&raw).unwrap_or_default()}
- }
-        }
+fn verified_status(raw: &[u8], key: &str) -> Result<Value> {
+    let envelope: Value = serde_json::from_slice(raw).map_err(|_| "invalid envelope")?;
+    let payload = envelope["payload"].as_str().ok_or("missing payload")?;
+    let sig = envelope["signature"].as_str().ok_or("missing signature")?;
+    safety::verify(key, &format!("lyrito-mcp-status-v1\n{payload}"), sig)?;
+    serde_json::from_str(payload).map_err(|_| "invalid payload".into())
+}
+
+fn download_status() -> Result<Value> {
+    let response = client()?
+        .get("https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/mcp-status.json")
+        .send()
+        .and_then(|r| r.error_for_status())
+        .map_err(|_| "download failed")?;
+    let mut raw = Vec::new();
+    response
+        .take(2 * LIMIT + 1)
+        .read_to_end(&mut raw)
+        .map_err(|_| "read failed")?;
+    if raw.len() > 2 * LIMIT as usize {
+        return Err("status too large".into());
     }
+    verified_status(&raw, safety::TEMP_KEY)
+}
+
+fn status(refresh: bool) -> Value {
+    let data = if refresh {
+        download_status().unwrap_or_default()
+    } else {
+        Value::Null
+    };
+    status_rows(&data)
+}
+
+fn status_rows(data: &Value) -> Value {
     let mut out = json!({});
-    for (name, r) in rules() {
-        let d = r["source"]["sha256"].as_str().unwrap();
-        let info = &data[&name];
+    for (digest, info) in data.as_object().into_iter().flatten() {
+        if digest.len() != 64 || !digest.bytes().all(|c| c.is_ascii_hexdigit()) {
+            continue;
+        }
         let checked = info["checked"]
             .as_str()
             .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok());
-        let fresh = checked.is_some_and(|t| {
-            (0..172800).contains(&(chrono::Utc::now().timestamp() - t.timestamp()))
-        }) && info["digest"] == d;
-        out[d] = json!({"status":if fresh{info["status"].as_str().unwrap_or("unavailable")}else{"unavailable"},"checked":if fresh{checked}else{None},"service":name,"guard":cfg!(windows),"url":server(&name,&r)["url"]});
+        let age = checked.map(|t| chrono::Utc::now().timestamp() - t.timestamp());
+        let state = match (info["status"].as_str(), age) {
+            (Some("changed"), Some(0..)) => "changed",
+            (Some(s @ ("stable" | "pending" | "login" | "unavailable")), Some(0..172800)) => s,
+            (_, Some(172800..)) => "expired",
+            _ => "unavailable",
+        };
+        out[digest] = json!({"status":state,"checked":checked,"guard":false});
+    }
+    // A signed observation cannot authorize a new launcher or change its destination.
+    for (name, r) in rules() {
+        let d = r["source"]["sha256"].as_str().unwrap();
+        if out[d].is_null() {
+            out[d] = json!({"status":"unavailable"});
+        }
+        out[d]["guard"] = json!(cfg!(windows));
+        out[d]["url"] = server(&name, &r)["url"].clone();
+        out[d]["service"] = json!(name);
     }
     out
 }
@@ -414,10 +454,12 @@ pub(crate) fn classify(name: &str, config: &Value) -> &'static str {
         return "revoked";
     }
     if config == &server(name, &r)
-        || ["claude_code", "gemini_cli", "cursor", "codex"].iter().any(|id| {
-            crate::agents::native::adapt(id, r["files"]["mcp.json"].as_str().unwrap())
-                .is_ok_and(|servers| servers.get(name) == Some(config))
-        })
+        || ["claude_code", "gemini_cli", "cursor", "codex"]
+            .iter()
+            .any(|id| {
+                crate::agents::native::adapt(id, r["files"]["mcp.json"].as_str().unwrap())
+                    .is_ok_and(|servers| servers.get(name) == Some(config))
+            })
     {
         return "direct";
     }
@@ -432,6 +474,25 @@ pub(crate) fn classify(name: &str, config: &Value) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn signed_inventory() {
+        use ring::signature::{Ed25519KeyPair, KeyPair};
+        let signer = Ed25519KeyPair::from_seed_unchecked(&[9; 32]).unwrap();
+        let hex = |b: &[u8]| b.iter().map(|v| format!("{v:02x}")).collect::<String>();
+        let key = hex(signer.public_key().as_ref());
+        let d = "ab".repeat(32);
+        let payload =
+            json!({(d.clone()):{"status":"login","checked":chrono::Utc::now()}}).to_string();
+        let signature = hex(signer
+            .sign(format!("lyrito-mcp-status-v1\n{payload}").as_bytes())
+            .as_ref());
+        let raw = json!({"payload":payload,"signature":signature}).to_string();
+        let data = verified_status(raw.as_bytes(), &key).unwrap();
+        assert_eq!(status_rows(&data)[&d]["status"], "login");
+        assert!(verified_status(raw.replace("login", "stable").as_bytes(), &key).is_err());
+        let old = json!({(d.clone()):{"status":"stable","checked":"2020-01-01T00:00:00Z"}});
+        assert_eq!(status_rows(&old)[&d]["status"], "expired");
+    }
     #[test]
     fn pinned_services() {
         for (name, r) in rules() {

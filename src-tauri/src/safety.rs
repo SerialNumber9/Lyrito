@@ -17,7 +17,7 @@ use tauri::Manager;
 const FEED_URL: &str = "https://serialnumber9.github.io/Lyrito-Registry/feed.json";
 const FEED_KEY: &str = "44a60496b7bd6742dea4339132361d79c9284b902a626f8d49a70414ecc78493";
 
-const TEMP_KEY: &str = "319ff8ef77692ce538e8be45ce78f1328e48b8a0035e6c4b10569cb96eefc362";
+pub(crate) const TEMP_KEY: &str = "319ff8ef77692ce538e8be45ce78f1328e48b8a0035e6c4b10569cb96eefc362";
 const TEMP_URL: &str =
     "https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/quarantine.json";
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
@@ -48,7 +48,7 @@ fn bytes(s: &str, n: usize) -> Result<Vec<u8>, String> {
         .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|_| "Invalid hex".into()))
         .collect()
 }
-fn verify(key: &str, msg: &str, sig: &str) -> Result<(), String> {
+pub(crate) fn verify(key: &str, msg: &str, sig: &str) -> Result<(), String> {
     use ring::signature::{UnparsedPublicKey, ED25519};
     UnparsedPublicKey::new(&ED25519, bytes(key, 32)?)
         .verify(msg.as_bytes(), &bytes(sig, 64)?)
