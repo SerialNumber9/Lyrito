@@ -10,6 +10,8 @@
 
 Browse daily picks and hidden gems across skills, plugins and MCP servers. Lyrito checks sources at intake and scans content locally before installation.
 
+Third-party apps can [use Lyrito Registry](#integrate-lyrito-registry) as their own plugin catalog and show Lyrito’s security audit results for each reviewed version.
+
 **[↓ Download for Windows](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [Submit your extension](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [Recommend a tool](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20) · [Quick Start](#quick-start) · [Safety checks](#safety-checks) · [Supported clients](#supported-formats--local-agents) · [Build from source](#build-from-source)
 
 ![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
@@ -43,6 +45,15 @@ Submit a Skill, Plugin or MCP server directly on GitHub. Add the project name to
 
 Building a niche tool? Hidden Gems get 30% of daily picks. Projects with as few as 5 GitHub stars can qualify. Submission does not guarantee a listing or a featured spot.
 
+## Integrate Lyrito Registry
+
+Building an AI client, IDE or agent platform? Use [Lyrito Registry](https://github.com/SerialNumber9/Lyrito-Registry) to power your extension browser. Users can search for skills, plugins and MCP servers and see the source, version digest and static security audit results without installing Lyrito.
+
+- **For browsing and search**, start with [cards.json](https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/cards.json). Use `repo_url` to distinguish extensions with the same name. Display `version_digest` alongside `security_status` so users can see which version Lyrito reviewed.
+- **If you offer installation**, [verify the signed manifest and package contents](registry/catalog.py) and [check for quarantines and withdrawals](src-tauri/src/safety.rs). Show “Passed Lyrito’s static security audit” only when the source and contents match the reviewed version and the version is neither quarantined nor withdrawn.
+
+The audit covers the files Lyrito reviewed. New upstream versions need a fresh review, and remote MCP servers can change their behavior at runtime.
+
 ## Key Features
 
 - **Single Core + Dual Shell Architecture + Portable-First Storage**
@@ -70,7 +81,7 @@ Sign in to comment, rate or submit extensions in the app. Sign in with a GitHub 
 ```text
 GitHub Actions (22:00 UTC+0)
   └─ Lyrito-Registry → sources.json + upstream.json + cards.json
-       └─ GitHub → Lyrito
+       └─ GitHub → Lyrito desktop / CLI / third-party apps
 
 Local Shared StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > OS default)
   ├─ core.meta.json · config/settings.json · profiles/<name>/skill-lock.json

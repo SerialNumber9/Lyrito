@@ -10,6 +10,8 @@
 
 从每日精选和小众推荐里，发现用得上的 Skill、Plugin 和 MCP 服务。Lyrito 收录时核验来源，安装前在本机复查内容。
 
+第三方应用可以将 [Lyrito Registry](#接入-lyrito-registry) 用作自己的插件目录，展示 Lyrito 对具体版本的安全审计结果。
+
 **[↓ 下载 Windows 免安装版](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)** · [开发者自荐](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [推荐好工具](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20) · [快速开始](#快速开始) · [安全审查](#安全检查) · [支持的客户端](#支持格式与本地-agent) · [从源码构建](#从源码构建)
 
 ![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
@@ -43,6 +45,15 @@
 
 做了一个小众工具？每日推荐有 30% 的位置留给冷门宝藏。只有 5 颗 Star 的项目也有机会入选，提交不保证收录或上首页。
 
+## 接入 Lyrito Registry
+
+如果你正在开发 AI 客户端、IDE 或 Agent 平台，可以直接用 [Lyrito Registry](https://github.com/SerialNumber9/Lyrito-Registry) 搭建应用内的扩展中心。用户无需安装 Lyrito，就能在你的界面里搜索 Skill、Plugin 和 MCP 服务，查看来源、版本指纹和静态安全审计结果。
+
+- **浏览和搜索**可以从 [cards.json](https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/cards.json) 开始。用 `repo_url` 区分同名扩展，用 `version_digest` 和 `security_status` 展示对应版本的指纹和审计状态。
+- **提供安装**时，请先[验证签名清单和扩展内容](registry/catalog.py)，并检查[隔离与撤回状态](src-tauri/src/safety.rs)。只有来源和内容都与已审计版本一致、且未被隔离或撤回时，才展示「此版本已通过 Lyrito 静态安全审计」。
+
+审计结论仅适用于收录时核验的文件。上游新版本需重新审查，远程 MCP 服务的运行行为也可能变化。
+
 ## 核心特性
 
 - **单核心双壳架构 + Portable 优先存储**
@@ -73,7 +84,7 @@
 ```text
 GitHub Actions (22:00 UTC+0)
   └─ Lyrito-Registry → sources.json + upstream.json + cards.json
-       └─ GitHub → Lyrito
+       └─ GitHub → Lyrito 桌面端 / CLI / 第三方应用
 
 本机共享 StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > 系统目录)
   ├─ core.meta.json · config/settings.json · profiles/<name>/skill-lock.json
