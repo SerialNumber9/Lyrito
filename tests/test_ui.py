@@ -210,6 +210,21 @@ class StoreUI(unittest.TestCase):
         p.wait_for_selector("[data-uninstall]")
         return p
 
+    def test_settings_navigation(self):
+        p = self.mock_desktop()
+        p.click('#settingsBtn')
+        self.assertTrue(p.is_visible('main > #pageSettings'))
+        self.assertFalse(p.is_visible('#pageMarket'))
+        p.select_option('#settingLang', 'en')
+        p.click('#settingsNav [data-category=Sync]')
+        self.assertTrue(p.is_visible('#prefsSync'))
+        self.assertFalse(p.is_visible('#prefsGeneral'))
+        p.click('#settingsNav [data-category=General]')
+        self.assertEqual('en', p.input_value('#settingLang'))
+        p.click('#navLibrary')
+        self.assertFalse(p.is_visible('#pageSettings'))
+        self.assertTrue(p.is_visible('#pageLibrary'))
+
     def test_settings_and_safety(self):
         p = self.mock_desktop()
         p.evaluate("""() => {
@@ -219,6 +234,7 @@ class StoreUI(unittest.TestCase):
                     report:{blocked:true,hidden:true,network:true}}] : original(k,a);
         }""")
         p.click('#settingsBtn')
+        p.click('#settingsNav [data-category=Help]')
         p.click('#safetyOpen')
         p.click('#healthRun')
         p.locator('#healthList').get_by_text('建议停用', exact=False).first.wait_for(timeout=3000)
@@ -228,11 +244,12 @@ class StoreUI(unittest.TestCase):
     def test_space_editor_and_pending_save(self):
         p = self.mock_desktop()
         p.click('#settingsBtn')
+        p.click('#settingsNav [data-category=Spaces]')
         p.click('#createSpace')
         self.assertTrue(p.is_disabled('#settingsSaveBtn'))
         self.assertTrue(p.is_visible('#confirmSpace svg'))
         p.keyboard.press('Escape')
-        self.assertTrue(p.is_visible('#settingsModal'))
+        self.assertTrue(p.is_visible('#pageSettings'))
         self.assertEqual(p.evaluate('document.activeElement.id'), 'createSpace')
         p.click('#createSpace')
         p.click('#cancelSpace')
@@ -259,11 +276,11 @@ class StoreUI(unittest.TestCase):
         self.assertEqual(p.input_value('#settingProfile'), 'work')
         p.click('#settingsSaveBtn')
         p.keyboard.press('Escape')
-        self.assertTrue(p.is_visible('#settingsModal'))
+        self.assertTrue(p.is_visible('#pageSettings'))
         self.assertTrue(p.is_disabled('#settingsSaveBtn'))
         self.assertEqual(p.evaluate("calls.filter(([key]) => key === 'cmd_save_config').length"), 1)
         p.evaluate('finishSettings()')
-        p.wait_for_selector('#settingsModal', state='hidden')
+        p.wait_for_selector('#pageSettings', state='hidden')
 
     def test_review_version_record(self):
         p = self.mock_desktop()
@@ -356,7 +373,7 @@ class StoreUI(unittest.TestCase):
         p.check('#largeText')
         p.select_option('#settingLang', 'en')
         p.click('#settingsSaveBtn')
-        self.assertFalse(p.is_visible('#settingsModal'))
+        self.assertFalse(p.is_visible('#pageSettings'))
         self.assertIn('storage is restricted', p.inner_text('#toast'))
         p.click('#settingsBtn')
         self.assertTrue(p.is_checked('#largeText'))
@@ -426,16 +443,16 @@ class StoreUI(unittest.TestCase):
         self.assertTrue(p.is_visible('#settingLang:open'))
         p.keyboard.press('Escape')
         self.assertFalse(p.is_visible('#settingLang:open'))
-        self.assertTrue(p.is_visible('#settingsModal'))
+        self.assertTrue(p.is_visible('#pageSettings'))
         p.click('#settingLang')
         p.keyboard.press('End')
         p.keyboard.press('Enter')
         self.assertEqual('en', p.input_value('#settingLang'))
         p.keyboard.press('Escape')
-        self.assertFalse(p.is_visible('#settingsModal'))
+        self.assertFalse(p.is_visible('#pageSettings'))
         p.click('#settingsBtn')
         self.assertEqual('system', p.input_value('#settingLang'))
-        for selector in ('#settingsSaveBtn', '#settingsCancelBtn', '#settingsCloseIcon'):
+        for selector in ('#settingsSaveBtn', '#settingsCancelBtn', '#settingsNav [aria-current=page]'):
             self.assertTrue(p.is_visible(selector + ' svg'))
 
     def test_settings_and_favorites(self):
@@ -572,7 +589,7 @@ class StoreUI(unittest.TestCase):
         links = p.locator('#pluginDialog .supportLinks a').evaluate_all('(els) => els.map(a => a.href)')
         self.assertEqual(links, ['https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml', 'https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new', 'https://serialnumber9.github.io/Lyrito-Registry/'])
         self.assertTrue(p.locator('#pluginDialog .supportLinks a').first.inner_text())
-        self.assertEqual(p.locator('#settingsModal [data-i18n="appIssue"]').get_attribute('href'),
+        self.assertEqual(p.locator('#pageSettings [data-i18n="appIssue"]').get_attribute('href'),
                          'https://github.com/SerialNumber9/Lyrito/issues/new/choose')
         p.keyboard.press('Escape')
         card.locator('.pluginTitle').press('Enter')

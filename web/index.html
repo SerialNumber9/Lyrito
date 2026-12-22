@@ -891,7 +891,7 @@
     #relatedList button {white-space:normal;text-align:left;min-height:40px}
     #feedNote { font-size:0.75rem; color:var(--muted) }
     body:not(.professional) :is(#sideNav,.strip-stack > .strip,.search-shell select,.shell-divider,#postInstallFeedback,#searchBtn svg),
-    body.professional #scenes, #settingsModal:not(.advanced) .field:has(#settingProfile,#agentSummary,#settingManifest,#storageInfoBox,#breakerStatusText) { display:none!important }
+    body.professional #scenes, body:not(.professional) #settingsNav :is([data-category="Spaces"],[data-category="Sync"]) { display:none!important }
     #scenes svg { width:17px; height:17px }
     [data-star][aria-pressed=true] svg { fill:currentColor }
     .task .save-item { padding:8px; margin:-6px -6px 0 0 }
@@ -911,10 +911,35 @@
     .pick-tools:has(#nextPicks[hidden]) {display:none}
     #prevPicks {padding-inline:7px}
     #featuredSlots .task { background:var(--rail); border-color:transparent }
-    #settingsModal .modal { overflow:hidden }
-    .settings-body { overflow:auto; overscroll-behavior:contain; display:grid; gap:16px; padding:3px 10px 3px 3px; margin:0 -10px 0 -3px }
+    body.in-settings main { background:var(--rail); min-height:calc(100dvh - 50px) }
+    body.in-settings main > :not(#pageSettings) { display:none!important }
+    body.in-settings #sideNav .selected { background:transparent; font-weight:400 }
+    #settingsNav { margin-top:auto; border-left:1px solid var(--border); padding-left:8px; display:grid; gap:3px }
+    #settingsNav .btn { background:transparent; border:0; justify-content:flex-start; padding:9px 12px; border-radius:10px }
+    #settingsNav .btn:is(:hover,[aria-current=page]) { background:var(--surface-hover) }
+    #settingsBtn[aria-expanded=true] { margin-top:0; background:var(--surface); box-shadow:var(--shadow-sm) }
+    .prefs-head { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:20px }
+    .prefs-head h1 { margin:0; color:var(--muted); font-size:1rem; font-weight:400; outline:none }
+    .prefs-head strong { color:var(--text); margin-left:5px }
+    .prefs-group { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden }
+    .prefs-group .field { padding:20px; min-width:0; gap:10px }
+    .prefs-group .field + .field { border-top:1px solid var(--border) }
+    .prefs-group .field label { color:var(--text); font-size:.875rem }
+    #safetyOpen { margin:18px 20px 0 }
+    #storageInfoBox { overflow-wrap:anywhere }
+    @media(min-width:801px) {
+      .prefs-group .field:has(#settingLang,#settingManifest) { flex-direction:row; justify-content:space-between; align-items:center }
+      .prefs-group :is(#settingLang,#settingManifest) { width:48% }
+    }
+    @media(max-width:800px) {
+      body.in-settings .container { flex-direction:column }
+      body.in-settings .strip-stack > :not(#settingsNav,#settingsBtn) { display:none!important }
+      body.in-settings #settingsNav { display:flex; flex-wrap:wrap; padding:0 46px 0 0; border:0 }
+      #settingsNav .btn { padding:8px; font-size:.8rem }
+      .prefs-group .field { padding:14px }
+    }
     .size-label { display:inline-flex; align-items:center; gap:7px }
-    #settingsModal .mode-switch { cursor:pointer; justify-content:space-between; font-size:0.875rem; color:var(--text); font-weight:600 }
+    #pageSettings .mode-switch { cursor:pointer; justify-content:space-between; font-size:0.875rem; color:var(--text); font-weight:600 }
     #modeHelp { margin:0 }
     .mode-switch input { appearance:none; border-radius:18px; width:36px; height:21px; margin:0; cursor:pointer; background:#999 }
     .mode-switch input::before { display:block; content:""; width:15px; height:15px; border-radius:50%; margin:3px; background:white }
@@ -1100,7 +1125,13 @@
         </div>
       </div>
 
-      <button id="settingsBtn" class="btn" title="Settings" data-title="settings">
+      <nav id="settingsNav" hidden>
+        <button class="btn" data-category="General" aria-controls="prefsGeneral"><svg class="ico ico-sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z"/></svg><span data-i18n="prefsGeneral"></span></button>
+        <button class="btn" data-category="Spaces" aria-controls="prefsSpaces"><svg class="ico ico-sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg><span data-i18n="prefsSpaces"></span></button>
+        <button class="btn" data-category="Sync" aria-controls="prefsSync"><svg class="ico ico-sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v7H3zM3 13h18v7H3zM6 7h1m-1 9h1"/></svg><span data-i18n="prefsSync"></span></button>
+        <button class="btn" data-category="Help" aria-controls="prefsHelp"><svg class="ico ico-sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 3v6q0 5-8 9-8-4-8-9V6zM8 12l3 3 5-6"/></svg><span data-i18n="prefsHelp"></span></button>
+      </nav>
+      <button aria-expanded="false" aria-controls="settingsNav" id="settingsBtn" class="btn" title="Settings" data-title="settings">
         <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
@@ -1281,6 +1312,138 @@
         </div>
         <div id="lockTableWrap"></div>
       </section>
+    <section id="pageSettings" hidden aria-labelledby="settingsTitle">
+      <header class="prefs-head">
+        <h1 id="settingsTitle" tabindex="-1"><span data-i18n="settingsTitle"></span> / <strong id="prefsTitle"></strong></h1>
+      <div class="strip-group" style="justify-content:flex-end;">
+        <button id="settingsCancelBtn" class="btn btn-sm" data-i18n="cancel"></button>
+        <button id="settingsSaveBtn" class="btn btn-sm btn-primary">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
+          <span class="btn-label" data-i18n="save">保存设置</span>
+        </button>
+      </div>
+      </header>
+      <div class="settings-body">
+      <div class="prefs-group" id="prefsGeneral" hidden>
+      <div class="field">
+        <label class="mode-switch">
+          <span class="size-label">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 8 4l6 15M4 14h8m3 5 3.5-9L22 19m-5.5-3h4"/></svg>
+            <span data-i18n="largeText"></span>
+          </span>
+          <input type="checkbox" id="largeText" role="switch">
+        </label>
+      </div>
+      <div class="field">
+        <label class="mode-switch"><span data-i18n="professional"></span><input type="checkbox" id="proMode" role="switch" aria-describedby="modeHelp"></label>
+        <p id="modeHelp" data-i18n="modeHelp"></p>
+      </div>
+      <div class="field">
+        <label for="settingLang">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+          </svg>
+          <span id="settingLangLabel" data-i18n="settingLangLabel">界面语言</span>
+        </label>
+        <select id="settingLang" class="ctrl-select">
+          <option value="system" id="langOptSystem">跟随系统</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      </div>
+      <div class="prefs-group" id="prefsSpaces" hidden>
+
+      <div class="field">
+        <label for="settingProfile">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+            <path d="m3 12 9 4.5 9-4.5" />
+          </svg>
+          <span id="settingProfileLabel" data-i18n="settingProfileLabel">当前空间</span>
+        </label>
+        <div class="space-row" id="spaceActions">
+          <select id="settingProfile" class="ctrl-select"></select>
+          <button class="btn btn-sm" id="createSpace" data-i18n="createSpace">新建</button>
+          <button class="btn btn-sm" id="renameSpace" data-i18n="renameSpace">重命名</button>
+          <button class="btn btn-sm" id="deleteSpace" data-i18n="deleteSpace">删除</button>
+        </div>
+        <div id="spaceEditor" hidden>
+          <p id="spacePrompt"></p>
+          <div class="space-row">
+            <input id="spaceName" class="ctrl-input" maxlength="40" data-aria-label="spaceName" />
+            <button class="btn btn-sm" id="cancelSpace" data-i18n="cancel">取消</button>
+            <button class="btn btn-sm btn-primary" id="confirmSpace"></button>
+          </div>
+          <p id="spaceError" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="space-row">
+          <span class="strip-label" id="agentSummary" aria-live="polite">正在查找本机 Agent…</span>
+          <button id="refreshAgentsBtn" class="btn btn-sm">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            <span class="btn-label" data-i18n="redetect">重新检测</span>
+          </button>
+        </div>
+        <div class="agent-pills" id="agentPills"></div>
+      </div>
+
+      </div>
+      <div class="prefs-group" id="prefsSync" hidden>
+      <div class="field">
+        <label for="settingManifest">
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10Z" />
+          </svg>
+          <span id="settingManifestLabel" data-i18n="settingManifestLabel">同步清单地址（index-manifest.json）</span>
+        </label>
+        <input id="settingManifest" class="ctrl-input" placeholder="https://.../v1/index-manifest.json" />
+      </div>
+
+      <div class="field" id="storageField" style="display:none;">
+        <label>
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="6" rx="2" />
+            <rect x="3" y="14" width="18" height="6" rx="2" />
+            <path d="M7 7h.01M7 17h.01" />
+          </svg>
+          <span id="storageLabel" data-i18n="storageLabel">存储目录</span>
+        </label>
+        <div id="storageInfoBox" class="diff-box"></div>
+      </div>
+
+      <div class="field" id="breakerField" style="display:none;">
+        <label>
+          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 12h-4l-3 7-6-14-3 7H2" />
+          </svg>
+          <span id="breakerLabel" data-i18n="breakerLabel">同步保护状态</span>
+        </label>
+        <div class="strip-group" style="justify-content:space-between;">
+          <span id="breakerStatusText" style="font-size:0.75rem;color:var(--muted);"></span>
+          <button id="resetBreakerBtn" class="btn btn-sm">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span class="btn-label" data-i18n="resetBreaker">重置保护状态</span>
+          </button>
+        </div>
+      </div>
+
+      </div>
+      <div class="prefs-group" id="prefsHelp" hidden>
+      <button class="btn" id="safetyOpen" hidden></button>
+      <div class="field"><p class="desc" data-i18n="toolHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml" target="_blank" rel="noopener noreferrer" data-i18n="toolIssue"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="toolNews"></a></div><p class="desc" data-i18n="appHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="appIssue"></a><a href="https://github.com/SerialNumber9/Lyrito/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="appPrivate"></a></div></div>
+      </div>
+      </div>
+    </section>
     </main>
   </div>
 
@@ -1422,142 +1585,6 @@
     </details>
     <p id="safetyMessage" role="status"></p><div id="healthList"></div>
   </dialog>
-  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>
-          <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-          </svg>
-          <span id="settingsTitle" data-i18n="settingsTitle">设置</span>
-        </h3>
-        <button class="btn btn-sm btn-ghost" id="settingsCloseIcon" aria-label="Close" data-aria-label="close">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
-        </button>
-      </div>
-
-      <div class="settings-body"><button class="btn" id="safetyOpen" hidden></button>
-      <div class="field"><p class="desc" data-i18n="toolHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml" target="_blank" rel="noopener noreferrer" data-i18n="toolIssue"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="toolNews"></a></div><p class="desc" data-i18n="appHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="appIssue"></a><a href="https://github.com/SerialNumber9/Lyrito/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="appPrivate"></a></div></div>
-      <div class="field">
-        <label class="mode-switch">
-          <span class="size-label">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 8 4l6 15M4 14h8m3 5 3.5-9L22 19m-5.5-3h4"/></svg>
-            <span data-i18n="largeText"></span>
-          </span>
-          <input type="checkbox" id="largeText" role="switch">
-        </label>
-      </div>
-      <div class="field">
-        <label class="mode-switch"><span data-i18n="professional"></span><input type="checkbox" id="proMode" role="switch" aria-describedby="modeHelp"></label>
-        <p id="modeHelp" data-i18n="modeHelp"></p>
-      </div>
-      <div class="field">
-        <label for="settingLang">
-          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-          </svg>
-          <span id="settingLangLabel" data-i18n="settingLangLabel">界面语言</span>
-        </label>
-        <select id="settingLang" class="ctrl-select">
-          <option value="system" id="langOptSystem">跟随系统</option>
-          <option value="zh-CN">简体中文</option>
-          <option value="en">English</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="settingProfile">
-          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
-            <path d="m3 12 9 4.5 9-4.5" />
-          </svg>
-          <span id="settingProfileLabel" data-i18n="settingProfileLabel">当前空间</span>
-        </label>
-        <div class="space-row" id="spaceActions">
-          <select id="settingProfile" class="ctrl-select"></select>
-          <button class="btn btn-sm" id="createSpace" data-i18n="createSpace">新建</button>
-          <button class="btn btn-sm" id="renameSpace" data-i18n="renameSpace">重命名</button>
-          <button class="btn btn-sm" id="deleteSpace" data-i18n="deleteSpace">删除</button>
-        </div>
-        <div id="spaceEditor" hidden>
-          <p id="spacePrompt"></p>
-          <div class="space-row">
-            <input id="spaceName" class="ctrl-input" maxlength="40" data-aria-label="spaceName" />
-            <button class="btn btn-sm" id="cancelSpace" data-i18n="cancel">取消</button>
-            <button class="btn btn-sm btn-primary" id="confirmSpace"></button>
-          </div>
-          <p id="spaceError" role="alert"></p>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="space-row">
-          <span class="strip-label" id="agentSummary" aria-live="polite">正在查找本机 Agent…</span>
-          <button id="refreshAgentsBtn" class="btn btn-sm">
-            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
-              <path d="M21 3v5h-5" />
-            </svg>
-            <span class="btn-label" data-i18n="redetect">重新检测</span>
-          </button>
-        </div>
-        <div class="agent-pills" id="agentPills"></div>
-      </div>
-
-      <div class="field">
-        <label for="settingManifest">
-          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10Z" />
-          </svg>
-          <span id="settingManifestLabel" data-i18n="settingManifestLabel">同步清单地址（index-manifest.json）</span>
-        </label>
-        <input id="settingManifest" class="ctrl-input" placeholder="https://.../v1/index-manifest.json" />
-      </div>
-
-      <div class="field" id="storageField" style="display:none;">
-        <label>
-          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="6" rx="2" />
-            <rect x="3" y="14" width="18" height="6" rx="2" />
-            <path d="M7 7h.01M7 17h.01" />
-          </svg>
-          <span id="storageLabel" data-i18n="storageLabel">存储目录</span>
-        </label>
-        <div id="storageInfoBox" class="diff-box"></div>
-      </div>
-
-      <div class="field" id="breakerField" style="display:none;">
-        <label>
-          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M22 12h-4l-3 7-6-14-3 7H2" />
-          </svg>
-          <span id="breakerLabel" data-i18n="breakerLabel">同步保护状态</span>
-        </label>
-        <div class="strip-group" style="justify-content:space-between;">
-          <span id="breakerStatusText" style="font-size:0.75rem;color:var(--muted);"></span>
-          <button id="resetBreakerBtn" class="btn btn-sm">
-            <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-              <path d="M3 3v5h5" />
-            </svg>
-            <span class="btn-label" data-i18n="resetBreaker">重置保护状态</span>
-          </button>
-        </div>
-      </div>
-
-      </div>
-      <div class="strip-group" style="justify-content:flex-end;">
-        <button id="settingsCancelBtn" class="btn btn-sm" data-i18n="cancel"></button>
-        <button id="settingsSaveBtn" class="btn btn-sm btn-primary">
-          <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>
-          <span class="btn-label" data-i18n="save">保存设置</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script src="storefront.js"></script>
   <script src="daybook.js"></script>
   <script>
@@ -1759,7 +1786,7 @@
         diffMissing: "暂时没有新版信息，请先同步。",
         diffBlocked: "新版本未通过安全检查，无法升级。",
         diffBuildWarn: "构建脚本警告：",
-        settingsTitle: "设置",
+        settingsTitle: "设置", prefsHelp:"安全与反馈", prefsSync:"同步与存储", prefsSpaces:"空间与 Agent", prefsGeneral:"常规",
         toolHelp:"Skill、Plugin 或 MCP 有问题？请附上工具来源和版本指纹。漏洞细节请私密提交。",
         toolIssue:"反馈工具问题", toolPrivate:"私密报告工具漏洞", toolNews:"插件安全公告",
         appHelp:"Lyrito 桌面端、CLI 或安装程序遇到问题？",
@@ -1961,7 +1988,7 @@
         diffMissing: "No new version information. Sync first.",
         diffBlocked: "Upgrade blocked because the new version failed security checks.",
         diffBuildWarn: "Build script warnings: ",
-        settingsTitle: "Settings",
+        settingsTitle: "Settings", prefsHelp:"Safety & support", prefsSync:"Sync & storage", prefsSpaces:"Spaces & agents", prefsGeneral:"General",
         toolHelp:"Issue with a skill, plugin or MCP server? Include its source and version digest. Report vulnerabilities privately.",
         toolIssue:"Report a tool issue", toolPrivate:"Report a tool vulnerability privately", toolNews:"Tool advisories",
         appHelp:"Problem with the Lyrito desktop app, CLI or installer?",
@@ -2367,8 +2394,8 @@
     let spaceAction = "", settingsBusy = false;
     function setSettingsBusy(busy) {
       settingsBusy = busy;
-      byId("settingsModal").setAttribute("aria-busy",String(busy));
-      byId("settingsCloseIcon").disabled = byId("settingsCancelBtn").disabled = busy;
+      byId("pageSettings").setAttribute("aria-busy",String(busy));
+      byId("settingsBtn").disabled = byId("settingsCancelBtn").disabled = busy;
       byId("settingsSaveBtn").disabled = busy || !!spaceAction;
       document.querySelector(".settings-body").inert = busy;
     }
@@ -2662,21 +2689,38 @@
     applyTextSize(preferLargeText);
     largeText.onchange = () => applyTextSize(largeText.checked);
 
-    byId("settingsModal").addEventListener("keydown", e => {
+    document.querySelector(".container").addEventListener("keydown", e => {
+      if (byId("pageSettings").hidden) return;
       if (e.key !== "Escape" || e.isComposing || settingsBusy) return;
       if (CSS.supports("selector(select:open)") && e.currentTarget.querySelector("select:open")) return;
       if (spaceAction) byId("cancelSpace").click();
-      else closeSettingsModal();
+      else closeSettings();
     });
-    async function openSettingsModal() {
-      byId("settingsModal").style.display = "flex";
-      document.querySelector(".container").inert = true;
-      document.querySelector(".topbar").inert = true;
-      document.querySelector(".settings-body").scrollTop = 0;
-      byId("settingsCloseIcon").focus();
+    let settingsScroll = 0;
+    function selectCategory(button) {
+      for (const item of byId("settingsNav").querySelectorAll("button")) {
+        const active = item === button;
+        item.setAttribute("aria-current", active ? "page" : "false");
+        byId(item.getAttribute("aria-controls")).hidden = !active;
+      }
+      byId("prefsTitle").textContent = button.textContent;
+      window.scrollTo(0,0);
+      byId("settingsTitle").focus({preventScroll:true});
+    }
+    byId("settingsNav").addEventListener("click", e => {
+      const button = e.target.closest("button");
+      if (button && !settingsBusy && !spaceAction) selectCategory(button);
+    });
+    async function openSettings() {
+      if (!byId("pageSettings").hidden) return closeSettings();
+      settingsScroll = window.scrollY;
+      document.body.classList.add("in-settings");
+      byId("pageSettings").hidden = byId("settingsNav").hidden = false;
+      byId("settingsBtn").setAttribute("aria-expanded","true");
+      selectCategory(byId("settingsNav").querySelector("button"));
       largeText.checked = preferLargeText;
       byId("proMode").checked = details;
-      byId("settingsModal").classList.toggle("advanced",professional);
+
       document.getElementById("settingLang").value = langPref;
       renderSpaces(selectedProfile);
       document.getElementById("settingManifest").value = document.getElementById("manifestUrl").value.trim();
@@ -2697,16 +2741,17 @@
       }
     }
 
-    function closeSettingsModal() {
+    function closeSettings() {
       if (settingsBusy) return;
       applyTextSize(preferLargeText);
-      document.querySelector(".container").inert = false;
-      document.querySelector(".topbar").inert = false;
+      document.body.classList.remove("in-settings");
+      byId("pageSettings").hidden = byId("settingsNav").hidden = true;
+      byId("settingsBtn").setAttribute("aria-expanded","false");
       byId("settingsBtn").focus({preventScroll:true});
-      document.getElementById("settingsModal").style.display = "none";
+      window.scrollTo(0,settingsScroll);
     }
 
-    async function saveSettingsFromModal() {
+    async function saveSettings() {
       if (settingsBusy || spaceAction) return;
       const nextLang = document.getElementById("settingLang").value;
       const nextProfile = document.getElementById("settingProfile").value;
@@ -2741,7 +2786,7 @@
       selectedProfile = nextProfile;
       document.getElementById("manifestUrl").value = nextManifest;
       applyLanguage(nextLang);
-      closeSettingsModal();
+      closeSettings();
       showToast(t(temporary ? "sessionSettings" : "savedToast"));
       if (retainTasks) movePicks(0);
       else await loadHome();
@@ -3702,13 +3747,10 @@ ${saveButton(item)}
       window.scrollTo(0,0);
       shop("q").select();
     });
-    document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
-    document.getElementById("settingsCancelBtn").addEventListener("click", closeSettingsModal);
-    document.getElementById("settingsCloseIcon").addEventListener("click", closeSettingsModal);
-    document.getElementById("settingsSaveBtn").addEventListener("click", saveSettingsFromModal);
-    document.getElementById("settingsModal").addEventListener("click", e => {
-      if (e.target.id === "settingsModal") closeSettingsModal();
-    });
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
+    document.getElementById("settingsCancelBtn").addEventListener("click", closeSettings);
+
+    document.getElementById("settingsSaveBtn").addEventListener("click", saveSettings);
     document.getElementById("resetBreakerBtn").addEventListener("click", async () => {
       if (!hasDesktopBridge) return;
       try {
@@ -3877,6 +3919,11 @@ ${saveButton(item)}
     }
     byId("refreshLibrary").addEventListener("click",refreshLibrary);
     const pages = ["Market","Library","Locks","Tools"];
+    for (const id of ["sideNav","scenes"]) byId(id).addEventListener("click", e => {
+      if (byId("pageSettings").hidden || !e.target.closest("button")) return;
+      if (settingsBusy) return e.stopImmediatePropagation();
+      closeSettings();
+    }, true);
     function navigate(page) {
       window.scrollTo(0,0);
       for (const name of pages) {

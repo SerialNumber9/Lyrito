@@ -67,12 +67,12 @@ test("desktop startup, filtering, reset and settings persistence", async () => {
   await elements.settingsBtn.click();
   elements.settingLang.value = "en";
   await elements.settingsSaveBtn.click();
-  assert.equal(elements.settingsModal.style.display, "flex");
+  assert.equal(elements.pageSettings.hidden, false);
   assert.match(elements.toastMsg.textContent, /设置保存失败.*read-only/);
   assert.equal(context.document.documentElement.lang, "zh-CN");
   rejectSave = false;
   await elements.settingsSaveBtn.click();
-  assert.equal(elements.settingsModal.style.display, "none");
+  assert.equal(elements.pageSettings.hidden, true);
   assert.equal(context.document.documentElement.lang, "en");
   assert.match(elements.catalogGrid.innerHTML, /No matching plugins/);
   assert.equal(elements.syncStatus.textContent, "The catalog is up to date.");
