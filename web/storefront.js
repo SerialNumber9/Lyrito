@@ -15,7 +15,10 @@ globalThis.Storefront = (() => {
     ["obsidianmd/obsidian-skills", [1126947080, 65011256, false]],
     ["anthropics/skills", [1061953414, 76263028, true]],
     ["mattpocock/skills", [1148788086, 28293365, false]],
-    ["microsoft/skills", [1135891523, 6154722, true]]
+    ["microsoft/skills", [1135891523, 6154722, true]],
+    ["expo/skills", [1106846196, 12504344, false]],
+    ["supabase/agent-skills", [1135501937, 54469796, false]],
+    ["vuejs-ai/skills", [1138832642, 257730754, false]]
   ]);
   function sourceLevel(item) {
     const p = item.provenance;

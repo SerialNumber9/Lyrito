@@ -8,7 +8,7 @@ from registry.db import make_slug
 
 
 def policy():
-    root = os.getenv("LYRITO_DATA_DIR") or os.getenv("SKILL_MARKET_HOME")
+    root = os.getenv("LYRITO_DATA_DIR")
     path = (Path(root) if root else Path.home() / ".lyrito") / "config/security.json"
     try:
         data = json.loads(path.read_text(encoding="utf8"))

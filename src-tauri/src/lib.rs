@@ -310,16 +310,6 @@ pub fn run() {
             });
             let config = &app.config().app.windows[0];
             let window = tauri::WebviewWindowBuilder::from_config(app, config)?;
-            // Keep existing WebView2 favorites and preferences after the bundle ID change.
-            #[cfg(windows)]
-            let window = match dirs::data_local_dir().map(|dir| dir.join("io.skillstore.registry")) {
-                Some(old) if old.join("EBWebView").is_dir()
-                    && !app.path().app_local_data_dir()?.join("EBWebView").exists() =>
-                {
-                    window.data_directory(old)
-                }
-                _ => window,
-            };
             window.build()?;
             Ok(())
         })

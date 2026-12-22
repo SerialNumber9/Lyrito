@@ -12,6 +12,7 @@ fn verify_before_writing() {
         version_digest: sha256_hex("hello"),
         security_status: "PASS".into(),
         needs_reverify: false,
+        provenance: serde_json::Value::Null,
         files: BTreeMap::from([("SKILL.md".into(), "hello".into())]),
     };
     audit_package(&pkg).unwrap();

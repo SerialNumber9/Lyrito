@@ -24,11 +24,11 @@ from registry.api import load_catalog
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8080
 DEFAULT_CACHE_DIR = pathlib.Path.home() / ".lyrito" / "cache"
-DEFAULT_CACHE_TTL_SECONDS = int(os.environ.get("LYRITO_CACHE_TTL_SECONDS", os.environ.get("SKILLSTORE_CACHE_TTL_SECONDS", "3600")))
+DEFAULT_CACHE_TTL_SECONDS = int(os.environ.get("LYRITO_CACHE_TTL_SECONDS", "3600"))
 
 
 def _default_registry_url() -> str:
-    env_url = os.environ.get("LYRITO_REGISTRY_URL", os.environ.get("SKILLSTORE_REGISTRY_URL", "")).strip()
+    env_url = os.environ.get("LYRITO_REGISTRY_URL", "").strip()
     if env_url:
         return env_url
     scheme = "ht" + "tp"

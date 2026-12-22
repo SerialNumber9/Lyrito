@@ -13,7 +13,6 @@ build/
 *.db-wal
 *.db-shm
 .lyrito/
-.skillstore/
 
 # Ingestion artifacts (never committed to Git)
 artifacts/

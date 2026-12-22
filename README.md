@@ -25,7 +25,7 @@
 - **单核心双壳架构 + Portable 优先存储**
   - **`lyrito-ui.exe`**（Tauri v2 桌面端）：浏览每日精选、切换 Profile、审核 `needs_reverify` Diff 弹窗、一键安装/启停/卸载；内置柔和浅/深色主题与**原生多语言（跟随系统 / 简体中文 / English）**，在 `⚙ 设置` 中实时切换。
   - **`lyrito.exe`**（无头 Agent CLI）：面向自动化调用，默认输出 `--json`，严格执行退出码与安全闸门，**不提供 `--force` 绕过安全拦截**。
-  - 两者共享 Rust 核心 `lyrito_lib` 与 `StorageRoot` 解析器（`--data-dir` > `LYRITO_DATA_DIR` > `<exe_dir>/data/` 便携模式 > `%LOCALAPPDATA%\lyrito\`），共用 `registry/index.sqlite`、`config/settings.json`、`profiles/<name>/skill-lock.json`、跨进程 `locks/` 和持久化熔断状态 `logs/circuit-breaker.json`。
+  - 两者共享 Rust 核心 `lyrito_lib` 与 `StorageRoot` 解析器（`--data-dir` > `LYRITO_DATA_DIR` > `<exe_dir>/data/` 便携模式 > `%LOCALAPPDATA%\Lyrito\`），共用 `registry/index.sqlite`、`config/settings.json`、`profiles/<name>/skill-lock.json`、跨进程 `locks/` 和持久化熔断状态 `logs/circuit-breaker.json`。
 - **静态安全扫描与防 Rug Pull 熔断**
   - `OnceLock` 预编译正则引擎，覆盖危险 Shell（含 Windows PowerShell `iex`/`irm`）、外发隧道域名、密钥文件读取和 Prompt Injection 模式，输出 `PASS` / `WARN` / `BLOCK`。
   - 桌面端和 CLI 仅安装审核状态为 `PASS` 且无需复核的版本。写入前逐个检查包内文件、验证路径并重新计算 SHA-256。安装命令建议指定 `--digest` 锁定已查看的版本。

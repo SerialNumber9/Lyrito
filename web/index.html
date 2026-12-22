@@ -2130,7 +2130,7 @@
 
     function readPreference(key, fallback) {
       try {
-        return localStorage.getItem("lyrito_" + key) ?? localStorage.getItem("skillstore_" + key) ?? fallback;
+        return localStorage.getItem("lyrito_" + key) ?? fallback;
       } catch {
         return fallback;
       }
@@ -4001,7 +4001,7 @@ ${saveButton(item)}
     navigate("Market");
     if (hasDesktopBridge) {
       try {
-        for (const key of JSON.parse(localStorage.getItem(starKey) ?? localStorage.getItem("skillstore_library_stars") ?? "[]")) stars.add(key);
+        for (const key of JSON.parse(localStorage.getItem(starKey) ?? "[]")) stars.add(key);
       } catch {}
     } else {
       byId("sideNav").hidden = true;

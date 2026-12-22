@@ -2,10 +2,10 @@
 //! structured JSONL logging, and persistent circuit breaker state machine.
 //!
 //! Resolution priority (executed before any fetch or log write):
-//!   1. Explicit override (`--data-dir <path>` or `LYRITO_DATA_DIR`, fallback `SKILL_MARKET_HOME`)
+//!   1. Explicit override (`--data-dir <path>` or `LYRITO_DATA_DIR`)
 //!   2. Portable mode (`<exe_dir>/data/` if the directory already exists and is writable)
 //!   3. OS default data dir:
-//!        - Windows: `%LOCALAPPDATA%\lyrito\`
+//!        - Windows: `%LOCALAPPDATA%\Lyrito\`
 //!        - macOS / Linux: `~/.local/share/lyrito/`
 
 use chrono::{DateTime, Duration as ChronoDuration, Utc};
@@ -63,14 +63,8 @@ pub fn resolve_storage_root_with(
         }
     }
     let root = os_data_dir
-        .map(|d| d.join("lyrito"))
+        .map(|d| d.join(if cfg!(windows) { "Lyrito" } else { "lyrito" }))
         .unwrap_or_else(|| PathBuf::from(".lyrito"));
-    let legacy = os_data_dir
-        .map(|d| d.join("dsh-skill-market"))
-        .unwrap_or_else(|| PathBuf::from(".dsh-skill-market"));
-    if !root.exists() && legacy.is_dir() {
-        return (legacy, "os_default");
-    }
     (root, "os_default")
 }
 
@@ -92,14 +86,8 @@ impl StorageRoot {
     pub fn resolve() -> Self {
         let explicit = OVERRIDE_ROOT.get().map(PathBuf::as_path);
         let env_path = std::env::var("LYRITO_DATA_DIR")
-            .or_else(|_| std::env::var("DSH_MARKET_DATA_DIR"))
             .ok()
             .filter(|s| !s.trim().is_empty())
-            .or_else(|| {
-                std::env::var("SKILL_MARKET_HOME")
-                    .ok()
-                    .filter(|s| !s.trim().is_empty())
-            })
             .map(PathBuf::from);
         let exe_dir = std::env::current_exe()
             .ok()
@@ -481,11 +469,8 @@ mod tests {
         assert_eq!(m3, "portable");
 
         let (p4, m4) = resolve_storage_root_with(None, None, Some(&tmp.join("no_data")), Some(&os_dir));
-        assert_eq!(p4, os_dir.join("lyrito"));
+        assert_eq!(p4, os_dir.join(if cfg!(windows) { "Lyrito" } else { "lyrito" }));
         assert_eq!(m4, "os_default");
-        let legacy = os_dir.join("dsh-skill-market");
-        fs::create_dir_all(&legacy).unwrap();
-        assert_eq!(resolve_storage_root_with(None, None, None, Some(&os_dir)).0, legacy);
         fs::create_dir_all(&p4).unwrap();
         assert_eq!(resolve_storage_root_with(None, None, None, Some(&os_dir)).0, p4);
 

@@ -7,8 +7,6 @@ import sqlite3
 from typing import Optional
 
 DEFAULT_DB_PATH = pathlib.Path("lyrito.db")
-if not DEFAULT_DB_PATH.exists() and pathlib.Path("skillstore.db").is_file():
-    DEFAULT_DB_PATH = pathlib.Path("skillstore.db")
 SCHEMA_PATH = pathlib.Path(__file__).resolve().parent.parent / "schema.sql"
 
 
