@@ -177,7 +177,12 @@ pub fn seed_bundled_tools(conn: &Connection) -> Result<bool, String> {
     let stamp = env!("LYRITO_SNAPSHOT_TIME")
         .parse::<i64>()
         .map_err(|e| e.to_string())?;
-    if last >= stamp && last > 0 {
+    if last >= stamp
+        && last > 0
+        && conn
+            .query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='source_policy' AND type='table')", [], |r| r.get::<_, bool>(0))
+            .map_err(|e| e.to_string())?
+    {
         return Ok(false);
     }
     let bundled = include_str!(concat!(env!("OUT_DIR"), "/upstream.json"));
@@ -185,7 +190,10 @@ pub fn seed_bundled_tools(conn: &Connection) -> Result<bool, String> {
         refresh_catalog(conn)?;
         return Ok(true);
     }
-    apply_catalog(conn, bundled, stamp)
+    match apply_catalog(conn, bundled, stamp) {
+        Err(e) if e == "Source rollback prevented" => Ok(false),
+        result => result,
+    }
 }
 
 pub fn refresh_catalog(conn: &Connection) -> Result<(), String> {
@@ -201,35 +209,107 @@ pub fn refresh_catalog(conn: &Connection) -> Result<(), String> {
     if (0..21600).contains(&(now - last)) {
         return Ok(());
     }
-    let mut data = String::new();
-    reqwest::blocking::Client::builder()
+    let client = reqwest::blocking::Client::builder()
         .timeout(std::time::Duration::from_secs(30))
         .redirect(reqwest::redirect::Policy::none())
         .build()
-        .map_err(|e| e.to_string())?
-        .get("https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/upstream.json")
-        .send()
-        .and_then(|r| r.error_for_status())
-        .map_err(|e| e.to_string())?
-        .take(12_000_001)
-        .read_to_string(&mut data)
         .map_err(|e| e.to_string())?;
-    if data.len() > 12_000_000 {
-        return Err("Oversized catalog".into());
-    }
-    apply_catalog(conn, &data, now)?;
+    let download = |file: &str, limit: u64| -> Result<String, String> {
+        let mut data = String::new();
+        client
+            .get(format!(
+                "https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/{file}"
+            ))
+            .send()
+            .and_then(|r| r.error_for_status())
+            .map_err(|e| e.to_string())?
+            .take(limit + 1)
+            .read_to_string(&mut data)
+            .map_err(|e| e.to_string())?;
+        if data.len() as u64 > limit {
+            return Err("Oversized catalog".into());
+        }
+        Ok(data)
+    };
+    let sources: Value =
+        serde_json::from_str(&download("sources.json", 512_000)?).map_err(|e| e.to_string())?;
+    let data = json!({"sources":sources,"catalog":download("upstream.json",12_000_000)?});
+    apply_catalog(conn, &data.to_string(), now)?;
     Ok(())
 }
 
+#[derive(serde::Deserialize)]
+struct Policy {
+    version: i64,
+    expires: i64,
+    repositories: BTreeMap<String, (i64, i64, bool)>,
+    sha256: String,
+}
+
+fn verified(data: &str, now: i64) -> Result<(Policy, String, Vec<Bundle>), String> {
+    use ring::signature::{UnparsedPublicKey, ED25519};
+    let envelope: Value = serde_json::from_str(data).map_err(|e| e.to_string())?;
+    let sources = &envelope["sources"];
+    let payload = sources["payload"].as_str().ok_or("Missing source policy")?;
+    let signature = sources["signature"].as_str().ok_or("Missing signature")?;
+    if !signature.is_ascii() || signature.len() != 128 {
+        return Err("Invalid signature".into());
+    }
+    let bytes = (0..128)
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&signature[i..i + 2], 16))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    let key: [u8; 32] = [
+        241, 179, 175, 169, 118, 0, 241, 61, 123, 151, 123, 108, 224, 107, 140, 43, 6, 209, 166,
+        15, 16, 112, 132, 60, 184, 141, 197, 245, 109, 19, 20, 149,
+    ];
+    UnparsedPublicKey::new(&ED25519, key)
+        .verify(format!("lyrito-sources-v1\n{payload}").as_bytes(), &bytes)
+        .map_err(|_| "Invalid source signature")?;
+    let policy: Policy = serde_json::from_str(payload).map_err(|e| e.to_string())?;
+    let raw = envelope["catalog"].as_str().ok_or("Missing catalog")?;
+    if policy.version < 1 || policy.expires <= now || policy.sha256 != sha256_hex(raw) {
+        return Err("Expired policy or catalog mismatch".into());
+    }
+    let mut tools: Vec<Bundle> = serde_json::from_str(raw).map_err(|e| e.to_string())?;
+    for tool in &mut tools {
+        let repo = tool
+            .repo_url
+            .strip_prefix("https://github.com/")
+            .and_then(|s| s.split_once("/tree/"))
+            .ok_or("Invalid repository")?
+            .0;
+        let pin = policy.repositories.get(repo).ok_or("Unknown repository")?;
+        let p = &mut tool.provenance;
+        if p["url"] != tool.repo_url
+            || p["repository_id"] != pin.0
+            || p["owner_id"] != pin.1
+            || p["official"] != pin.2
+        {
+            return Err("Unapproved publisher".into());
+        }
+        p["approved"] = json!(pin);
+    }
+    Ok((policy, sha256_hex(payload), tools))
+}
+
 fn apply_catalog(conn: &Connection, data: &str, refreshed: i64) -> Result<bool, String> {
-    let tools: Vec<Bundle> = serde_json::from_str(data).map_err(|e| e.to_string())?;
+    let (policy, digest, tools) = verified(data, refreshed)?;
     if tools.is_empty() {
         return Err("Empty catalog".into());
     }
     let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
     tx.execute_batch(include_str!("../../registry/retire_examples.sql"))
         .map_err(|e| e.to_string())?;
-    let pinned = regex::Regex::new(r"^https://github\.com/(github/github-mcp-server|kepano/obsidian-skills|obsidianmd/obsidian-skills|anthropics/skills|mattpocock/skills|microsoft/skills|expo/skills|supabase/agent-skills|vuejs-ai/skills|obra/superpowers)/tree/[a-f0-9]{40}/[\w./-]+$").unwrap();
+    tx.execute_batch("CREATE TABLE IF NOT EXISTS source_policy(id INTEGER PRIMARY KEY, version INTEGER NOT NULL,digest TEXT NOT NULL)").map_err(|e|e.to_string())?;
+    let updated = tx.execute("INSERT INTO source_policy VALUES(1,?1,?2) ON CONFLICT(id) DO UPDATE SET version=excluded.version,digest=excluded.digest WHERE excluded.version>version OR (excluded.version=version AND excluded.digest=digest)",params![policy.version,digest]).map_err(|e|e.to_string())?;
+    if updated == 0 {
+        return Err("Source rollback prevented".into());
+    }
+    let pinned =
+        regex::Regex::new(r"^https://github\.com/[\w.-]+/[\w.-]+/tree/[a-f0-9]{40}/[\w./-]+$")
+            .unwrap();
     let old = tx
         .prepare(
             "SELECT slug,repo_url FROM plugins WHERE repo_url LIKE 'https://github.com/%/tree/%'",
@@ -329,12 +409,10 @@ fn bundled_tools_resolve_once() {
     let cards = query_plugins(&db, "", "", "", "PASS").unwrap();
     assert_eq!(
         cards.len(),
-        serde_json::from_str::<Vec<Bundle>>(include_str!(concat!(
-            env!("OUT_DIR"),
-            "/upstream.json"
-        )))
-        .unwrap()
-        .len()
+        verified(include_str!(concat!(env!("OUT_DIR"), "/upstream.json")), 0)
+            .unwrap()
+            .2
+            .len()
     );
     for card in cards {
         let pkg = resolve_package(&db, &card.slug, Some(&card.version_digest)).unwrap();
@@ -531,7 +609,8 @@ pub fn resolve_package(
     }
 
     Ok(ResolvedPackage {
-        provenance: serde_json::from_str::<Value>(&manifest_json).unwrap_or_default()["_source"].clone(),
+        provenance: serde_json::from_str::<Value>(&manifest_json).unwrap_or_default()["_source"]
+            .clone(),
         slug: resolved_slug,
         name,
         repo_url,
@@ -541,4 +620,25 @@ pub fn resolve_package(
         needs_reverify,
         files,
     })
+}
+
+#[test]
+fn signed_snapshot_rejects_tampering_and_rollback() {
+    let data = include_str!(concat!(env!("OUT_DIR"), "/upstream.json"));
+    let (policy, _, _) = verified(data, 0).unwrap();
+    assert!(verified(data, policy.expires).is_err());
+    let mut bad: Value = serde_json::from_str(data).unwrap();
+    bad["catalog"] = json!("[]");
+    assert!(verified(&bad.to_string(), 0).is_err());
+    let mut bad: Value = serde_json::from_str(data).unwrap();
+    bad["sources"]["payload"] = json!("{}");
+    assert!(verified(&bad.to_string(), 0).is_err());
+    let db = crate::db::init_db(std::path::Path::new(":memory:")).unwrap();
+    seed_bundled_tools(&db).unwrap();
+    db.execute("UPDATE source_policy SET version=version+1", [])
+        .unwrap();
+    assert_eq!(
+        apply_catalog(&db, data, 1).unwrap_err(),
+        "Source rollback prevented"
+    );
 }

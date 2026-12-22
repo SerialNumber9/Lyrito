@@ -10,21 +10,10 @@ globalThis.Storefront = (() => {
   };
 
   // Only jointly reviewed repositories can receive the official label.
-  const repositories = new Map([
-    ["github/github-mcp-server", [942771284, 9919, true]],
-    ["obsidianmd/obsidian-skills", [1126947080, 65011256, false]],
-    ["anthropics/skills", [1061953414, 76263028, true]],
-    ["mattpocock/skills", [1148788086, 28293365, false]],
-    ["microsoft/skills", [1135891523, 6154722, true]],
-    ["expo/skills", [1106846196, 12504344, false]],
-    ["supabase/agent-skills", [1135501937, 54469796, false]],
-    ["vuejs-ai/skills", [1138832642, 257730754, false]],
-    ["obra/superpowers", [1073224795, 45416, false]]
-  ]);
   function sourceLevel(item) {
     const p = item.provenance;
     const match = /^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/tree\/[a-f0-9]{40}\/[\w./-]+$/.exec(item.repo_url);
-    const pin = match && repositories.get(match[1]);
+    const pin = match && p?.approved;
     if (!pin || !p || p.url !== item.repo_url || p.url.includes("..") ||
         p.repository_id !== pin[0] || p.owner_id !== pin[1] ||
         p.sha256 !== item.version_digest || !/^[a-f0-9]{64}$/.test(p.sha256)) return "unknown";

@@ -46,7 +46,7 @@
 
 ```text
 GitHub Actions (22:00 UTC+0)
-  └─ Lyrito-Registry → upstream.json + cards.json
+  └─ Lyrito-Registry → sources.json + upstream.json + cards.json
        └─ GitHub → Lyrito
 
 本机共享 StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > 系统目录)
@@ -77,7 +77,7 @@ GitHub Actions (22:00 UTC+0)
 ### 来源核验
 
 - **来源已核对** 表示采集时核对了 GitHub 仓库和所有者的数字 ID。目录记录具体提交、目录路径和文件指纹。仓库转移或同名重建会暂停本次发布，等待复核。
-- **官方仓库** 还需 Lyrito 人工确认组织归属，并在客户端和目录中逐仓库批准。目前包括 [GitHub MCP Server](https://github.com/github/github-mcp-server)、[Anthropic Skills](https://github.com/anthropics/skills) 和 [Microsoft Skills](https://github.com/microsoft/skills)。
+- **官方仓库** 还需 Lyrito 人工确认组织归属，并在 Registry 中逐仓库批准。目前包括 [GitHub MCP Server](https://github.com/github/github-mcp-server)、[Anthropic Skills](https://github.com/anthropics/skills) 和 [Microsoft Skills](https://github.com/microsoft/skills)。
 - **来源未核实** 表示核验信息缺失或不匹配。来源标记依赖 Lyrito 目录，不能证明个人作者身份或保证运行安全。发布者签名、版本撤回和安全扫描独立生效。
 
 ### 问题反馈与漏洞报告
@@ -114,6 +114,7 @@ npm run tauri:dev
 
 ```powershell
 Set-Location (git rev-parse --show-toplevel)
+python -m pip install cryptography
 python -m registry.catalog
 cargo test --manifest-path src-tauri/Cargo.toml
 cargo build --release --manifest-path src-tauri/Cargo.toml --bin lyrito
@@ -125,10 +126,11 @@ lyrito agents --only-detected --json
 
 ### 3. 商店自动更新
 
-[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) 每天 22:00（UTC+0） 从 5 个指定仓库采集真实工具，固定到具体提交。只收录带许可、文件完整且静态检查通过的文本包。按名称、内容摘要和相似度去重，MCP 仅允许指定远程服务。桌面端启动时在后台检查更新，成功后 6 小时内不重复请求，离线时沿用本地目录。静态检查无法保证远程服务的运行行为。
+[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) 每天 22:00（UTC+0） 从已批准的仓库采集真实工具，固定到具体提交。只收录带许可、文件完整且静态检查通过的文本包。按名称、内容摘要和相似度去重，MCP 仅允许指定远程服务。客户端用内置公钥验证 sources.json 的 Ed25519 签名、有效期、版本、仓库与所有者 ID 及目录摘要，拒绝回退。桌面端启动时在后台检查更新，成功后 6 小时内不重复请求，离线时沿用本地目录。静态检查无法保证远程服务的运行行为。
 
 ```powershell
-python -m registry.catalog  # Lyrito-Registry → data/upstream.json
+python -m pip install cryptography
+python -m registry.catalog  # Lyrito-Registry → data/signed-catalog.json
 ```
 
 ### 4. Python 参考 MVP（Python 3.10+，发布者验签需安装 cryptography）

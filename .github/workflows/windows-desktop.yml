@@ -20,6 +20,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: rustup default stable
       - run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+      - run: python -m pip install cryptography
       - run: npm run tauri:build
       - uses: actions/upload-artifact@v4
         with:

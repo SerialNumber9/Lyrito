@@ -43,7 +43,7 @@ Sign in to comment, rate or recommend extensions. Browsing and installation do n
 
 ```text
 GitHub Actions (22:00 UTC+0)
-  └─ Lyrito-Registry → upstream.json + cards.json
+  └─ Lyrito-Registry → sources.json + upstream.json + cards.json
        └─ GitHub → Lyrito
 
 Local Shared StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > OS default)
@@ -111,6 +111,7 @@ Run `npm run tauri:build` from the project root to produce a standalone `dist/Ly
 
 ```powershell
 Set-Location (git rev-parse --show-toplevel)
+python -m pip install cryptography
 python -m registry.catalog
 cargo test --manifest-path src-tauri/Cargo.toml
 cargo build --release --manifest-path src-tauri/Cargo.toml --bin lyrito
@@ -122,10 +123,11 @@ Every desktop release build fetches a fresh offline snapshot. A failed download 
 
 ### 3. Scheduled catalog
 
-[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) scans five allowlisted repositories daily. Only complete text packages with permitted licenses and passing static checks are published. Each source is pinned to a commit. The desktop checks for updates on launch at most once every six hours. Offline mode uses the last local snapshot. Static checks cannot guarantee remote service behavior.
+[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) scans approved repositories daily. The client verifies the Ed25519 signature of sources.json, repository and owner IDs, catalog digest, expiration and version before accepting updates. Only complete text packages with permitted licenses and passing static checks are published. Each source is pinned to a commit. The desktop checks for updates on launch at most once every six hours. Offline mode uses the last local snapshot. Static checks cannot guarantee remote service behavior.
 
 ```powershell
-python -m registry.catalog  # Lyrito-Registry → data/upstream.json
+python -m pip install cryptography
+python -m registry.catalog  # Lyrito-Registry → data/signed-catalog.json
 ```
 
 ### 4. Python Reference MVP (Python 3.10+, cryptography for publisher verification)

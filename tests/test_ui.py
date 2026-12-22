@@ -580,7 +580,7 @@ class StoreUI(unittest.TestCase):
           const repo_url = 'https://github.com/github/github-mcp-server/tree/'+'a'.repeat(40)+'/agent-plugin';
           const version_digest = 'b'.repeat(64);
           items = [{...testCards[0],repo_url,version_digest,provenance:{
-            url:repo_url,sha256:version_digest,owner_id:9919,repository_id:942771284,official:true}}];
+            url:repo_url,sha256:version_digest,owner_id:9919,approved:[942771284,9919,true],repository_id:942771284,official:true}}];
           renderStore();
         }""")
         card = p.locator('[data-plugin]').first

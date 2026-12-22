@@ -7,43 +7,71 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / "data" / "upstream.json"
+CACHE = ROOT / "data" / "signed-catalog.json"
 URL = "https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/upstream.json"
-SOURCES = ("github/github-mcp-server", "kepano/obsidian-skills", "obsidianmd/obsidian-skills", "anthropics/skills",
-           "mattpocock/skills", "microsoft/skills", "expo/skills", "supabase/agent-skills", "vuejs-ai/skills",
-           "obra/superpowers")
+PUBLIC = bytes.fromhex("f1b3afa97600f13d7b977b6ce06b8c2b06d1a60f1070843cb88dc5f56d131495")
 
 
-def parse(data):
-    if len(data) > 12_000_000:
-        raise ValueError("Oversized catalog")
+def verify(bundle, previous=None, *, cached=False):
+    import hashlib
+    import re
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    env, data = bundle["sources"], bundle["catalog"]
+    payload = env["payload"]
+    try:
+        Ed25519PublicKey.from_public_bytes(PUBLIC).verify(
+            bytes.fromhex(env["signature"]), b"lyrito-sources-v1\n" + payload.encode())
+    except InvalidSignature as exc:
+        raise ValueError("Invalid source signature") from exc
+    policy = json.loads(payload)
+    if policy["version"] < 1 or (not cached and policy["expires"] <= time.time()):
+        raise ValueError("Expired or invalid source policy")
+    if previous and payload != previous and policy["version"] <= json.loads(previous)["version"]:
+        raise ValueError("Source rollback")
+    if len(data.encode()) > 12_000_000 or hashlib.sha256(data.encode()).hexdigest() != policy["sha256"]:
+        raise ValueError("Catalog mismatch")
     tools = json.loads(data)
     if not isinstance(tools, list) or not tools:
         raise ValueError("Empty catalog")
-    import re
     for t in tools:
-        m = re.fullmatch(r"https://github\.com/([^/]+/[^/]+)/tree/[a-f0-9]{40}/[\w./-]+", t["repo_url"])
-        if not m or m[1] not in SOURCES or ".." in t["repo_url"]:
+        m = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+)/tree/[a-f0-9]{40}/[\w./-]+", t["repo_url"])
+        p = t["provenance"]
+        pin = policy["repositories"].get(m[1]) if m else None
+        if (not pin or ".." in t["repo_url"] or p["url"] != t["repo_url"] or
+                pin != [p["repository_id"], p["owner_id"], p["official"]]):
             raise ValueError("Unexpected catalog source")
+        p["approved"] = pin
         if not t["manifest_content"] or t["format_type"] not in ("skill_md","agent_plugin_v1","mcp_json"):
             raise ValueError("Invalid package")
     return tools
 
 
+def download(name, limit):
+    with urllib.request.urlopen(URL.rsplit("/", 1)[0] + "/" + name, timeout=30) as response:
+        data = response.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("Oversized download")
+    return data.decode("utf8")
+
+
 def snapshot(force=False):
-    if not force and CACHE.exists() and time.time() - CACHE.stat().st_mtime < 21600:
-        return parse(CACHE.read_bytes())
+    old = json.loads(CACHE.read_bytes()) if CACHE.exists() else None
+    if old:
+        fallback = verify(old, cached=True)
+        if not force and 0 <= time.time() - CACHE.stat().st_mtime < 21600:
+            return fallback
     try:
-        with urllib.request.urlopen(URL, timeout=30) as response:
-            data = response.read(12_000_001)
-        tools = parse(data)
-    except (OSError, ValueError, TypeError, KeyError):
-        if not CACHE.exists() or force:
+        bundle = dict(sources=json.loads(download("sources.json", 512_000)),
+                      catalog=download("upstream.json", 12_000_000))
+        tools = verify(bundle, old and old["sources"]["payload"])
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        if not old or force:
             raise
-        return parse(CACHE.read_bytes())
+        return fallback
     CACHE.parent.mkdir(exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=CACHE.parent,delete=False) as f:
-        f.write(data)
+        f.write(json.dumps(bundle, ensure_ascii=False).encode())
     os.replace(f.name, CACHE)
     return tools
 

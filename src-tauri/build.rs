@@ -1,5 +1,5 @@
 fn main() {
-    let cache = "../data/upstream.json";
+    let cache = "../data/signed-catalog.json";
     println!("cargo:rerun-if-changed={cache}");
     let stamp = std::fs::metadata(cache)
         .and_then(|m| m.modified())

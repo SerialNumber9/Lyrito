@@ -160,7 +160,7 @@ test('reshuffle preserves every item and prioritizes unseen cards', () => {
 test('source labels require matching IDs, commit URL and digest, with independent official approval', () => {
   const url = repo => 'https://github.com/'+repo+'/tree/'+'a'.repeat(40)+'/skills/example';
   const repo_url = url('microsoft/skills'), version_digest = 'b'.repeat(64);
-  const provenance = {url:repo_url, sha256:version_digest, repository_id:1135891523, owner_id:6154722, official:true};
+  const provenance = {url:repo_url, sha256:version_digest, approved:[1135891523,6154722,true],repository_id:1135891523, owner_id:6154722, official:true};
   const item = {repo_url, version_digest, provenance};
   assert.equal(Storefront.sourceLevel(item),'official');
   for (const change of [{repository_id:1},{owner_id:1},{url:url('another/skills')},{sha256:'c'.repeat(64)}])
@@ -168,7 +168,7 @@ test('source labels require matching IDs, commit URL and digest, with independen
   assert.equal(Storefront.sourceLevel({...item,provenance:null}),'unknown');
   const personal = url('mattpocock/skills');
   assert.equal(Storefront.sourceLevel({...item,repo_url:personal,provenance:{
-    ...provenance,url:personal,repository_id:1148788086,owner_id:28293365}}),'verified');
+    ...provenance,url:personal,approved:[1148788086,28293365,false],repository_id:1148788086,owner_id:28293365}}),'verified');
 });
 
 test('public reviews are version specific and bounded', () => {

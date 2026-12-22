@@ -411,11 +411,9 @@ def load_catalog(db):
     import pathlib
     root = pathlib.Path(__file__).parent
     db.execute((root / "retire_examples.sql").read_text(encoding="utf8"))
-    from registry.catalog import SOURCES, snapshot
+    from registry.catalog import snapshot
     tools = snapshot()
-    for repo in SOURCES:
-        db.execute("UPDATE plugins SET canonical_id=id WHERE repo_url GLOB ?",
-                   ("https://github.com/" + repo + "/tree/*",))
+    db.execute("UPDATE plugins SET canonical_id=id WHERE repo_url GLOB 'https://github.com/*/*/tree/*'")
     for tool in tools:
         url = tool["repo_url"]
         base, tail = url.split("/tree/")

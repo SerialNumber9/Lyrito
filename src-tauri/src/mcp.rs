@@ -51,6 +51,9 @@ pub fn validate(pkg: &ResolvedPackage) -> Result<Option<String>> {
         }
         let mut source = r["source"].clone();
         source["url"] = json!(pkg.repo_url);
+        if let Some(pin) = pkg.provenance.get("approved") {
+            source["approved"] = pin.clone();
+        }
         if r["format"] == pkg.format_type
             && source == pkg.provenance
             && r["source"]["sha256"] == pkg.version_digest

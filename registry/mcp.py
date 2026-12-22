@@ -13,6 +13,8 @@ def validate(pkg):
             raise PermissionError("MCP_UNREVIEWED")
         return
     source = pkg.get("provenance") or pkg.get("manifest", {}).get("_source")
+    if isinstance(source, dict):
+        source = {k: v for k, v in source.items() if k != "approved"}
     for rule in RULES.values():
         base, tail = rule["source"]["url"].split("/tree/")
         url = pkg.get("repo_url")
