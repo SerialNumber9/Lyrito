@@ -138,7 +138,8 @@ python -m registry.cli serve          # 默认 127.0.0.1:8080
 ```powershell
 python -m pip install playwright
 python -X utf8 -m unittest discover -s tests -v
-node --test tests/storefront.test.mjs
+npm ci
+node --test tests/desktop.test.mjs tests/storefront.test.mjs
 python -X utf8 tests/check_layout.py --engine chrome --large
 python -X utf8 marketing/preview.py
 ```
