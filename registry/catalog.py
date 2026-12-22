@@ -12,6 +12,10 @@ URL = "https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/upst
 PUBLIC = bytes.fromhex("f1b3afa97600f13d7b977b6ce06b8c2b06d1a60f1070843cb88dc5f56d131495")
 
 
+class MissingPackagePolicy(ValueError):
+    pass
+
+
 def verify(bundle, previous=None, *, cached=False):
     import hashlib
     import re
@@ -34,9 +38,19 @@ def verify(bundle, previous=None, *, cached=False):
     tools = json.loads(data)
     if not isinstance(tools, list) or not tools:
         raise ValueError("Empty catalog")
+    if "packages" not in policy:
+        raise MissingPackagePolicy("Missing package approvals")
+    packages = policy["packages"]
+    if not isinstance(packages, dict) or len(packages) != len(tools) or set(packages) != {t["repo_url"] for t in tools}:
+        raise ValueError("Package list mismatch")
     for t in tools:
         m = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+)/tree/[a-f0-9]{40}/[\w./-]+", t["repo_url"])
         p = t["provenance"]
+        combined = t["manifest_content"] + "".join(
+            f"\n--- FILE: {k} ---\n{v}" for k, v in sorted(t["extra_files"].items()))
+        digest = hashlib.sha256(combined.encode()).hexdigest()
+        if digest != p["sha256"] or packages[t["repo_url"]] != digest:
+            raise ValueError("Unapproved package version")
         pin = policy["repositories"].get(m[1]) if m else None
         if (not pin or ".." in t["repo_url"] or p["url"] != t["repo_url"] or
                 pin != [p["repository_id"], p["owner_id"], p["official"]]):
@@ -58,15 +72,18 @@ def download(name, limit):
 def snapshot(force=False):
     old = json.loads(CACHE.read_bytes()) if CACHE.exists() else None
     if old:
-        fallback = verify(old, cached=True)
-        if not force and 0 <= time.time() - CACHE.stat().st_mtime < 21600:
+        try:
+            fallback = verify(old, cached=True)
+        except MissingPackagePolicy:
+            fallback = None
+        if fallback and not force and 0 <= time.time() - CACHE.stat().st_mtime < 21600:
             return fallback
     try:
         bundle = dict(sources=json.loads(download("sources.json", 512_000)),
                       catalog=download("upstream.json", 12_000_000))
         tools = verify(bundle, old and old["sources"]["payload"])
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        if not old or force:
+        if not old or force or not fallback:
             raise
         return fallback
     CACHE.parent.mkdir(exist_ok=True)

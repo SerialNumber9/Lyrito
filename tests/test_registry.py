@@ -311,7 +311,7 @@ class TestLyritoRegistry(unittest.TestCase):
                        needs_reverify=False, files=rule["files"], provenance=rule["source"],
                        repo_url=rule["source"]["url"], version_digest=rule["source"]["sha256"])
         snapshot = pathlib.Path(__file__).parent / "azure-license.txt"
-        mcp_pkg["files"] = dict(rule["files"], **{"LICENSE-upstream.txt": snapshot.read_bytes().decode()})
+        mcp_pkg["files"] = dict(rule["files"], **{"LICENSE-upstream.txt": snapshot.read_text(encoding="utf-8")})
         from unittest.mock import patch
         for agent, root, project, mcp in [
             ("grok_build", ".grok", ".grok", None),

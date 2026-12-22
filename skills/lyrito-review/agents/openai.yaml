@@ -1,0 +1,3 @@
+interface:
+  display_name: "Lyrito 来源审核"
+  short_description: "复核 Lyrito 扩展来源，按固定版本检查内容、权限和许可，记录结论"

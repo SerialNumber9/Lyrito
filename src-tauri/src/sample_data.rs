@@ -242,6 +242,7 @@ pub fn refresh_catalog(conn: &Connection) -> Result<(), String> {
 struct Policy {
     version: i64,
     expires: i64,
+    packages: BTreeMap<String, String>,
     repositories: BTreeMap<String, (i64, i64, bool)>,
     sha256: String,
 }
@@ -273,7 +274,18 @@ fn verified(data: &str, now: i64) -> Result<(Policy, String, Vec<Bundle>), Strin
         return Err("Expired policy or catalog mismatch".into());
     }
     let mut tools: Vec<Bundle> = serde_json::from_str(raw).map_err(|e| e.to_string())?;
+    let mut pending = policy.packages.clone();
     for tool in &mut tools {
+        let mut combined = tool.manifest_content.clone();
+        for (path, body) in &tool.extra_files {
+            combined.push_str(&format!("\n--- FILE: {path} ---\n{body}"));
+        }
+        let digest = sha256_hex(&combined);
+        if pending.remove(&tool.repo_url).as_ref() != Some(&digest)
+            || tool.provenance["sha256"] != digest
+        {
+            return Err("Unapproved package version".into());
+        }
         let repo = tool
             .repo_url
             .strip_prefix("https://github.com/")
@@ -290,6 +302,9 @@ fn verified(data: &str, now: i64) -> Result<(Policy, String, Vec<Bundle>), Strin
             return Err("Unapproved publisher".into());
         }
         p["approved"] = json!(pin);
+    }
+    if !pending.is_empty() {
+        return Err("Incomplete package list".into());
     }
     Ok((policy, sha256_hex(payload), tools))
 }
