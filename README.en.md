@@ -43,11 +43,12 @@ Installation writes local files. Plugins may need activation, and MCP servers ma
 - **GitHub Static Shards + 6h TTL / ETag Sync**
   - Homepage fetches a single `today.json`; category shards carry content-hashed filenames (`immutable` caching) so clients never hit GitHub Search directly.
   - Supports a 6-hour local TTL window, `If-None-Match` / `304`, same-origin shard checks, SHA-256 verification, tolerant per-entry parsing, orphan cache pruning, and offline read-only fallback.
-- **More reliable feedback and recommendations**
-  - Lyrito tracks feedback separately for each version so positive reports about an older release don’t hide problems in a new one.
-  - Rankings consider both the success rate and the number of reports, so a handful of successful runs carries less weight.
-  - Anonymous reports count less than reports from GitHub-verified users to limit the impact of vote manipulation.
-  - Daily picks reserve 30% of spots for hidden gems. Featured tools sit out the next 21 days, and blocked versions never appear.
+- **More reliable ratings and recommendations**
+  - Sign in with GitHub to rate an extension. Only the latest valid rating per account and version counts.
+  - Each version has its own rating so positive reviews of an older release don’t hide problems in a new one.
+  - Ratings from GitHub accounts less than 30 days old carry 25% of the usual weight to limit the impact of mass account creation.
+  - The details page shows a confidence level based on the weighted number of reviewers to help you judge how much to rely on the rating.
+  - Daily picks rotate to give more hidden gems a chance to be discovered.
 
 Sign in to comment, rate or recommend extensions. Browsing and installation do not require sign-in. Sign in with a GitHub device code in Settings to rate a version and optionally leave a short review. Reviews are public on [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1) and snapshots remain in Git history. Only the latest valid rating per account and version counts. Tokens stay in memory. The GitHub App requests read/write access to discussions and starring. Lyrito only stars the project when you click Star.
 
