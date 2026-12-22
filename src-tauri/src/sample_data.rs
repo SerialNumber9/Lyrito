@@ -26,11 +26,18 @@ pub struct RawPlugin {
 }
 
 pub fn ingest_raw_plugin(conn: &Connection, p: &RawPlugin) -> Result<(), String> {
+    ingest_with_source(conn, p, &Value::Null)
+}
+
+fn ingest_with_source(conn: &Connection, p: &RawPlugin, source: &Value) -> Result<(), String> {
     let mut combined = p.manifest_content.clone();
     for (rel, body) in &p.extra_files {
         combined.push_str(&format!("\n--- FILE: {rel} ---\n{body}"));
     }
     let digest = sha256_hex(&combined);
+    if !source.is_null() && (source["url"] != p.repo_url || source["sha256"] != digest) {
+        return Err("Catalog source or content mismatch".into());
+    }
     let now = Utc::now().to_rfc3339();
     let doc_score = if p.description.len() >= 20 && combined.len() >= 120 {
         0.95
@@ -141,6 +148,8 @@ pub fn ingest_raw_plugin(conn: &Connection, p: &RawPlugin) -> Result<(), String>
 
 #[derive(serde::Deserialize)]
 struct Bundle {
+    #[serde(default)]
+    provenance: Value,
     repo_url: String,
     last_commit_at: String,
     #[serde(default)]
@@ -220,7 +229,7 @@ fn apply_catalog(conn: &Connection, data: &str, refreshed: i64) -> Result<bool, 
     let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
     tx.execute_batch(include_str!("../../registry/retire_examples.sql"))
         .map_err(|e| e.to_string())?;
-    let pinned = regex::Regex::new(r"^https://github\.com/(github/github-mcp-server|kepano/obsidian-skills|anthropics/skills|mattpocock/skills|microsoft/skills)/tree/[a-f0-9]{40}/[\w./-]+$").unwrap();
+    let pinned = regex::Regex::new(r"^https://github\.com/(github/github-mcp-server|kepano/obsidian-skills|obsidianmd/obsidian-skills|anthropics/skills|mattpocock/skills|microsoft/skills)/tree/[a-f0-9]{40}/[\w./-]+$").unwrap();
     let old = tx
         .prepare(
             "SELECT slug,repo_url FROM plugins WHERE repo_url LIKE 'https://github.com/%/tree/%'",
@@ -260,7 +269,7 @@ fn apply_catalog(conn: &Connection, data: &str, refreshed: i64) -> Result<bool, 
             .map_err(|e| e.to_string())?;
         }
         let before: i64 = tx.query_row("SELECT count(*) FROM plugin_versions v JOIN plugins p ON v.plugin_id=p.id WHERE p.repo_url=?1", [&url], |r| r.get(0)).map_err(|e| e.to_string())?;
-        ingest_raw_plugin(
+        ingest_with_source(
             &tx,
             &RawPlugin {
                 repo_url: url.clone(),
@@ -276,7 +285,12 @@ fn apply_catalog(conn: &Connection, data: &str, refreshed: i64) -> Result<bool, 
                 last_commit_at: tool.last_commit_at,
                 has_license: true,
             },
+            &tool.provenance,
         )?;
+        tx.execute("UPDATE plugin_versions SET manifest_json=json_set(manifest_json,'$._source',json(?1))
+                    WHERE plugin_id=(SELECT id FROM plugins WHERE repo_url=?2) AND (?3 IS NULL OR version_digest=?3)",
+                   params![tool.provenance.to_string(), url, tool.provenance["sha256"].as_str()])
+            .map_err(|e| e.to_string())?;
         let after: i64 = tx.query_row("SELECT count(*) FROM plugin_versions v JOIN plugins p ON v.plugin_id=p.id WHERE p.repo_url=?1", [&url], |r| r.get(0)).map_err(|e| e.to_string())?;
         changed |= before != after;
     }
@@ -324,6 +338,10 @@ fn bundled_tools_resolve_once() {
     );
     for card in cards {
         let pkg = resolve_package(&db, &card.slug, Some(&card.version_digest)).unwrap();
+        if let Some(source) = &card.provenance {
+            assert_eq!(source["url"], card.repo_url);
+            assert_eq!(source["sha256"], card.version_digest);
+        }
         assert!(card.repo_url.starts_with("https://github.com/"));
         assert!(pkg.files.keys().any(|k| k.starts_with("LICENSE")));
         assert!(pkg.files.contains_key(match card.format_type.as_str() {
@@ -344,7 +362,7 @@ pub fn query_plugins(
     let mut sql = String::from(
         "SELECT p.id, p.slug, p.repo_url, p.name, COALESCE(p.description, ''), COALESCE(p.category, 'automation'),
                 p.format_type, p.github_stars, p.stars_delta_30d, p.last_commit_at,
-                v.id, v.version_digest, v.security_status, v.needs_reverify
+                v.id, v.version_digest, v.security_status, v.needs_reverify, json_extract(v.manifest_json,'$._source')
          FROM plugins p
          JOIN plugin_versions v ON v.id = (
              SELECT id FROM plugin_versions WHERE plugin_id = p.id ORDER BY scanned_at DESC, rowid DESC LIMIT 1
@@ -399,6 +417,7 @@ pub fn query_plugins(
                 row.get::<_, String>(11)?,
                 row.get::<_, String>(12)?,
                 row.get::<_, i64>(13)? != 0,
+                crate::rotator::read_source(row, 14)?,
             ))
         })
         .map_err(|e| format!("query plugins map failed: {e}"))?;
@@ -418,6 +437,7 @@ pub fn query_plugins(
             stars_delta_30d: r.8,
             last_commit_at: r.9,
             version_digest: r.11,
+            provenance: r.14,
             security_status: r.12,
             needs_reverify: r.13,
             score: 0.0,

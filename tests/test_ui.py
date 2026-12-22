@@ -572,6 +572,20 @@ class StoreUI(unittest.TestCase):
         p.fill('#taskInput', '改过了')
         self.assertTrue(p.is_hidden('#openChat'))
 
+    def test_store_repository_labels(self):
+        p = self.page
+        p.evaluate("""() => {
+          const repo_url = 'https://github.com/github/github-mcp-server/tree/'+'a'.repeat(40)+'/agent-plugin';
+          const version_digest = 'b'.repeat(64);
+          items = [{...testCards[0],repo_url,version_digest,provenance:{
+            url:repo_url,sha256:version_digest,owner_id:9919,repository_id:942771284,official:true}}];
+          renderStore();
+        }""")
+        card = p.locator('[data-plugin]').first
+        self.assertIn('官方仓库', card.inner_text())
+        card.locator('.desc').click()
+        self.assertIn('未验证个人作者身份', p.inner_text('#pluginFacts'))
+
     def test_store_plugin_details(self):
         p = self.page
         p.evaluate("""() => {
@@ -582,6 +596,7 @@ class StoreUI(unittest.TestCase):
         card = p.locator('[data-plugin]').first
         self.assertTrue(card.locator('.credit').is_visible())
         self.assertIn('Ada',card.inner_text())
+        self.assertIn('来源未核实',card.inner_text())
         self.assertIn('4.5 / 5',card.inner_text())
         card.locator('.desc').click()
         self.assertIn('github.com/team/tool',p.inner_text('#pluginFacts'))

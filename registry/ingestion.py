@@ -178,7 +178,7 @@ def ingest_payload(
     """Idempotently ingest a plugin payload: parse, hash, scan, circuit-break, and dedup."""
     current_time = (now or datetime.now(timezone.utc)).isoformat()
     manifest = parse_manifest(payload.format_type, payload.manifest_content)
-    if "_extra_files" in manifest:
+    if "_extra_files" in manifest or "_source" in manifest:
         raise ValueError("Reserved manifest field")
     if payload.extra_files:
         manifest["_extra_files"] = dict(payload.extra_files)

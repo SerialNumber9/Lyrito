@@ -5,6 +5,15 @@ use std::collections::{HashMap, HashSet};
 
 use crate::feedback::aggregate_version_feedback;
 
+pub(crate) fn read_source(
+    row: &rusqlite::Row<'_>,
+    index: usize,
+) -> rusqlite::Result<Option<serde_json::Value>> {
+    Ok(row
+        .get::<_, Option<String>>(index)?
+        .and_then(|s| serde_json::from_str(&s).ok()))
+}
+
 pub const DEFAULT_COOLDOWN_DAYS: i64 = 21;
 pub const DEFAULT_TOTAL_SLOTS: usize = 10;
 pub const DEFAULT_MAX_PER_CATEGORY: usize = 3;
@@ -21,6 +30,7 @@ pub struct PluginCard {
     pub github_stars: i64,
     pub stars_delta_30d: i64,
     pub last_commit_at: Option<String>,
+    pub provenance: Option<serde_json::Value>,
     pub version_digest: String,
     pub security_status: String,
     pub needs_reverify: bool,
@@ -137,7 +147,7 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
             "SELECT p.id, p.slug, p.repo_url, p.name, COALESCE(p.description, ''), COALESCE(p.category, 'automation'),
                     p.format_type, p.is_fork, p.github_stars, p.stars_delta_30d, p.last_commit_at,
                     p.has_license, p.doc_completeness,
-                    v.id, v.version_digest, v.security_status, v.needs_reverify, v.scanned_at
+                    v.id, v.version_digest, v.security_status, v.needs_reverify, v.scanned_at, json_extract(v.manifest_json,'$._source')
              FROM plugins p
              JOIN plugin_versions v ON v.id = (
                  SELECT id FROM plugin_versions WHERE plugin_id = p.id ORDER BY scanned_at DESC, rowid DESC LIMIT 1
@@ -168,6 +178,7 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
                 row.get::<_, String>(15)?,
                 row.get::<_, i64>(16)? != 0,
                 row.get::<_, String>(17)?,
+                read_source(row, 18)?,
             ))
         })
         .map_err(|e| format!("candidate map failed: {e}"))?;
@@ -190,6 +201,7 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
                 stars_delta_30d: r.9,
                 last_commit_at: r.10,
                 version_digest: r.14,
+                provenance: r.18,
                 security_status: r.15,
                 needs_reverify: r.16,
                 score: 0.0,
@@ -215,10 +227,8 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
         let norm_delta = (c.card.stars_delta_30d as f64 / max_delta).clamp(0.0, 1.0);
         let recency = recency_decay(c.card.last_commit_at.as_deref(), now);
         let doc = c.doc_completeness.clamp(0.0, 1.0);
-        let score = 0.35 * norm_delta
-            + 0.25 * recency
-            + 0.25 * c.card.wilson_lower_bound
-            + 0.15 * doc;
+        let score =
+            0.35 * norm_delta + 0.25 * recency + 0.25 * c.card.wilson_lower_bound + 0.15 * doc;
         c.card.score = (score * 10000.0).round() / 10000.0;
     }
 
@@ -256,8 +266,11 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
     let fresh_verified = pick_slots(&fresh_pool, fresh_quota, &mut chosen, &mut cat_counts);
     let trending = pick_slots(&trending_pool, trending_quota, &mut chosen, &mut cat_counts);
 
-    conn.execute("DELETE FROM daily_featured WHERE featured_date = ?1", params![date_str])
-        .map_err(|e| format!("clear daily_featured failed: {e}"))?;
+    conn.execute(
+        "DELETE FROM daily_featured WHERE featured_date = ?1",
+        params![date_str],
+    )
+    .map_err(|e| format!("clear daily_featured failed: {e}"))?;
 
     for (slot_type, list) in [
         ("trending", &trending),
@@ -297,7 +310,7 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
             "SELECT df.slot_type, df.score,
                     p.id, p.slug, p.repo_url, p.name, COALESCE(p.description, ''), COALESCE(p.category, 'automation'),
                     p.format_type, p.github_stars, p.stars_delta_30d, p.last_commit_at,
-                    v.version_digest, v.security_status, v.needs_reverify, v.id
+                    v.version_digest, v.security_status, v.needs_reverify, v.id, json_extract(v.manifest_json,'$._source')
              FROM daily_featured df
              JOIN plugins p ON p.id = df.plugin_id
              JOIN plugin_versions v ON v.id = (
@@ -332,6 +345,7 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
                 row.get::<_, String>(13)?,
                 row.get::<_, i64>(14)? != 0,
                 row.get::<_, String>(15)?,
+                read_source(row, 16)?,
             ))
         })
         .map_err(|e| format!("featured map failed: {e}"))?;
@@ -350,6 +364,7 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
             stars_delta_30d: r.10,
             last_commit_at: r.11,
             version_digest: r.12,
+            provenance: r.16,
             security_status: r.13,
             needs_reverify: r.14,
             score: (r.1 * 10000.0).round() / 10000.0,

@@ -9,7 +9,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "upstream.json"
 URL = "https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/upstream.json"
-SOURCES = ("github/github-mcp-server", "kepano/obsidian-skills", "anthropics/skills",
+SOURCES = ("github/github-mcp-server", "kepano/obsidian-skills", "obsidianmd/obsidian-skills", "anthropics/skills",
            "mattpocock/skills", "microsoft/skills")
 
 

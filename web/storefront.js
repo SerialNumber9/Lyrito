@@ -9,6 +9,24 @@ globalThis.Storefront = (() => {
     return match ? {publisher:match[1]} : undefined;
   };
 
+  // Only jointly reviewed repositories can receive the official label.
+  const repositories = new Map([
+    ["github/github-mcp-server", [942771284, 9919, true]],
+    ["obsidianmd/obsidian-skills", [1126947080, 65011256, false]],
+    ["anthropics/skills", [1061953414, 76263028, true]],
+    ["mattpocock/skills", [1148788086, 28293365, false]],
+    ["microsoft/skills", [1135891523, 6154722, true]]
+  ]);
+  function sourceLevel(item) {
+    const p = item.provenance;
+    const match = /^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/tree\/[a-f0-9]{40}\/[\w./-]+$/.exec(item.repo_url);
+    const pin = match && repositories.get(match[1]);
+    if (!pin || !p || p.url !== item.repo_url || p.url.includes("..") ||
+        p.repository_id !== pin[0] || p.owner_id !== pin[1] ||
+        p.sha256 !== item.version_digest || !/^[a-f0-9]{64}$/.test(p.sha256)) return "unknown";
+    return pin[2] && p.official === true ? "official" : "verified";
+  }
+
   const topics = {
     photos: /照片|相册|图片|\b(photo[s]?|image[s]?|exif)\b/i,
     files: /文件夹|文件整理|\b(filesystem|folders?|downloads?)\b/i,
@@ -142,5 +160,5 @@ globalThis.Storefront = (() => {
     if (next.length > 1 && next[0] === items[0]) next.push(next.shift());
     return next;
   }
-  return {reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
+  return {sourceLevel, reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
 })();

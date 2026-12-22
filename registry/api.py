@@ -36,7 +36,7 @@ def query_plugins(
                p.format_type, p.is_fork, p.canonical_id, p.github_stars,
                p.stars_delta_30d, p.last_commit_at, p.has_license,
                v.id AS version_id, v.version_digest, v.security_status,
-               v.needs_reverify, v.scanned_at
+               v.needs_reverify, v.scanned_at, json_extract(v.manifest_json,'$._source') AS provenance
         FROM plugins p
         JOIN plugin_versions v ON v.id = (
             SELECT id FROM plugin_versions
@@ -84,6 +84,7 @@ def query_plugins(
                 "last_commit_at": row["last_commit_at"],
                 "has_license": bool(row["has_license"]),
                 "version_digest": row["version_digest"],
+                "provenance": json.loads(row["provenance"] or "null"),
                 "security_status": row["security_status"],
                 "needs_reverify": bool(row["needs_reverify"]),
                 "pass_rate": fb["pass_rate"],
@@ -419,9 +420,16 @@ def load_catalog(db):
         url = tool["repo_url"]
         base, tail = url.split("/tree/")
         path = tail.split("/", 1)[1]
+        if base == "https://github.com/obsidianmd/obsidian-skills":
+            db.execute("UPDATE plugins SET repo_url=? WHERE repo_url GLOB ? AND NOT EXISTS (SELECT 1 FROM plugins WHERE repo_url=?)",
+                       (url, "https://github.com/kepano/obsidian-skills/tree/" + "?" * 40 + "/" + path, url))
         db.execute("UPDATE plugins SET repo_url=? WHERE repo_url GLOB ?",
                    (url, base + "/tree/" + "?" * 40 + "/" + path))
-        ingest_payload(db, RawPluginPayload(**tool))
+        tool = tool.copy()
+        source = tool.pop("provenance", None)
+        result = ingest_payload(db, RawPluginPayload(**tool))
+        db.execute("UPDATE plugin_versions SET manifest_json=json_set(manifest_json,'$._source',json(?)) WHERE id=?",
+                   (json.dumps(source), result["version_id"]))
         # The catalog compares manifests without shared license boilerplate.
         db.execute("UPDATE plugins SET canonical_id=NULL WHERE repo_url=?", (url,))
 

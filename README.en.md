@@ -67,6 +67,12 @@ All support Skill installation. Among the new agents, Qoder CN, Kiro and Oh My P
 
 ## Safety checks
 
+### Repository checks
+
+- **Source checked** means the collector matched GitHub repository and owner IDs. Each entry records a commit, path and content digest. A transfer or replacement stops publication pending review.
+- **Official repository** additionally requires manual organization review and approval of the exact repository in both the client and registry. Current approvals cover [GitHub MCP Server](https://github.com/github/github-mcp-server), [Anthropic Skills](https://github.com/anthropics/skills) and [Microsoft Skills](https://github.com/microsoft/skills).
+- **Source unverified** means evidence is missing or inconsistent. These labels rely on the Lyrito catalog and cannot establish individual authorship or guarantee runtime safety. Signature requirements, withdrawals and scans apply independently.
+
 ### Feedback and security reports
 
 - **Skills, plugins, MCP and catalog listings** belong in [Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry/issues/new/choose). [Report vulnerabilities privately](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new) · [Tool advisories](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories) · [Withdrawals](https://serialnumber9.github.io/Lyrito-Registry/)

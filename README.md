@@ -70,6 +70,12 @@ GitHub Actions (22:00 UTC+0)
 
 ## 安全检查
 
+### 来源核验
+
+- **来源已核对** 表示采集时核对了 GitHub 仓库和所有者的数字 ID。目录记录具体提交、目录路径和文件指纹。仓库转移或同名重建会暂停本次发布，等待复核。
+- **官方仓库** 还需 Lyrito 人工确认组织归属，并在客户端和目录中逐仓库批准。目前包括 [GitHub MCP Server](https://github.com/github/github-mcp-server)、[Anthropic Skills](https://github.com/anthropics/skills) 和 [Microsoft Skills](https://github.com/microsoft/skills)。
+- **来源未核实** 表示核验信息缺失或不匹配。来源标记依赖 Lyrito 目录，不能证明个人作者身份或保证运行安全。发布者签名、版本撤回和安全扫描独立生效。
+
 ### 问题反馈与漏洞报告
 
 - **Skill、Plugin、MCP 和目录**（使用异常、信息纠错、收录建议）请到 [Lyrito-Registry 反馈](https://github.com/SerialNumber9/Lyrito-Registry/issues/new/choose)。怀疑存在漏洞时，请[私密报告](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new)。[查看插件漏洞通告](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories) · [撤回名单](https://serialnumber9.github.io/Lyrito-Registry/)

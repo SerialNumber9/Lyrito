@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
@@ -257,7 +258,7 @@ def get_featured_for_date(
         SELECT df.slot_type, df.score,
                p.id, p.slug, p.repo_url, p.name, p.description, p.category,
                p.format_type, p.github_stars, p.stars_delta_30d, p.last_commit_at,
-               v.version_digest, v.security_status, v.needs_reverify, v.id AS version_id
+               v.version_digest, v.security_status, v.needs_reverify, v.id AS version_id, json_extract(v.manifest_json,'$._source') AS provenance
         FROM daily_featured df
         JOIN plugins p ON p.id = df.plugin_id
         JOIN plugin_versions v ON v.id = (
@@ -292,6 +293,7 @@ def get_featured_for_date(
             "stars_delta_30d": row["stars_delta_30d"],
             "last_commit_at": row["last_commit_at"],
             "version_digest": row["version_digest"],
+            "provenance": json.loads(row["provenance"] or "null"),
             "security_status": row["security_status"],
             "needs_reverify": bool(row["needs_reverify"]),
             "score": round(float(row["score"]), 4),

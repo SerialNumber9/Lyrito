@@ -3026,6 +3026,7 @@
         [info.label,info.name],
         [say("发布者","Publisher"),Storefront.origin(item)?.publisher || Storefront.attribution(item).owner || item.publisher?.name || (typeof item.publisher === "string" && item.publisher) || unknown],
         [say("来源","Source"),item.repo_url || unknown],
+        [say("来源核验","Repository check"),sourceLabel(item,true)],
         [say("类型","Type"),formatName(item.format_type)],
         [say("综合评分","Overall rating"),info.rating],
         [say("评分置信度","Rating confidence"),confidence + (n ? say(" · "+n+" 次反馈"," · "+n+" reports") : "")],
@@ -3075,7 +3076,7 @@
 ${saveButton(item)}
           </div>
           <p class="desc">${escapeHtml(view.description)}</p>
-          ${audit ? '<div class="auditNote">'+escapeHtml(auditSummary(audit))+'</div>' : ""}
+          <div class="auditNote">${escapeHtml(audit?auditSummary(audit,item):sourceLabel(item))}</div>
           <div class="meta">
             <span class="pill">${SVG_ICONS.box}${escapeHtml(details ? formatName(item.format_type) : kind)}</span>
             <span class="credit">${info.label} · ${escapeHtml(info.name)}</span>
@@ -3959,10 +3960,18 @@ ${saveButton(item)}
       if(r.command)a.push(say("运行程序","run programs"));
       return a.length?say("可能会","May ")+a.join(say("、",", ")):say("暂未识别出具体权限","Permissions unclear");
     }
-    function auditSummary(a){
+    function sourceLabel(item,detail=false){
+      const level=Storefront.sourceLevel(item);
+      if(level==="unknown")return say("来源未核实","Source unverified");
+      const label=level==="official"?say("官方仓库","Official repository"):say("来源已核对","Source checked");
+      return detail?label+say(" · 已核对仓库、所有者和版本指纹，未验证个人作者身份。"," · Repository, owner and version digest checked. Individual authorship unverified."):label;
+    }
+    function auditSummary(a,item){
       if(a.revoked)return say("这个版本已撤回，请停止使用。","This version was withdrawn. Stop using it.");
       if(a.denied)return say("未通过检查，无法安装","Checks failed. Installation unavailable.");
-      return ({bundled:say("应用自带","Built in"),verified:say("已核对发布者","Publisher verified"),unknown:say("发布者未经验证","Unverified publisher")})[a.source]+" · "+permissions(a.report);
+      const identity=a.source==="verified"?say("发布者签名已验证","Publisher signature verified"):
+        a.source==="bundled"?say("应用自带","Built in"):item?sourceLabel(item):"";
+      return [identity,permissions(a.report)].filter(Boolean).join(" · ");
     }
     function safetyLabels(){
       byId("safetyOpen").hidden=false;
