@@ -1,4 +1,5 @@
 mod inventory;
+mod upstream;
 pub mod safety;
 pub mod mcp;
 pub mod agents;
@@ -336,6 +337,7 @@ pub fn run() {
             cmd_detect_local_agents,
             cmd_open_chat,
             cmd_open_support,
+            upstream::upstream_readme,
             mcp::mcp_status,
             cmd_install_plugin_for_agent,
             sync::cmd_forget_local,

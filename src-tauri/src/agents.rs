@@ -1,3 +1,4 @@
+pub(crate) mod native;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -60,10 +61,10 @@ const AGENT_SPECS: &[AgentSpec] = &[
         binaries: &["codex"],
         config_rel: ".codex",
         skills_rel: ".codex/skills",
-        mcp_config_rel: Some(".codex/mcp.json"),
+        mcp_config_rel: Some(".codex/config.toml"),
         supported_formats: &["skill_md", "mcp_json", "agent_plugin_v1"],
         project_skills_rel: ".codex/skills",
-        home_env_var: None,
+        home_env_var: Some("CODEX_HOME"),
         dsh_default_profile: None,
     },
     AgentSpec {
@@ -84,7 +85,7 @@ const AGENT_SPECS: &[AgentSpec] = &[
         binaries: &["gh"],
         config_rel: ".copilot",
         skills_rel: ".copilot/skills",
-        mcp_config_rel: Some(".vscode/mcp.json"),
+        mcp_config_rel: Some(".copilot/mcp-config.json"),
         supported_formats: &["skill_md", "mcp_json"],
         project_skills_rel: ".github/skills",
         home_env_var: None,
@@ -373,7 +374,7 @@ pub fn detect_local_agents(only_detected: bool) -> LocalAgentsResponse {
 
         let config_dir = resolve_agent_root(spec, &home);
         let skills_dir = resolve_skills_dir(spec, &home);
-        let mcp_path = spec.mcp_config_rel.map(|rel| home.join(rel));
+        let mcp_path = native::config(spec, &home);
 
         let config_exists = config_dir.exists();
         let mcp_exists = mcp_path.as_ref().map(|p| p.exists()).unwrap_or(false);
@@ -873,12 +874,26 @@ pub fn install_package_for_agent(
     } else {
         pkg
     };
+    if pkg.format_type == "agent_plugin_v1" {
+        if scope != "user" {
+            return Err("Native plugins require user scope".into());
+        }
+        return native::install(spec, &home, pkg);
+    }
+    if pkg.format_type == "mcp_json" && scope != "user" {
+        return Err("MCP registration requires user scope".into());
+    }
     let mut merged_mcp_config = None;
     let mut merged_mcp_servers = Vec::new();
     if pkg.files.contains_key("mcp.json") && scope == "user" {
-        if let (Some(rel_mcp), Some(mcp_raw)) = (spec.mcp_config_rel, pkg.files.get("mcp.json")) {
-            let mcp_path = home.join(rel_mcp);
-            let merged = merge_mcp_servers(&mcp_path, mcp_raw)?;
+        if let (Some(_), Some(mcp_raw)) = (spec.mcp_config_rel, pkg.files.get("mcp.json")) {
+            let mcp_path = native::config(spec, &home).ok_or("MCP_UNSUPPORTED")?;
+            let servers = native::adapt(agent_id, mcp_raw)?;
+            let merged = if agent_id == "codex" {
+                native::codex_config(&mcp_path, servers)?
+            } else {
+                merge_mcp_servers(&mcp_path, &json!({"mcpServers":servers}).to_string())?
+            };
             if !merged.is_empty() {
                 merged_mcp_servers = merged;
                 merged_mcp_config = Some(mcp_path.to_string_lossy().to_string());
@@ -938,30 +953,36 @@ pub fn uninstall_package_for_agent(
     let safe_slug = package_dir_name(slug)?;
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
 
-    let (target_dir, is_dsh_bundle) =
-        if spec.id == "deepseek_harness" && format_type == "dsh_bundle" {
-            let dir = if scope == "project" {
-                std::env::current_dir()
-                    .unwrap_or_else(|_| PathBuf::from("."))
-                    .join(".dsh")
-                    .join("plugins")
-                    .join(&safe_slug)
-            } else {
-                resolve_agent_root(spec, &home)
-                    .join("plugins")
-                    .join(&safe_slug)
-            };
-            (dir, true)
+    let native_dir = native::location(spec, &home, &safe_slug);
+    let is_native = format_type == "agent_plugin_v1"
+        && scope == "user"
+        && native_dir.join(".lyrito-native").is_file()
+        && expected.is_none_or(|t| Path::new(&t.installed_dir) == native_dir);
+    let (target_dir, is_dsh_bundle) = if is_native {
+        (native_dir, false)
+    } else if spec.id == "deepseek_harness" && format_type == "dsh_bundle" {
+        let dir = if scope == "project" {
+            std::env::current_dir()
+                .unwrap_or_else(|_| PathBuf::from("."))
+                .join(".dsh")
+                .join("plugins")
+                .join(&safe_slug)
         } else {
-            let base_dir = if scope == "project" {
-                std::env::current_dir()
-                    .unwrap_or_else(|_| PathBuf::from("."))
-                    .join(spec.project_skills_rel)
-            } else {
-                resolve_skills_dir(spec, &home)
-            };
-            (base_dir.join(&safe_slug), false)
+            resolve_agent_root(spec, &home)
+                .join("plugins")
+                .join(&safe_slug)
         };
+        (dir, true)
+    } else {
+        let base_dir = if scope == "project" {
+            std::env::current_dir()
+                .unwrap_or_else(|_| PathBuf::from("."))
+                .join(spec.project_skills_rel)
+        } else {
+            resolve_skills_dir(spec, &home)
+        };
+        (base_dir.join(&safe_slug), false)
+    };
 
     if let Some(target) = expected {
         target.verify(agent_id, scope, &target_dir, dsh_profile)?;
@@ -971,6 +992,9 @@ pub fn uninstall_package_for_agent(
     }
 
     let mut dsh_profile_manifest = None;
+    if is_native {
+        native::unregister(agent_id, &target_dir)?;
+    }
     let mut dsh_unregistered = false;
     if is_dsh_bundle {
         let pkg_name = target_dir

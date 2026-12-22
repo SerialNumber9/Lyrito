@@ -149,6 +149,25 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   await page.click("#navLocks");
   await page.waitForSelector('[data-forget="demo"]');
   assert.equal(await page.locator("#lockTableWrap [data-uninstall]").count(), 0);
+  await page.evaluate(() => {
+    const repo_url = "https://github.com/demo/tool/tree/"+"a".repeat(40)+"/skill";
+    const version_digest = "b".repeat(64);
+    const item = {slug:"sample",name:"Sample",description:"Demo",format_type:"skill_md",
+      repo_url,version_digest,security_status:"PASS",feedback_events:0,
+      provenance:{url:repo_url,sha256:version_digest,approved:[1,2,true],repository_id:1,owner_id:2,official:true}};
+    items = [item];
+    window.__TAURI__.core.invoke = async (name,args) => {
+      if(name==="upstream_readme" && args.root) return "# Install\n~~~sh\nnpx skills add demo/tool\n~~~";
+      throw Error("No local README");
+    };
+    document.body.insertAdjacentHTML("afterbegin",renderCard(item)+renderCard({...item,needs_reverify:true}));
+  });
+  const official = page.locator('[data-official]');
+  assert.equal(await official.count(),1);
+  assert.equal(await official.textContent(),"Official install");
+  await official.click();
+  await page.waitForSelector("#upstream pre");
+  assert.equal(await page.textContent("#upstream pre"),"npx skills add demo/tool");
   assert.deepEqual(errors, []);
   const dict = await page.evaluate(() => I18N);
   const zh = dict["zh-CN"];

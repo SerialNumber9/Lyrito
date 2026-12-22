@@ -413,7 +413,12 @@ pub(crate) fn classify(name: &str, config: &Value) -> &'static str {
     if safety::check_digest(digest).is_err() {
         return "revoked";
     }
-    if config == &server(name, &r) {
+    if config == &server(name, &r)
+        || ["claude_code", "gemini_cli", "cursor", "codex"].iter().any(|id| {
+            crate::agents::native::adapt(id, r["files"]["mcp.json"].as_str().unwrap())
+                .is_ok_and(|servers| servers.get(name) == Some(config))
+        })
+    {
         return "direct";
     }
     if let Ok(exe) = std::env::current_exe() {

@@ -1584,6 +1584,7 @@
     <div class="modal">
       <div class="modal-head"><h3 id="pluginTitle"></h3><form method="dialog"><button class="btn btn-sm" id="pluginClose"></button></form></div>
       <p class="desc" id="pluginDescription"></p>
+      <section id="upstream" hidden></section>
       <dl id="pluginFacts"></dl>
       <p class="desc" id="pluginExplanation"></p>
       <section id="reviews">
@@ -1684,6 +1685,7 @@
     </details>
     <p id="safetyMessage" role="status"></p><div id="healthList"></div>
   </dialog>
+  <script src="upstream.js"></script>
   <script src="storefront.js"></script>
   <script src="daybook.js"></script>
   <script>
@@ -2995,7 +2997,7 @@
         if (btn.disabled === busy) continue;
         btn.disabled = busy;
         btn.setAttribute("aria-busy",String(busy));
-        btn.innerHTML = busy ? SVG_ICONS.rotateCw + t("installing") : SVG_ICONS.bolt + t("oneClickInstall");
+        btn.innerHTML = busy ? SVG_ICONS.rotateCw + t("installing") : "Lyrito · " + t("oneClickInstall");
       }
       for (const btn of document.querySelectorAll("[data-feedback]"))
         btn.disabled = voting.has(btn.dataset.digest);
@@ -3168,6 +3170,69 @@
             </button>`;
     }
     const shop = id => document.getElementById(id);
+    function installSource(item) {
+      if(item.security_status!=="PASS" || item.needs_reverify || remoteServices[item.version_digest]?.status==="changed" ||
+        safetyState?.reports?.[item.slug+":"+item.version_digest]?.denied || item.repo_url?.includes("..")) return null;
+      return item.repo_url?.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/tree\/([a-f0-9]{40})\/[\w./-]+$/);
+    }
+    function installLabel(item) {
+      return Storefront.sourceLevel(item)==="official" ? say("官方安装","Official install") : say("上游安装","Upstream install");
+    }
+    async function showUpstream(item) {
+      const box=shop("upstream");
+      const url=item.repo_url || "";
+      const match=installSource(item);
+      box.hidden=!match;
+      box.replaceChildren();
+      if(box.hidden)return;
+      const panel=document.createElement("div");
+      box.append(panel);
+      const invoke=window.__TAURI__?.core?.invoke;
+      let root=false;
+      const link=document.createElement("button");
+      link.className="btn btn-sm btn-primary";
+      link.type="button";
+      function label(){
+        link.textContent=installLabel(item)+" ↗ · "+match[1]+(root?" / README":"")+" @ "+match[2].slice(0,7);
+      }
+      label();
+      const note=document.createElement("p");
+      note.className="desc";
+      note.textContent=say("上游命令可能下载其他版本，执行前请核对完整命令。","Upstream commands may fetch a different version. Review before running.");
+      const status=document.createElement("p");
+      status.className="desc";
+      panel.append(link,note,status);
+      link.onclick=async()=>{
+        const page=root?"https://github.com/"+match[1]+"/tree/"+match[2]:url;
+        if(!invoke)return window.open(page+"#readme","_blank","noopener,noreferrer");
+        try{await invoke("upstream_readme",{url,open:true,root})}catch{status.textContent=page+"#readme"}
+      };
+      if(!invoke)return;
+      status.textContent=say("正在读取上游 README…","Reading upstream README…");
+      for(const fromRoot of [false,true]){
+        if(!panel.isConnected)return;
+        try{
+          const md=await invoke("upstream_readme",{url,open:false,root:fromRoot});
+          const examples=installExamples(md,shop("targetAgent").value);
+          root=fromRoot; label();
+          if(!examples.length)continue;
+          status.textContent=fromRoot?say("来自仓库根目录，可能适用于整个仓库。","Repository-wide instructions may install multiple tools."):"";
+          for(const {command,title} of examples){
+            const pre=document.createElement("pre");
+            pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:var(--bg);user-select:text";
+            pre.textContent=command;
+            const copy=document.createElement("button");
+            copy.className="btn btn-sm";copy.type="button";
+            copy.textContent=t("copyCommand");
+            copy.onclick=async()=>{try{await navigator.clipboard.writeText(command);copy.textContent=say("已复制","Copied")}catch{copy.textContent=say("请手动复制","Copy manually")}};
+            if(title){const h=document.createElement("strong");h.textContent=title;panel.append(h)}
+            panel.append(pre,copy);
+          }
+          return;
+        }catch{}
+      }
+      status.textContent=say("未能提取安装命令，请查看上游 README。","No commands extracted. Check the upstream README.");
+    }
     function pluginInfo(item, audit) {
       const {author,owner} = Storefront.attribution(item);
       const {score,count} = Storefront.rating(item);
@@ -3180,7 +3245,7 @@
     }
     document.addEventListener("click", event => {
       const card = event.target.closest("[data-plugin]");
-      if (!card || event.target.closest(".cmd,[data-save],a,button:not(.pluginTitle)")) return;
+      if (!card || event.target.closest(".cmd,[data-save],a,button:not(.pluginTitle):not([data-official])")) return;
       const item = items.find(i => i.slug === card.dataset.plugin && (i.version_digest || "") === card.dataset.digest);
       if (!item) return;
       const audit = safetyState?.reports?.[item.slug + ":" + item.version_digest];
@@ -3205,6 +3270,7 @@
       shop("pluginDescription").textContent = view.description;
       shop("pluginClose").textContent = t("close");
       shop("pluginFacts").innerHTML = facts.map(([key,value]) => `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
+      showUpstream(item);
       showReviews(item);
       const dialog = shop("pluginDialog");
       dialog.showModal();
@@ -3255,8 +3321,9 @@ ${saveButton(item)}
           </div>
           <div class="card-footer">
           <div class="actions">
+            ${installSource(item) ? `<button type="button" class="btn btn-sm btn-primary" data-official aria-haspopup="dialog">${installLabel(item)}</button>` : ""}
             <button type="button" class="cli-toggle" ${!canCopy ? "disabled" : ""} title="${escapeHtml(t("command"))}" aria-expanded="false" data-command>${SVG_ICONS.caret}CLI</button>
-            <button class="btn btn-sm btn-primary" ${reason ? `disabled title="${escapeHtml(reason)}"` : ""} data-install="${escapeHtml(item.slug)}" data-digest="${escapeHtml(item.version_digest)}">${reason ? escapeHtml(incompatible && !alternative ? t("unsupported") : reason) : SVG_ICONS.bolt + escapeHtml(t("oneClickInstall"))}</button>
+            <button class="btn btn-sm" ${reason ? `disabled title="${escapeHtml(reason)}"` : ""} data-install="${escapeHtml(item.slug)}" data-digest="${escapeHtml(item.version_digest)}">${reason ? escapeHtml(incompatible && !alternative ? t("unsupported") : reason) : "Lyrito · " + escapeHtml(t("oneClickInstall"))}</button>
             <button class="btn btn-sm" data-feedback="pass" data-digest="${escapeHtml(item.version_digest)}" title="${t("quickPass")}" aria-label="${t("quickPass")}">${SVG_ICONS.thumbUp}<span>${t("quickPass")}</span></button>
             <button class="btn btn-sm" data-feedback="fail" data-digest="${escapeHtml(item.version_digest)}" title="${t("quickFail")}" aria-label="${t("quickFail")}">${SVG_ICONS.thumbDown}<span>${t("quickFail")}</span></button>
           </div>
