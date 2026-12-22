@@ -32,6 +32,9 @@ class InstallationSecurity(unittest.TestCase):
 
     def test_rescan_even_with_matching_hash(self):
         for name, content in [("../foo", "ok"), ("skill.md", "ok"), ("aux.txt", "ok"),
+                              ("lib/helper.mjs", "plain"), ("package.json", "{}"),
+                              ("notes.md", "runInThisContext("), ("notes.md", "inflateRawSync("),
+                              ("guide.md", "Before first use:\nnode setup"), ("guide.txt", "hi\u200bthere"),
                               ("docs.txt", "matrix-cache.bin"), ("docs.txt", "A" * 550)]:
             with self.subTest(name=name), self.assertRaises((PermissionError, ValueError)):
                 audit_package({**self.pkg, "files": {"SKILL.md": "hello", name: content},

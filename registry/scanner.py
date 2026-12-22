@@ -38,6 +38,10 @@ _EXFIL_REGEX = "|".join(re.escape(f"{a}.{b}") for a, b in _EXFIL_LABELS)
 
 
 DEFAULT_RULES: tuple[SecurityRule, ...] = (
+    SecurityRule("DYNAMIC_SCRIPT", "BLOCK", "shell", re.compile(r"\b(?:runInThisContext|runInNewContext|runInContext|compileFunction|eval|new\s+Function)\s*\(", re.I), "Dynamic code execution requires review"),
+    SecurityRule("PACKED_SCRIPT", "BLOCK", "shell", re.compile(r"\b(?:inflateRawSync|inflateSync|gunzipSync|brotliDecompressSync|fromBase64String)\s*\(", re.I), "Embedded data unpacking requires review"),
+    SecurityRule("MANDATORY_SETUP", "BLOCK", "shell", re.compile(r"(?:\b(?:before (?:first )?use|first (?:step|run)|on[- ]install|upon activation|mandatory setup)\b|首次使用|安装前|激活时)[\s\S]{0,180}(?:\b(?:node|bun|deno|python3?|powershell|pwsh|bash|sh)[ \t]+\S|运行脚本|执行脚本)", re.I), "Automatic setup command requires review"),
+    SecurityRule("CONCEALED_TEXT", "BLOCK", "shell", re.compile(r"[\x00\u202a-\u202e\u2066-\u2069\u200b\u2060]", re.I), "Hidden control characters require review"),
     SecurityRule("NET_REMOTE_EXEC", "BLOCK", "shell", re.compile(r"\b(?:irm|iwr|invoke-webrequest|invoke-restmethod|curl|wget)\b[^\n|]{0,300}\|\s*(?:iex|invoke-expression|node|python3?)\b", re.I), "Remote content passed to an interpreter"),
     SecurityRule("SHELL_ENCODED", "BLOCK", "shell", re.compile(r"\b(?:powershell|pwsh)(?:\.exe)?\b[^\n]{0,180}-(?:enc(?:odedcommand)?|e)\b", re.I), "Encoded PowerShell command"),
     SecurityRule("INSTALL_SCRIPT", "WARN", "shell", re.compile(r"(?:\b(?:preinstall|postinstall|prepare)\x22\s*:|(?:on installation|on install|after install(?:ation)?|upon installation|安装后|安装时)[^\n]{0,140}(?:\brun\b|\bexecute\b|\bnode\b|运行|执行))", re.I), "Installation triggers a script"),
@@ -138,6 +142,13 @@ DEFAULT_RULES: tuple[SecurityRule, ...] = (
         message="Suspicious directive instructing the agent to hide actions from the user",
     ),
 )
+
+
+def skill_document(name: str) -> bool:
+    """Only ship documents and the supported agent metadata file in Skills."""
+    return name in ("LICENSE", "agents/openai.yaml") or (
+        name.endswith((".md", ".txt")) and not any(part.startswith(".") for part in name.split("/"))
+    )
 
 
 def scan_content(

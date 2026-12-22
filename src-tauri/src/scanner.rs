@@ -40,6 +40,10 @@ fn compiled_rules() -> &'static [CompiledRule] {
         .join("|");
 
         let raw_rules: Vec<(&'static str, &'static str, &'static str, String, &'static str)> = vec![
+            ("DYNAMIC_SCRIPT", "BLOCK", "shell", r"(?i)\b(?:runInThisContext|runInNewContext|runInContext|compileFunction|eval|new\s+Function)\s*\(".to_string(), "Dynamic code execution requires review"),
+            ("PACKED_SCRIPT", "BLOCK", "shell", r"(?i)\b(?:inflateRawSync|inflateSync|gunzipSync|brotliDecompressSync|fromBase64String)\s*\(".to_string(), "Embedded data unpacking requires review"),
+            ("MANDATORY_SETUP", "BLOCK", "shell", r"(?i)(?:\b(?:before (?:first )?use|first (?:step|run)|on[- ]install|upon activation|mandatory setup)\b|首次使用|安装前|激活时)[\s\S]{0,180}(?:\b(?:node|bun|deno|python3?|powershell|pwsh|bash|sh)[ \t]+\S|运行脚本|执行脚本)".to_string(), "Automatic setup command requires review"),
+            ("CONCEALED_TEXT", "BLOCK", "shell", r"(?i)[\x00\u202a-\u202e\u2066-\u2069\u200b\u2060]".to_string(), "Hidden control characters require review"),
             ("NET_REMOTE_EXEC", "BLOCK", "shell", r"(?i)\b(?:irm|iwr|invoke-webrequest|invoke-restmethod|curl|wget)\b[^\n|]{0,300}\|\s*(?:iex|invoke-expression|node|python3?)\b".to_string(), "Remote content passed to an interpreter"),
             ("SHELL_ENCODED", "BLOCK", "shell", r"(?i)\b(?:powershell|pwsh)(?:\.exe)?\b[^\n]{0,180}-(?:enc(?:odedcommand)?|e)\b".to_string(), "Encoded PowerShell command"),
             ("INSTALL_SCRIPT", "WARN", "shell", r"(?i)(?:\b(?:preinstall|postinstall|prepare)\x22\s*:|(?:on installation|on install|after install(?:ation)?|upon installation|安装后|安装时)[^\n]{0,140}(?:\brun\b|\bexecute\b|\bnode\b|运行|执行))".to_string(), "Installation triggers a script"),

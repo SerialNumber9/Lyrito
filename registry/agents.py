@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from registry.scanner import scan_content
+from registry.scanner import scan_content, skill_document
 import os
 import pathlib
 import re
@@ -366,6 +366,8 @@ def audit_contents(pkg, *, expected_slug=None, expected_digest=None):
                 or any(not part or part.endswith((" ", ".")) or re.fullmatch(r"(?i)(con|aux|prn|nul|com[1-9]|lpt[1-9])(\..*)?", part)
                        for part in name.split("/")) or re.search(r'[\\:\x00-\x1f]', name)):
             raise ValueError("Unsafe package file")
+        if main == "SKILL.md" and not skill_document(name):
+            raise PermissionError("Unsupported Skill attachment")
         seen.add(name.casefold())
         if scan_content(content).status != "PASS":
             raise PermissionError("Local security scan rejected package")

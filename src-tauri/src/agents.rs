@@ -477,6 +477,13 @@ pub(crate) fn audit_contents(pkg: &ResolvedPackage) -> Result<(), String> {
     let mut seen = std::collections::HashSet::new();
     for (name, content) in &pkg.files {
         ensure_safe_relative(name)?;
+        if main == "SKILL.md"
+            && !matches!(name.as_str(), "LICENSE" | "agents/openai.yaml")
+            && (!(name.ends_with(".md") || name.ends_with(".txt"))
+                || name.split('/').any(|part| part.starts_with('.')))
+        {
+            return Err("Unsupported Skill attachment".into());
+        }
         if content.contains("\n--- FILE: ")
             || !seen.insert(name.to_lowercase())
             || crate::scanner::scan_content(content, None, None).status != "PASS"
@@ -997,6 +1004,35 @@ pub fn uninstall_package_for_agent(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn skill_attachments_are_checked_even_with_matching_digest() {
+        for (path, text, allowed) in [
+            ("docs/readme.md", "normal guide", true),
+            ("agents/openai.yaml", "interface: {}", true),
+            ("lib/helper.mjs", "plain", false),
+            ("package.json", "{}", false),
+            ("notes.md", "runInThisContext(", false),
+            ("notes.md", "inflateRawSync(", false),
+            ("guide.md", "Before first use:\nnode setup", false),
+            ("guide.txt", "hi\u{200b}there", false),
+        ] {
+            let pkg = ResolvedPackage {
+                slug: "test".into(),
+                name: "test".into(),
+                repo_url: String::new(),
+                format_type: "skill_md".into(),
+                security_status: "PASS".into(),
+                needs_reverify: false,
+                files: BTreeMap::from([
+                    ("SKILL.md".into(), "hello".into()),
+                    (path.into(), text.into()),
+                ]),
+                version_digest: crate::db::sha256_hex(&format!("hello\n--- FILE: {path} ---\n{text}")),
+            };
+            assert_eq!(audit_contents(&pkg).is_ok(), allowed, "{path}: {text}");
+        }
+    }
 
     #[test]
     fn install_directory_is_a_single_named_child() {
