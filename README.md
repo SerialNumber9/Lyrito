@@ -25,6 +25,11 @@
 1. [直接下载最新版 Lyrito.exe](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe)，也可以在 [GitHub Releases](https://github.com/SerialNumber9/Lyrito/releases/latest) 查看更新说明。
 2. 将 `Lyrito.exe` 放到固定文件夹，双击运行。系统需要 WebView2，无需配置开发环境。
 3. 打开「今日精选」随便逛逛，或在设置中查看已检测到的 AI 客户端。
+4. 在扩展商店选好目标 Agent，优先点击卡片上的**官方安装**。未标记为官方的仓库显示**上游安装**。
+
+**官方安装或上游安装**会从收录版本对应的 README 提取命令，优先展示适合当前 Agent 的步骤。扩展目录里找不到安装命令时，Lyrito 会查找仓库根目录的 README，其中的说明可能适用于整个工具集。你可以打开原文或复制命令，Lyrito 不会自动执行。
+
+**Lyrito 一键安装**适合想直接使用已审查版本的用户。上游命令可能下载其他版本，执行前请核对下载内容。[查看各 Agent 的支持情况](#各-agent-的原生支持情况)。
 
 使用 MCP 时，请在原位置替换程序进行更新，保持文件路径不变。
 
@@ -75,13 +80,33 @@ GitHub Actions (22:00 UTC+0)
 | `format_type` | 清单文件 | 安装/卸载行为 |
 | --- | --- | --- |
 | `skill_md` | `SKILL.md` | 写入目标 Agent 的 `skills/<slug>/` |
-| `mcp_json` | `mcp.json` | 无损合并进 Agent MCP 配置（先生成 `.bak` 备份），标记 `restart_required` |
-| `agent_plugin_v1` | `plugin.json` | 写入标准插件目录，标记 `restart_required` |
+| `mcp_json` | `mcp.json` | 将服务写入 Agent 的用户级配置 |
+| `agent_plugin_v1` | `plugin.json` | 注册本地插件市场，或写入 Agent 原生插件目录 |
 | `dsh_bundle` | `package.json` + `cordis.patch.yml` | 写入 `$DSH_HOME/plugins/<slug>/` 并注册到 `$DSH_HOME/profiles/<profile>/package.json`（卸载自动摘除并备份 `.bak`） |
 
-自动检测 **DeepSeek Harness (DSH)**、**Claude Code**、**Cursor**、**OpenAI Codex CLI**、**Gemini CLI**、**Antigravity**、**Grok Build**、**Qoder CN**、**Devin Desktop**、**OpenCode**、**Hermes**、**Kiro**、**Oh My Pi**、**GitHub Copilot** 和 **Windsurf**。
+### 各 Agent 的原生支持情况
 
-以上均支持 Skill 安装。新增的 Agent 中，Qoder CN、Kiro 和 Oh My Pi 还支持合并 MCP 配置。
+桌面端和 Rust CLI 可检测以下 Agent，全部支持 Skill 安装。下表列出 MCP 默认配置路径和已审查插件的安装方式。「—」表示 Lyrito 暂未适配该格式。
+
+| Agent | MCP 配置文件 | 原生插件安装方式 |
+| --- | --- | --- |
+| Claude Code | `~/.claude.json` | 通过 `claude` 注册本地市场并安装 |
+| Cursor | `~/.cursor/mcp.json` | `~/.cursor/plugins/local/<slug>/` |
+| OpenAI Codex CLI | `~/.codex/config.toml` | 通过 `codex` 注册本地市场并安装 |
+| Gemini CLI | `~/.gemini/settings.json` | `~/.gemini/extensions/<slug>/` |
+| GitHub Copilot | `~/.copilot/mcp-config.json` | — |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` | — |
+| Antigravity | `~/.gemini/config/mcp_config.json` | — |
+| Qoder CN | `~/.qoder-cn/settings.json` | — |
+| Kiro | `~/.kiro/settings/mcp.json` | — |
+| Oh My Pi | `~/.omp/agent/mcp.json` | — |
+| DeepSeek Harness (DSH) | — | 仅支持 DSH 专用包 |
+| Grok Build | — | — |
+| Devin Desktop | — | — |
+| OpenCode | — | — |
+| Hermes | — | — |
+
+MCP 和 `agent_plugin_v1` 仅支持用户级安装。使用 Codex 或 Claude Code 注册插件前，请确保能在终端运行对应的 CLI。两者均已在隔离目录实测插件安装、注册和卸载。Cursor 和 Gemini CLI 已测试生成的插件文件，仍待验证客户端实际加载效果。
 
 ## 安全检查
 

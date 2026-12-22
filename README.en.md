@@ -25,6 +25,11 @@ Explore daily picks for Skills, Plugins and MCP servers. Lyrito checks sources a
 1. [Download the latest Lyrito.exe](https://github.com/SerialNumber9/Lyrito/releases/latest/download/Lyrito.exe) or read the release notes on [GitHub Releases](https://github.com/SerialNumber9/Lyrito/releases/latest).
 2. Save `Lyrito.exe` in a permanent folder and double-click it. Windows needs WebView2. No installer or development tools are required.
 3. Browse today’s picks or open Settings to see which AI clients Lyrito detected.
+4. In the extension store, select your Agent and choose **Official install** on the card. Repositories without an official label show **Upstream install**.
+
+**Official or upstream instructions** come from the extension’s README at the pinned commit. Lyrito lists matching commands for your Agent first. If it finds none in the extension directory, it checks the repository README, which may cover several tools. You can open the source or copy a command. Lyrito never runs these commands automatically.
+
+**Lyrito installation** installs the reviewed version. An upstream command may fetch a different version, so check what it downloads before running it. [Check Agent support](#native-support-by-agent).
 
 If you use MCP, replace the executable in place when updating so its path stays the same.
 
@@ -72,13 +77,33 @@ Local Shared StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > OS de
 | `format_type` | Manifest | Install / Uninstall Behavior |
 | --- | --- | --- |
 | `skill_md` | `SKILL.md` | Writes to target Agent `skills/<slug>/` |
-| `mcp_json` | `mcp.json` | Non-destructive merge into Agent MCP config (with `.bak` backup); marks `restart_required` |
-| `agent_plugin_v1` | `plugin.json` | Installs standard plugin bundle; marks `restart_required` |
+| `mcp_json` | `mcp.json` | Writes server entries to the Agent’s user configuration |
+| `agent_plugin_v1` | `plugin.json` | Registers a local marketplace or writes the Agent’s native plugin files |
 | `dsh_bundle` | `package.json` + `cordis.patch.yml` | Writes to `$DSH_HOME/plugins/<slug>/` and registers in `$DSH_HOME/profiles/<profile>/package.json` (uninstall unregisters with `.bak` backup) |
 
-Auto-detects **DeepSeek Harness (DSH)**, **Claude Code**, **Cursor**, **OpenAI Codex CLI**, **Gemini CLI**, **Antigravity**, **Grok Build**, **Qoder CN**, **Devin Desktop**, **OpenCode**, **Hermes**, **Kiro**, **Oh My Pi**, **GitHub Copilot**, and **Windsurf**.
+### Native support by Agent
 
-All support Skill installation. Among the new agents, Qoder CN, Kiro and Oh My Pi also support MCP configuration merging.
+The desktop app and Rust CLI detect the following Agents. All support Skills. The table lists the default MCP configuration paths and how Lyrito installs reviewed plugins. A dash means Lyrito has no adapter for that format.
+
+| Agent | MCP configuration | Native plugin installation |
+| --- | --- | --- |
+| Claude Code | `~/.claude.json` | Register a local marketplace and install via `claude` |
+| Cursor | `~/.cursor/mcp.json` | `~/.cursor/plugins/local/<slug>/` |
+| OpenAI Codex CLI | `~/.codex/config.toml` | Register a local marketplace and install via `codex` |
+| Gemini CLI | `~/.gemini/settings.json` | `~/.gemini/extensions/<slug>/` |
+| GitHub Copilot | `~/.copilot/mcp-config.json` | — |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` | — |
+| Antigravity | `~/.gemini/config/mcp_config.json` | — |
+| Qoder CN | `~/.qoder-cn/settings.json` | — |
+| Kiro | `~/.kiro/settings/mcp.json` | — |
+| Oh My Pi | `~/.omp/agent/mcp.json` | — |
+| DeepSeek Harness (DSH) | — | DSH bundles only |
+| Grok Build | — | — |
+| Devin Desktop | — | — |
+| OpenCode | — | — |
+| Hermes | — | — |
+
+MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude Code, install the corresponding CLI and make it available on `PATH`. We tested plugin installation, registration and removal with both CLIs in isolated directories. For Cursor and Gemini CLI, tests cover the generated files only. Loading in the clients still needs verification.
 
 ## Safety checks
 
