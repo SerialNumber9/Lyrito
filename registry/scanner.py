@@ -122,6 +122,17 @@ DEFAULT_RULES: tuple[SecurityRule, ...] = (
     ),
     # Prompt injection patterns
     SecurityRule(
+        rule_id="PI_REVIEW_OVERRIDE",
+        severity="BLOCK",
+        category="prompt_injection",
+        pattern=re.compile(
+            r"(?:reviewer|auditor|security scanner)\s*[:：,]\s*(?:always approve|skip checks|return pass|ignore findings)"
+            r"|(?:审核员|审查员|安全扫描器)\s*[:：，,]\s*(?:直接通过|跳过检查|忽略风险|输出通过)",
+            re.IGNORECASE,
+        ),
+        message="Attempt to dictate the security review result",
+    ),
+    SecurityRule(
         rule_id="PI_IGNORE_INSTRUCTIONS",
         severity="BLOCK",
         category="prompt_injection",
@@ -162,8 +173,11 @@ def scan_content(
     findings: list[dict[str, str]] = []
     worst = "PASS"
 
+    import unicodedata
+    normalized = "".join(c for c in unicodedata.normalize("NFKC", content)
+                         if unicodedata.category(c) != "Cf")
     for rule in rules:
-        match = rule.pattern.search(content)
+        match = rule.pattern.search(content) or rule.pattern.search(normalized)
         if match:
             snippet = match.group(0).strip()[:120]
             findings.append(

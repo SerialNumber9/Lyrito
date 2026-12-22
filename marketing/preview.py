@@ -10,6 +10,7 @@ def build(destination, *, legacy=False):
     html = (WEB / "index.html").read_text(encoding="utf8")
     icon = b64encode((WEB / "icon.svg").read_bytes()).decode("ascii")
     html = html.replace("./icon.svg", "data:image/svg+xml;base64," + icon)
+    html = html.replace('<script src="upstream.js"></script>', '')
     for script in ("storefront.js", "daybook.js"):
         tag = f'<script src="{script}"></script>'
         code = (WEB / script).read_text(encoding="utf8")

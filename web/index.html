@@ -1069,6 +1069,9 @@
       #taskDialog #taskInstruction {height:86px}
     }
     body.professional:not(.technical) .card :is(.meta .pill:not(:first-child),[data-feedback]) { display:none }
+    body.technical :is(.grid, #featuredSlots) {
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,31rem),1fr));
+    }
     .card-footer {grid-row:5;min-width:0}
     .card-footer .cmd {margin-top:10px;overflow-wrap:anywhere}
     body.professional:not(.technical) .card .actions { justify-content:flex-end }

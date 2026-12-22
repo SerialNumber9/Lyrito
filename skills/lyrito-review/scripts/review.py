@@ -7,6 +7,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import os
+if any(os.getenv(name) for name in ("QUARANTINE_SEED", "SIGNING_KEY", "SOURCES_SEED")):
+    raise RuntimeError("Remove signing credentials before review")
+
 import catalog
 import registry.dedup as dedup
 
@@ -65,7 +69,7 @@ def check(row, entry, tool, revoked, seen, hashes, out):
         ("access", r"\b(secret|token|password|credential|api.key|private.key|ssh)\w*|\.env|密钥|密码"),
         ("execution/write", r"```|\b(bash|sudo|shell|install|execute|delete|npm|python|curl|write|run)\b|执行|删除"),
         ("instruction", r"ignore previous|system prompt|override|绕过|忽略之前")]:
-        if re.search(pattern, body, re.I):
+        if re.search(pattern, combined, re.I):
             reasons.append(label)
     key = sha(url + "\n" + digest)
     result.update(flags=reasons, task=key, size=len(body))

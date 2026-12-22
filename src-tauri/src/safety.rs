@@ -169,6 +169,7 @@ impl Policy {
         let f: Snapshot = serde_json::from_str(&env.payload).map_err(|e| e.to_string())?;
         if f.version == 0
             || f.version < self.quarantine_version
+            || self.quarantine.keys().any(|d| !f.quarantine.contains_key(d))
             || (f.version == self.quarantine_version && f.quarantine != self.quarantine)
             || f.quarantine.keys().any(|d| {
                 d.len() != 64
@@ -449,8 +450,10 @@ mod tests {
             .is_err());
         assert!(p.quarantine.contains_key(&d));
         p.revoked.insert(d.clone());
-        p.temporary(&key, &signed(3, json!({}))).unwrap();
-        assert!(p.quarantine.is_empty() && p.revoked.contains(&d));
+        assert!(p.temporary(&key, &signed(3, json!({}))).is_err());
+        p.temporary(&key, &signed(3, json!({(d.clone()):"identity"})))
+            .unwrap();
+        assert!(p.quarantine.contains_key(&d) && p.revoked.contains(&d));
         assert!(p.temporary(&key, &notice).is_err());
     }
     #[test]

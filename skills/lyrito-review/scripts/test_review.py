@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from unittest.mock import patch
-from decision import load, record
+from decision import load, record, verify
 from review import check, save, sha, Path
 
 
@@ -40,6 +40,11 @@ class ReviewTests(unittest.TestCase):
         record(*args)
         with self.assertRaises(ValueError):
             record(self.root, key, "recommend", *args[3:])
+        original = verify(self.root, key)
+        for change in (dict(publish=True), dict(task={}), dict(extra=True), dict(verdict="approve")):
+            save(self.root/"reviews"/(key+".json"), original | change)
+            with self.assertRaises(ValueError):
+                verify(self.root, key)
         self.tool["manifest_content"] = "different"
         save(self.root/"tasks"/(key+".json"), self.tool)
         with self.assertRaises(ValueError):
