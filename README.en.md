@@ -4,17 +4,27 @@
 
 # Lyrito
 
-### Discover Skills, Plugins and MCP servers for everyday tasks
+### An AI tool store for curious browsers
 
 [简体中文](README.md) · **English**
 
-**Desktop app and CLI** · **Local extension management** · **Static security checks** · **Daily picks**
+**Daily picks** · **Source review** · **Local install checks**
 
 [Quick Start](#quick-start) · [Key Features](#key-features) · [Formats & Agents](#supported-formats--local-agents) · [Safety checks](#safety-checks) · [CLI Contract](#lyrito-cli--exit-codes)
 
 </div>
 
-Choose a client in Lyrito, browse by task or search for photos, expenses or orders. Install a tool and open it in your AI client.
+<div align="center">
+
+![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
+
+</div>
+
+Browse today’s picks in Lyrito. You might come looking for spreadsheet help and leave with a way to find duplicates in thousands of photos.
+
+When something catches your eye, choose your AI client and install the Skill, Plugin or MCP server.
+
+Lyrito checks sources and scans content during ingestion, then checks again locally before installation. Even a verified source can have a version blocked. [See what the checks cover](#safety-checks).
 
 For example, install Find duplicate photos, select lyrito-duplicates in a new chat and choose a folder. It uses Python 3 to compare file contents and leaves the originals untouched.
 
@@ -68,6 +78,12 @@ Auto-detects **DeepSeek Harness (DSH)**, **Claude Code**, **Cursor**, **OpenAI C
 All support Skill installation. Among the new agents, Qoder CN, Kiro and Oh My Pi also support MCP configuration merging.
 
 ## Safety checks
+
+### What the skills.sh leaderboard poisoning campaign teaches us
+
+[JFrog’s LeaderboardCoup investigation](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) found that attackers inflated popularity to push malicious Skills up the skills.sh Hot list. Install counts tell you little about bundled files or the commands a Skill asks your agent to run.
+
+Lyrito checks the Skill file list during ingestion and again at installation. A bundled script or archive causes the entire Skill to be rejected. This can exclude legitimate script-based Skills too. Static checks can still miss deceptive instructions and runtime downloads.
 
 ### Repository checks
 

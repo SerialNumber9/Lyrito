@@ -4,17 +4,27 @@
 
 # Lyrito
 
-### 按日常场景发现 Skill、Plugin 和 MCP
+### 一家可以随手逛逛的 AI 工具商店
 
 **简体中文** · [English](README.en.md)
 
-**桌面应用与 CLI** · **本地扩展管理** · **静态安全扫描** · **每日推荐**
+**每日精选** · **来源审核** · **安装前复查**
 
 [快速开始](#快速开始) · [核心特性](#核心特性) · [支持格式与 Agent](#支持格式与本地-agent) · [安全检查](#安全检查) · [CLI 契约](#lyrito-cli-与退出码)
 
 </div>
 
-打开 Lyrito，选择要安装到的 AI 客户端。按整理照片、处理表格、开会与日程等场景逛商店，也可以直接搜「照片查重」或「发货」。
+<div align="center">
+
+![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
+
+</div>
+
+打开 Lyrito，先逛逛今日精选。也许你只是想找个整理表格的工具，逛着逛着却发现，电脑里那几千张照片也能让 AI 帮忙查重。
+
+想用的时候，再选常用的 AI 客户端，安装合适的 Skill、Plugin 或 MCP 服务。
+
+**逛的时候看用途，装之前看风险。** Lyrito 在收录时核验来源、扫描内容，安装前还会在本机复查。即使来源已认证，命中拦截规则的版本也装不上。[了解安全审查和它的局限](#安全检查)
 
 例如，安装「找出相册里的重复照片」后，在客户端新建对话，选用 lyrito-duplicates 并指定相册目录。这个技能需要 Python 3，会按文件内容比对并生成清单，保留原图。
 
@@ -71,6 +81,12 @@ GitHub Actions (22:00 UTC+0)
 以上均支持 Skill 安装。新增的 Agent 中，Qoder CN、Kiro 和 Oh My Pi 还支持合并 MCP 配置。
 
 ## 安全检查
+
+### skills.sh 热榜投毒事件之后，装 Skill 前该看什么？
+
+[JFrog 对 LeaderboardCoup 的调查](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)发现，攻击者伪造热度，把恶意 Skill 推上了 skills.sh 热榜。下载量再高，也不能告诉你安装包里带了哪些文件、说明里让 AI 执行什么命令。
+
+Lyrito 在采集和安装时都检查 Skill 的文件清单。比如，一个写作 Skill 夹带了脚本或压缩包，Lyrito 会拒绝整个包。这也会挡住部分依赖脚本的正常 Skill。静态扫描仍可能漏掉文字诱导和运行时下载的风险。
 
 来源认证只说明工具来自哪个仓库。即使来源已核实，安装时仍会复查内容。详见 [Skills 分发风险与防护边界](docs/skills-sh-audit.md)。
 
