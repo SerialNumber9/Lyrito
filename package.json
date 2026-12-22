@@ -1,6 +1,6 @@
 {
   "name": "lyrito-desktop",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "icons": "node ./scripts/gen-icons.mjs",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build",
+    "tauri:build": "tauri build --no-bundle && node scripts/export-desktop.mjs",
     "ingest": "node ./scripts/ingest.mjs --backoff-respect-retry-after --skip-forks --metadata-only",
     "ingest:mock": "node ./scripts/ingest.mjs --mock --backoff-respect-retry-after --skip-forks --metadata-only"
   },

@@ -40,7 +40,7 @@
   - 评价严格绑定 `(version_digest, client_runtime, sandbox_level)`，安装后弹窗支持 1 秒 `Pass / Fail` 表态，采用威尔逊置信下界聚合与抗女巫加权（匿名 `0.1` / 验证 `1.0`）。
   - 首页按 **50% 实用高增速 / 30% 细分冷门宝藏 / 20% 新过审面孔** 轮换，强制 **21 天冷却期** 且禁止 `BLOCK` 上榜。
 
-仅发表评论和评分需要登录，其他功能均可直接使用。在设置中通过 GitHub 设备码登录后，可在详情页给当前版本打分并附短评。评价公开发布到 [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1)，汇总文件保留 Git 历史。每人每版只计最后一次有效评分。登录令牌仅保存在内存中。GitHub App 请求讨论和加星读写权限，只有主动点击 Star 才会给 Lyrito 加星。
+评论、评分和推荐扩展需要登录。浏览和安装无需登录。在设置中通过 GitHub 设备码登录后，可在详情页给当前版本打分并附短评。评价公开发布到 [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1)，汇总文件保留 Git 历史。每人每版只计最后一次有效评分。登录令牌仅保存在内存中。GitHub App 请求讨论和加星读写权限，只有主动点击 Star 才会给 Lyrito 加星。
 
 ## 架构一览
 
@@ -83,7 +83,7 @@ GitHub Actions (22:00 UTC+0)
 ### 问题反馈与漏洞报告
 
 - **Skill、Plugin、MCP 和目录**（使用异常、信息纠错、收录建议）请到 [Lyrito-Registry 反馈](https://github.com/SerialNumber9/Lyrito-Registry/issues/new/choose)。怀疑存在漏洞时，请[私密报告](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new)。[查看插件漏洞通告](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories) · [撤回名单](https://serialnumber9.github.io/Lyrito-Registry/)
-- **应用本身**（桌面端、CLI、安装程序）请到 [Lyrito 反馈](https://github.com/SerialNumber9/Lyrito/issues/new/choose)或[私密报告应用漏洞](https://github.com/SerialNumber9/Lyrito/security/advisories/new)。
+- **应用本身**（桌面端、CLI）请到 [Lyrito 反馈](https://github.com/SerialNumber9/Lyrito/issues/new/choose)或[私密报告应用漏洞](https://github.com/SerialNumber9/Lyrito/security/advisories/new)。
 
 点击工具卡片即可查看来源、版本指纹和反馈入口。公开反馈请勿附带个人文件、密钥或漏洞细节。
 
@@ -108,7 +108,7 @@ npm run tauri:dev
 
 首次启动后，在设置中查看已检测到的 Agent，再到本地管理页面查看已有的技能、插件和 MCP 服务。展开市场卡片的 CLI 可查看对应安装命令。
 
-如需生成 Windows 安装包，在项目根目录运行 `npm run tauri:build`。
+在项目根目录运行 `npm run tauri:build`，即可生成 Windows 单文件版 `dist/Lyrito.exe`。双击运行，无需安装 Lyrito。系统需有 WebView2。使用 MCP 时请将程序放在固定位置，更新时原位替换。
 
 ### 2. 测试并构建 CLI
 

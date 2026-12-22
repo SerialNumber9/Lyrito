@@ -19,6 +19,14 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
     window.isTauri = true;
     window.rejectSave = true;
     const invoke = async (name, args) => {
+      if (name === "cmd_security") return new Promise(resolve => { window.finishSafety = resolve; });
+      if (name === "github_recommend") {
+        if (args.url.endsWith("/private")) throw "unavailable";
+        window.recommended = args.url;
+        return;
+      }
+      if (name === "github_begin") return {code:"TEST",expires:60,interval:0.01};
+      if (name === "github_poll") return {login:"test-user"};
       if (name === "cmd_save_config" && window.rejectSave) throw new Error("read-only");
       if (name === "cmd_inventory") return [
         {kind:"Skill", name:"<test>", agent:"A", path:"/a"},
@@ -26,7 +34,7 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
       ];
       if (name === "cmd_get_profile_lock") return {profile:"default", entries:{demo:{source_mode:"local_unmanaged"}}};
       if (name === "cmd_list_profiles") return {default: "default"};
-      if (name === "cmd_detect_local_agents") return {agents:[]};
+      if (name === "cmd_detect_local_agents") return {agents:window.testAgents || []};
       if (name === "cmd_search_plugins") {
         if (window.delayNext) {
           window.delayNext = false;
@@ -44,20 +52,67 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   await page.waitForFunction(() => document.querySelector("#agentSummary").textContent.includes("0/0"));
   assert.equal(await page.locator("#profileSelect").count(), 0);
   assert.equal(await page.evaluate(() => currentProfile()), "default");
+  await page.evaluate(async () => {
+    window.testAgents = [{id:"codex", name:"Codex", detected:true, skills_dir:"/test"}];
+    await loadLocalAgents();
+  });
+  assert.equal(await page.inputValue("#targetAgent"), "");
+  await page.evaluate(() => { window.choice = chooseAgent("demo"); });
+  await page.selectOption("#agentChoice select", "codex");
+  await page.click("#agentChoice .btn-primary");
+  assert.equal(await page.evaluate(() => window.choice), "codex");
+  assert.equal(await page.inputValue("#targetAgent"), "");
+  await page.selectOption("#targetAgent", "codex");
+  await page.evaluate(() => loadLocalAgents());
+  assert.equal(await page.inputValue("#targetAgent"), "codex");
+  await page.selectOption("#targetAgent", "");
+  await page.evaluate(() => { window.testAgents = []; return loadLocalAgents(); });
   await page.evaluate(() => {
     window.delayNext = true;
     window.pending = loadCatalog();
   });
   await page.waitForFunction(() => typeof window.finishOld === "function");
+  assert.ok(await page.isHidden("#safetyAlert"));
+  assert.equal(await page.locator("#catalogGrid .loading-card").count(), 4);
+  await page.evaluate(() => window.finishSafety({reports:{}, alerts:[], offline:true}));
+  await page.waitForSelector("#safetyAlert");
+  assert.equal(await page.locator("#catalogGrid .loading-card").count(), 4);
   await page.selectOption("#security", "BLOCK");
   await page.waitForFunction(() => document.querySelector("#catalogGrid").textContent === t("noMatches"));
   await page.evaluate(() => { window.finishOld(); return window.pending; });
+  assert.equal(await page.locator(".loading-card").count(), 0);
   assert.equal(await page.isVisible("#featuredSection"), false);
   assert.equal(await text("catalogGrid"), await page.evaluate(() => t("noMatches")));
   await page.click("#resetBtn");
   assert.equal(await page.inputValue("#security"), "PASS");
   assert.equal(await text("catalogGrid"), await page.evaluate(() => t("noCompatible")));
   await page.evaluate(() => { lastSync = {not_modified_304: true}; });
+  assert.equal(await text("accountName"), "未登录");
+  await page.route("https://avatars.githubusercontent.com/**", route => route.abort());
+  await page.click("#recommendBtn");
+  assert.ok(await page.isHidden("#recommendUrl"));
+  assert.equal(await text("recommendSend"), "登录 GitHub");
+  await page.click("#recommendClose");
+  await page.click(".account-avatar");
+  await page.waitForFunction(() => document.querySelector("#accountName").textContent === "test-user");
+  assert.ok(await page.isVisible("#prefsGeneral"));
+  assert.match(await page.getAttribute("#accountAvatar","src"), /test-user/);
+  await page.click("#accountBtn");
+  assert.ok(await page.isHidden("#accountAvatar"));
+  assert.equal(await text("accountName"), "test-user");
+  await page.click("#recommendBtn");
+  await page.fill("#recommendUrl","https://github.com/org/private");
+  await page.click("#recommendSend");
+  await page.waitForFunction(() => document.querySelector("#recommendStatus").textContent.includes("公开"));
+  await page.fill("#recommendUrl","https://github.com/org/repo");
+  await page.click("#recommendSend");
+  await page.waitForSelector("#recommendSend",{state:"hidden"});
+  assert.equal(await page.evaluate(()=>window.recommended),"https://github.com/org/repo");
+  await page.click("#recommendClose");
+  await page.click("#ghAuth");
+  assert.equal(await text("accountName"), "未登录");
+  assert.equal(await page.getAttribute("#accountAvatar","src"), null);
+  await page.click("#settingsCancelBtn");
   await page.click("#settingsBtn");
   assert.equal(await page.inputValue("#settingProfile"), "default");
   assert.ok(await page.isDisabled("#deleteSpace") && await page.isDisabled("#renameSpace"));

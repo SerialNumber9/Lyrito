@@ -1,5 +1,5 @@
 name: 应用反馈 / App feedback
-description: 桌面端、CLI、安装程序的缺陷或建议
+description: 桌面端、CLI的缺陷或建议
 body:
   - type: markdown
     attributes:

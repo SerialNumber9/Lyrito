@@ -166,9 +166,87 @@ fn review(slug: &str, digest: &str, stars: u8, text: &str) -> Result<String> {
 #[tauri::command]
 pub async fn github_review(slug: String, digest: String, stars: u8, text: String) -> Result<()> {
     let body = review(&slug, &digest, stars, &text)?;
-    let response=status(http()?.post("https://api.github.com/graphql").bearer_auth(token()?)
-        .json(&json!({"query":r#"mutation($body:String!){addDiscussionComment(input:{discussionId:"D_kwDOWc5-Nc4Asaba",body:$body}){comment{id}}}"#,
-        "variables":{"body":body}})).send().await.map_err(|_|"network")?)?;
+    post_comment("D_kwDOWc5-Nc4Asaba", body, token()?).await
+}
+
+fn repository(url: &str) -> Result<String> {
+    let (owner, name) = url
+        .trim()
+        .strip_prefix("https://github.com/")
+        .and_then(|s| s.strip_suffix('/').unwrap_or(s).split_once('/'))
+        .ok_or("invalid")?;
+    let name = name.strip_suffix(".git").unwrap_or(name);
+    if owner.is_empty()
+        || owner.len() > 39
+        || owner.starts_with('-')
+        || owner.ends_with('-')
+        || owner.contains("--")
+        || !owner
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        || matches!(name, "" | "." | "..")
+        || name.len() > 100
+        || name.to_ascii_lowercase().ends_with(".git")
+        || !name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+    {
+        return Err("invalid".into());
+    }
+    Ok(format!("{owner}/{name}"))
+}
+
+#[tauri::command]
+pub async fn github_recommend(url: String) -> Result<()> {
+    let auth = token()?;
+    let repo = repository(&url)?;
+    // Verify public visibility without account credentials.
+    let res = http()?
+        .get(format!("https://api.github.com/repos/{repo}"))
+        .send()
+        .await
+        .map_err(|_| "network")?;
+    if res.status() == 404 || res.status().is_redirection() {
+        return Err("unavailable".into());
+    }
+    let data: Value = res
+        .error_for_status()
+        .map_err(|_| "network")?
+        .json()
+        .await
+        .map_err(|_| "network")?;
+    if data["private"] != false || token()? != auth {
+        return Err("unavailable".into());
+    }
+    post_comment(
+        "D_kwDOWc5-Nc4AsaqJ",
+        format!("Lyrito/recommend-v1 https://github.com/{repo}"),
+        auth,
+    )
+    .await
+}
+
+#[test]
+fn validate_recommendation() {
+    assert_eq!(
+        repository(" https://github.com/Org/test.git/ ").unwrap(),
+        "Org/test"
+    );
+    for path in [
+        "https://github.com/a/..",
+        "https://github.com/a/b?secret",
+        "https://github.com/a/b/issues",
+        "https://example.com/a/b",
+        "https://github.com/a/b\nfoo",
+    ] {
+        assert!(repository(path).is_err());
+    }
+}
+
+async fn post_comment(thread: &str, body: String, auth: String) -> Result<()> {
+    let response=status(http()?.post("https://api.github.com/graphql").bearer_auth(auth)
+        .json(&json!({"query":r#"mutation($thread:ID!,$body:String!){addDiscussionComment(input:{discussionId:$thread,body:$body}){comment{id}}}"#,
+        "variables":{"body":body,"thread":thread}})).send().await.map_err(|_|"network")?)?;
     let data: Value = response.json().await.map_err(|_| "network")?;
     data["data"]["addDiscussionComment"]["comment"]["id"]
         .as_str()

@@ -283,6 +283,7 @@
       cursor: pointer;
       transition: background 120ms ease, color 120ms ease;
     }
+    .win-btn svg { pointer-events:none }
     .win-btn:hover { background: var(--surface-hover); color: var(--text); }
     .win-btn.close:hover { background: #e11d48; color: #ffffff; }
 
@@ -774,7 +775,7 @@
     .meta { gap: 6px 14px; }
     .actions { border: none; gap: 4px; }
     .actions .btn:not(.btn-primary) { border-color: transparent; color: var(--muted); }
-    /* Keep commands on their own track below the shared action row. */
+    /* Five shared rows: heading, description, audit notes, metadata, actions with CLI. */
     .grid > .card {
       display: grid;
       grid-row: span 5;
@@ -808,6 +809,14 @@
     .cmd code { flex:1; min-width:0; user-select:all; font:inherit; padding-top:4px; }
     .cmd button { flex:none; padding:4px; border-radius:6px; }
     .feedback-banner { margin-bottom: 16px; }
+    .space-heading, .lock-heading {
+      display:flex; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; gap:12px 24px;
+    }
+    .space-heading { margin-bottom:32px }
+    .space-heading h1, .lock-heading h2 { margin:0 }
+    .lock-heading { margin-bottom:16px; row-gap:6px }
+    #lockContext { font-size:.8125rem; color:var(--muted); overflow-wrap:anywhere; min-width:0 }
     #lockTableWrap { overflow-x: auto; }
     @media (max-width: 960px) {
       .container { grid-template-columns: 206px minmax(0,1fr); }
@@ -834,11 +843,18 @@
     .libraryItem div {flex:1;min-width:160px;overflow-wrap:anywhere}
     .libraryItem small {display:block;color:var(--muted);margin-top:5px;user-select:text}
     #libraryCount {margin:18px 0;color:var(--muted);font-size:0.8125rem}
-    #settingsBtn {
-      margin-top:auto; flex:none; justify-content:flex-start; gap:10px;
-      padding:10px 12px; background:transparent; border:none; border-radius:10px;
-    }
-    #settingsBtn:hover { background:var(--surface-hover) }
+    .account-bar {display:flex;align-items:center;gap:5px;margin-top:auto;flex:none}
+    #settingsNav:not([hidden]) + .account-bar {margin-top:0}
+    .account-bar .btn {background:transparent;border:0;border-radius:10px;padding:7px;box-shadow:none}
+    .account-bar .btn:hover {background:var(--surface-hover)}
+    #settingsBtn {flex:none;width:38px;height:38px;justify-content:center}
+    #settingsBtn .btn-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    #accountBtn {min-width:0;flex:1;justify-content:flex-start;gap:10px;text-align:left}
+    .account-avatar {position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--surface-hover);color:var(--muted)}
+    .account-avatar img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .account-copy {min-width:0;display:grid;gap:2px;line-height:1.3}
+    #accountName {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+    .account-copy small {color:var(--muted);font-size:.75rem}
     #targetAgent { border-radius:11px; padding:9px 11px; cursor:pointer; font-size:0.8125rem }
     #targetAgent:hover { background:var(--surface-hover) }
     @supports (appearance:base-select) {
@@ -933,7 +949,7 @@
     }
     @media(max-width:800px) {
       body.in-settings .container { flex-direction:column }
-      body.in-settings .strip-stack > :not(#settingsNav,#settingsBtn) { display:none!important }
+      body.in-settings .strip-stack > :not(#settingsNav,.account-bar) { display:none!important }
       body.in-settings #settingsNav { display:flex; flex-wrap:wrap; padding:0 46px 0 0; border:0 }
       #settingsNav .btn { padding:8px; font-size:.8rem }
       .prefs-group .field { padding:14px }
@@ -946,12 +962,12 @@
     .mode-switch input:checked { background:var(--text) }
     .mode-switch input:checked::before { transform:translateX(15px); background:var(--surface) }
     .mode-switch input:focus-visible { outline:2px solid var(--text); outline-offset:2px }
-    #diffModal,#removalDialog,#taskDialog { margin:auto; padding:0; border:0; background:transparent; color:var(--text); width:min(520px,92vw) }
+    #agentChoice,#diffModal,#recommendDialog,#removalDialog,#taskDialog { margin:auto; padding:0; border:0; background:transparent; color:var(--text); width:min(520px,92vw) }
     #diffModal .modal,#removalDialog .modal { overflow-wrap:anywhere }
     #diffModal p,#removalDialog p { margin:0; font-size:0.875rem; line-height:1.65 }
-    #removalDialog footer {display:flex;gap:8px;justify-content:flex-end}
+    #recommendDialog footer,#removalDialog footer {display:flex;gap:8px;justify-content:flex-end}
     #removeConfirm {color:var(--block);background:var(--block-soft)}
-    #diffModal::backdrop,#removalDialog::backdrop,#taskDialog::backdrop { background:#0005; backdrop-filter:blur(4px) }
+    #agentChoice::backdrop,#diffModal::backdrop,#recommendDialog::backdrop,#removalDialog::backdrop,#taskDialog::backdrop { background:#0005; backdrop-filter:blur(4px) }
     #taskDialog textarea { font:inherit; line-height:1.6; resize:vertical; width:100%; min-height:96px }
     #taskDialog p,#modeHelp { font-size:0.8125rem; color:var(--muted); line-height:1.6 }
     #taskTitle { flex:1; overflow-wrap:anywhere }
@@ -1021,7 +1037,7 @@
       #scenes .strip-label {display:none}
       #scenes button:nth-child(n+5) svg {display:none}
       body:not(.professional) #settingsBtn {position:absolute;right:8px;top:6px;margin:0;width:40px;justify-content:center;padding:0}
-      body:not(.professional) #settingsBtn .btn-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      body:not(.professional) .account-bar {display:contents}
       .brand-name {display:inline}
       body:not(.professional) .search-shell {flex-wrap:nowrap;gap:6px}
       body:not(.professional) .search-shell input {flex:1 1 0;min-width:0;font-size:1rem}
@@ -1067,7 +1083,19 @@
     .auditNote,#safetyDialog p { font-size:.83rem; color:var(--muted); line-height:1.6; margin:6px 0 }
     #safetyDialog details { margin:16px 0; font-size:.875rem }
     #safetyDialog textarea { box-sizing:border-box; width:100%; background:transparent; color:inherit; border:1px solid var(--border); border-radius:10px; padding:10px }
-    #safetyAlert { padding:12px; border:1px solid currentColor; border-radius:12px; overflow-wrap:anywhere }
+    section:has(> #catalogGrid[aria-busy=true]) > .sec-head {display:none}
+    #catalogGrid[aria-busy=true] {padding-top:16px}
+    .loading-card {border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;gap:12px}
+    .loading-card i {display:block;background:var(--surface-hover);border-radius:8px;height:10px;opacity:.62}
+    .loading-card i:first-child {width:52%;height:16px;margin-bottom:12px}
+    .loading-card i:nth-child(3) {width:76%}
+    .loading-card i:nth-child(4) {width:36%;margin-top:10px}
+    .loading-card i:last-child {width:84px;height:28px;border-radius:20px;justify-self:end;margin-top:14px}
+    @media (prefers-reduced-motion:no-preference) {
+      .loading-card i {animation:loadingPulse 1.4s ease-in-out infinite alternate}
+      @keyframes loadingPulse {from {opacity:.38} to {opacity:.8}}
+    }
+    #safetyAlert { margin-bottom:22px; font-size:.875rem; padding:12px 16px; background:var(--rail); border:1px solid var(--border); border-radius:12px; overflow-wrap:anywhere }
   .supportLinks { display:flex; flex-wrap:wrap; gap:6px 16px; margin:8px 0; font-size:13px }
     .supportLinks a { color:inherit; text-decoration:underline; text-underline-offset:4px }
         .ghRow {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1089,7 +1117,7 @@
       </div>
     </div>
 
-    <div class="topbar-right" data-tauri-drag-region>
+    <div class="topbar-right">
       <div class="win-controls" id="winControls">
         <span class="win-sep"></span>
         <button class="win-btn" id="winMinBtn" aria-label="Minimize" data-aria-label="minimize">
@@ -1111,6 +1139,7 @@
       <nav id="sideNav">
         <span class="strip-label" data-i18n="discover"></span>
         <button class="btn" id="navMarket"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-6h14l2 6v2H3zM5 12v8h14v-8M10 20v-5h4v5"/></svg><span data-i18n="market"></span></button>
+        <button class="btn" id="recommendBtn"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 9 15M22 2l-7 20-6-7-7-6z"/></svg><span id="recommendLabel"></span></button>
         <span class="strip-label" data-i18n="manageLocal"></span>
         <button class="btn" id="navLibrary"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3z"/></svg><span data-i18n="library"></span></button>
         <button class="btn" id="navLocks"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span data-i18n="spaceItems"></span></button>
@@ -1127,7 +1156,7 @@
             </svg>
             <span id="targetAgentLabel" data-i18n="targetAgent">安装到</span>
           </label>
-          <select id="targetAgent" class="ctrl-select"></select>
+          <select id="targetAgent" class="ctrl-select"><option value="" data-i18n="noTarget">不指定</option></select>
         </div>
       </div>
 
@@ -1137,13 +1166,22 @@
         <button class="btn" data-category="Sync" aria-controls="prefsSync"><svg class="ico ico-sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v7H3zM3 13h18v7H3zM6 7h1m-1 9h1"/></svg><span data-i18n="prefsSync"></span></button>
         <button class="btn" data-category="Help" aria-controls="prefsHelp"><svg class="ico ico-sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 3v6q0 5-8 9-8-4-8-9V6zM8 12l3 3 5-6"/></svg><span data-i18n="prefsHelp"></span></button>
       </nav>
-      <button aria-expanded="false" aria-controls="settingsNav" id="settingsBtn" class="btn" title="Settings" data-title="settings">
-        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-        </svg>
-        <span class="btn-label" data-i18n="settings">设置</span>
-      </button>
+      <div class="account-bar">
+        <button type="button" class="btn" id="accountBtn">
+          <span class="account-avatar" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <img id="accountAvatar" hidden alt="" referrerpolicy="no-referrer">
+          </span>
+          <span class="account-copy"><span id="accountName"></span><small>GitHub</small></span>
+        </button>
+        <button aria-expanded="false" aria-controls="settingsNav" id="settingsBtn" class="btn" title="Settings" data-title="settings">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+          <span class="btn-label" data-i18n="settings">设置</span>
+        </button>
+      </div>
     </aside>
 
     <main tabindex="-1"><div id="safetyAlert" role="alert" hidden></div>
@@ -1239,7 +1277,9 @@
             <button class="btn btn-ghost btn-sm" id="reshuffle" data-i18n="reshuffle" hidden></button>
           </div>
         </div>
-        <div id="catalogGrid" class="grid"></div>
+        <div id="catalogGrid" class="grid" aria-busy="true">
+          <div class="loading-card" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
         <button class="btn btn-sm" id="moreItems" hidden data-i18n="moreItems"></button>
       </section>
 
@@ -1298,7 +1338,8 @@
         <div id="libraryList"></div>
       </section>
       <section id="pageLocks" hidden>
-        <h1 data-i18n="spaceItems"></h1>
+        <div class="space-heading">
+          <h1 data-i18n="spaceItems"></h1>
           <button id="scanLocalBtn" class="btn btn-sm">
             <svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
@@ -1306,15 +1347,17 @@
             </svg>
             <span class="btn-label" data-i18n="importSpace">扫描本地插件</span>
           </button>
+        </div>
 
-        <div class="sec-head">
+        <div class="lock-heading">
           <h2 class="sec-title">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
-            <span id="lockTitle">已安装的插件</span>
+            <span id="lockTitle" data-i18n="lockTitle">锁定的插件版本</span>
           </h2>
+          <span id="lockContext"></span>
         </div>
         <div id="lockTableWrap"></div>
       </section>
@@ -1498,6 +1541,18 @@
     </div>
   </dialog>
 
+  <dialog id="recommendDialog" aria-labelledby="recommendTitle">
+    <form class="modal" id="recommendForm">
+      <div class="modal-head"><h3 id="recommendTitle"></h3></div>
+      <p class="desc" id="recommendHint"></p>
+      <input id="recommendUrl" type="url" placeholder="https://github.com/owner/repo" aria-label="GitHub URL" maxlength="180" required autocomplete="off">
+      <p class="desc" role="status" id="recommendStatus" hidden></p>
+      <footer>
+        <button type="button" id="recommendClose" class="btn"></button>
+        <button class="btn btn-primary" id="recommendSend"></button>
+      </footer>
+    </form>
+  </dialog>
   <dialog id="removalDialog" aria-labelledby="removalTitle" aria-describedby="removalBody">
     <form method="dialog" class="modal">
       <div class="modal-head"><h3 id="removalTitle"></h3></div>
@@ -1751,7 +1806,7 @@
         cached: "缓存",
         itemCount: "共 {n} 项",
         scanning: "正在扫描本地扩展…",
-        importSpace: "扫描并导入当前空间",
+        importSpace: "扫描并导入",
         shared: "共享",
         noItems: "未找到匹配的扩展",
         command: "安装命令", copyCommand:"复制安装命令", selectCommand:"已选中命令，请手动复制。",
@@ -1770,7 +1825,7 @@
         detectFailed: "无法检测本机 Agent",
         detectedSummary: "已找到 {n}/{total} 个 Agent",
         detectedTag: "（已找到）",
-        targetAgent: "安装到",
+        targetAgent: "安装到", noTarget: "不指定",
         redetect: "重新检测",
         syncSource: "同步源",
         manifestPlaceholder: "清单地址",
@@ -1792,7 +1847,8 @@
         installing:"安装中…", oneClickInstall: "一键安装",
         unsupported: "暂不支持", incompatibleAgent: "当前 Agent 不支持此格式",
         blockedInstallTip: "此插件未通过安全检查，无法安装",
-        lockTitle: "插件版本锁定 · {profile}（预设：{preset}）",
+        lockTitle: "锁定的插件版本",
+        lockContext: "{profile} · 预设：{preset}",
         lockEmpty: "当前空间还没有锁定版本的插件。",
         lockReadFail: "无法读取版本锁定文件：{err}",
         thPlugin: "插件",
@@ -1865,7 +1921,7 @@
         postInstallMsg: "已为 {agent} 安装 {slug}（#{digest}）{hint}。使用后请告诉我们，插件能正常工作吗？",
         feedbackToast: "已收到反馈：{outcome}（权重 {weight}）",
         feedbackFail: "提交反馈失败：{err}",
-        selectAgentFirst: "请先选择安装到",
+        selectAgentFirst: "请选择目标 Agent",
         needManifestUrl: "请输入同步清单地址（index-manifest.json）",
         syncDesktopOnly: "请使用桌面应用或 lyrito 同步插件目录",
         scanDesktopOnly: "请使用桌面应用或运行 lyrito scan-local 扫描本地插件",
@@ -1953,7 +2009,7 @@
         cached: "Cached",
         itemCount: "{n} items",
         scanning: "Scanning local extensions…",
-        importSpace: "Scan and import into this space",
+        importSpace: "Scan and import",
         shared: "Shared",
         noItems: "No matching extensions",
         command: "Install command", copyCommand:"Copy install command", selectCommand:"Copy the selected command manually.",
@@ -1972,7 +2028,7 @@
         detectFailed: "Couldn’t detect installed agents",
         detectedSummary: "Agents found · {n}/{total}",
         detectedTag: " (detected)",
-        targetAgent: "Install to",
+        targetAgent: "Install to", noTarget: "Not specified",
         redetect: "Check again",
         syncSource: "Sync source",
         manifestPlaceholder: "Manifest URL",
@@ -1994,7 +2050,8 @@
         installing:"Installing…", oneClickInstall: "Install",
         unsupported: "Unsupported", incompatibleAgent: "Unsupported format for this agent",
         blockedInstallTip: "Installation blocked by security checks",
-        lockTitle: "Pinned plugins · {profile} (preset: {preset})",
+        lockTitle: "Pinned versions",
+        lockContext: "{profile} · Preset: {preset}",
         lockEmpty: "No plugin versions are pinned in this space.",
         lockReadFail: "Couldn’t read the lockfile: {err}",
         thPlugin: "Plugin",
@@ -2280,16 +2337,18 @@
       if (!hasDesktopBridge || !window.__TAURI__.window || !window.__TAURI__.window.getCurrentWindow) return;
       const appWindow = window.__TAURI__.window.getCurrentWindow();
       const wrap = document.getElementById("winControls");
+      for (const [id, action] of [["winMinBtn","minimize"], ["winMaxBtn","toggleMaximize"], ["winCloseBtn","close"]]) {
+        byId(id).onclick = async () => {
+          try { await appWindow[action](); }
+          catch (err) { showToast(String(err)); }
+        };
+      }
       wrap.classList.add("visible");
       appWindow.onCloseRequested(event => {
         if (!hasUncopiedEdits()) return;
         event.preventDefault();
         confirmDiscard(true, true);
       }).catch(err => showToast(String(err)));
-
-      document.getElementById("winMinBtn").addEventListener("click", () => appWindow.minimize());
-      document.getElementById("winMaxBtn").addEventListener("click", () => appWindow.toggleMaximize());
-      document.getElementById("winCloseBtn").addEventListener("click", () => appWindow.close());
     }
 
     let selectedProfile = "default";
@@ -2596,7 +2655,7 @@
         const select = document.getElementById("targetAgent");
         const prev = select.value;
         const ordered = [...detected, ...localAgents.filter(a => !a.detected)];
-        select.innerHTML = (detected.length ? "" : '<option value="" disabled selected>' + escapeHtml(t("selectAgentFirst")) + '</option>') + ordered.map(a =>
+        select.innerHTML = '<option value="">' + t("noTarget") + '</option>' + ordered.map(a =>
           `<option class="${a.detected ? "detected" : ""}" value="${escapeHtml(a.id)}" title="${escapeHtml(a.name + (a.detected ? t("detectedTag") : ""))}">${escapeHtml(a.name.replace(/ [(]DSH[)]$/, ""))}</option>`
         ).join("");
         if (prev && ordered.some(a => a.id === prev)) select.value = prev;
@@ -2620,8 +2679,8 @@
         if (request !== lockRequest || profile !== currentProfile()) return;
         currentLockEntries = lock.entries || {};
         if (professional && items.length) renderStore();
-        document.getElementById("lockTitle").textContent =
-          t("lockTitle", { profile: spaceLabel(lock.profile), preset: lock.active_preset || "default" });
+        document.getElementById("lockContext").textContent =
+          t("lockContext", { profile: spaceLabel(lock.profile), preset: lock.active_preset || "default" });
         const entries = Object.entries(currentLockEntries);
         if (!entries.length) {
           document.getElementById("lockTableWrap").innerHTML = `<p class="desc">${escapeHtml(t("lockEmpty"))}</p>`;
@@ -2951,13 +3010,41 @@
         dlg.showModal();
       });
     }
+    async function chooseAgent(slug, command = false) {
+      if (byId("targetAgent").value) return byId("targetAgent").value;
+      const item = items.find(i => i.slug === slug);
+      const options = localAgents.filter(a => !a.supported_formats || a.supported_formats.includes(item?.format_type));
+      if (!options.length) {
+        showToast(say("没有可用的兼容 Agent，请在设置中重新检测。","No compatible agent available. Rescan in Settings."));
+        return "";
+      }
+      const dialog = document.createElement("dialog");
+      dialog.id = "agentChoice";
+      dialog.setAttribute("aria-label", t("selectAgentFirst"));
+      dialog.innerHTML = '<form method="dialog" class="modal"><strong></strong><select required class="ctrl-select"></select><div class="actions"><button type="button" class="btn"></button><button class="btn btn-primary" value="ok"></button></div></form>';
+      dialog.querySelector("strong").textContent = t("targetAgent") + " · " + (item?.name || slug);
+      const select = dialog.querySelector("select");
+      select.setAttribute("aria-label", t("selectAgentFirst"));
+      select.add(new Option(t("selectAgentFirst"), ""));
+      for (const a of options.sort((a,b) => Number(b.detected)-Number(a.detected)))
+        select.add(new Option(a.name + (a.detected ? t("detectedTag") : ""), a.id));
+      const [cancel, ok] = dialog.querySelectorAll("button");
+      cancel.textContent = t("cancel");
+      cancel.onclick = () => dialog.close();
+      ok.textContent = command ? say("查看命令","Show command") : t("oneClickInstall");
+      document.body.append(dialog);
+      await new Promise(resolve => {
+        dialog.onclose = resolve;
+        dialog.showModal();
+      });
+      dialog.remove();
+      return dialog.returnValue === "ok" ? select.value : "";
+    }
+
     async function oneClickInstall(slug, digest) {
       if (installing.has(slug)) return;
-      const agentId = document.getElementById("targetAgent").value;
-      if (!agentId) {
-        showToast(t("selectAgentFirst"));
-        return;
-      }
+      const agentId = await chooseAgent(slug);
+      if (!agentId || installing.has(slug)) return;
       const profile = currentProfile();
       installing.add(slug);
       syncBusyButtons();
@@ -3046,8 +3133,14 @@
       else if (data.uninstall || data.forget) removeEntry(data.uninstall || data.forget, !!data.forget);
     });
 
-    function toggleCommand(button) {
-      const command = button.closest(".card").querySelector(".cmd");
+    async function toggleCommand(button) {
+      const card = button.closest(".card");
+      const command = card.querySelector(".cmd");
+      if (command.hidden) {
+        const agent = await chooseAgent(card.dataset.plugin, true);
+        if (!button.isConnected || !/^[a-zA-Z0-9_][a-zA-Z0-9._-]*$/.test(agent)) return;
+        command.querySelector("code").textContent = command.dataset.prefix + " --agent " + agent + " --json";
+      }
       command.hidden = !command.hidden;
       button.setAttribute("aria-expanded", String(!command.hidden));
     }
@@ -3120,10 +3213,9 @@
       const alternative = incompatible && localAgents.find(a => a.detected && a.supported_formats?.includes(item.format_type));
       const reason = isBlocked ? t("blockedInstallTip") : incompatible ? (alternative ? (zh ? "请切换到 " : "Switch to ") + alternative.name : t("incompatibleAgent")) :
         item.needs_reverify || item.security_status !== "PASS" ? (zh ? "需重新审核" : "Review required") :
-        filePreview ? (zh ? "请在桌面版安装" : "Install in desktop app") : !agent ? t("selectAgentFirst") : installed ? (zh ? "已安装" : "Installed") : "";
+        filePreview ? (zh ? "请在桌面版安装" : "Install in desktop app") : installed ? (zh ? "已安装" : "Installed") : "";
       const kind = ({skill_md:"Skill",agent_plugin_v1:"Plugin",mcp_json:"MCP"})[item.format_type] || formatName(item.format_type);
-      const agentId = document.getElementById("targetAgent").value;
-      const canCopy = !reason && [item.slug,currentProfile(),agentId].every(v => v && /^[a-zA-Z0-9_][a-zA-Z0-9._-]*$/.test(v));
+      const canCopy = !reason && [item.slug,currentProfile()].every(v => v && /^[a-zA-Z0-9_][a-zA-Z0-9._-]*$/.test(v));
       return `
         <article class="card" data-plugin="${escapeHtml(item.slug)}" data-digest="${escapeHtml(item.version_digest)}">
           <div class="card-head">
@@ -3132,8 +3224,10 @@
 ${saveButton(item)}
           </div>
           <p class="desc">${escapeHtml(view.description)}</p>
-          <div class="auditNote">${escapeHtml(audit?auditSummary(audit,item):sourceLabel(item))}</div>
-          ${remoteServices[item.version_digest]?'<div class="auditNote">'+say("远程服务","Remote service")+" · "+escapeHtml(new URL(remoteServices[item.version_digest].url).hostname)+" · "+remoteStatus(remoteServices[item.version_digest])+'</div>':""}
+          <div class="auditNote">
+            ${escapeHtml(audit?auditSummary(audit,item):sourceLabel(item))}
+            ${remoteServices[item.version_digest]?'<div>'+say("远程服务","Remote service")+" · "+escapeHtml(new URL(remoteServices[item.version_digest].url).hostname)+" · "+remoteStatus(remoteServices[item.version_digest])+'</div>':""}
+          </div>
           <div class="meta">
             <span class="pill">${SVG_ICONS.box}${escapeHtml(details ? formatName(item.format_type) : kind)}</span>
             <span class="credit">${info.label} · ${escapeHtml(info.name)}</span>
@@ -3150,8 +3244,8 @@ ${saveButton(item)}
             <button class="btn btn-sm" data-feedback="pass" data-digest="${escapeHtml(item.version_digest)}" title="${t("quickPass")}" aria-label="${t("quickPass")}">${SVG_ICONS.thumbUp}<span>${t("quickPass")}</span></button>
             <button class="btn btn-sm" data-feedback="fail" data-digest="${escapeHtml(item.version_digest)}" title="${t("quickFail")}" aria-label="${t("quickFail")}">${SVG_ICONS.thumbDown}<span>${t("quickFail")}</span></button>
           </div>
-          ${canCopy ? `<div class="cmd" hidden>
-            <code>lyrito install ${escapeHtml(item.slug)} --digest ${escapeHtml(item.version_digest)} --profile ${escapeHtml(currentProfile())} --agent ${escapeHtml(agentId)} --json</code>
+          ${canCopy ? `<div class="cmd" hidden data-prefix="lyrito install ${escapeHtml(item.slug)} --digest ${escapeHtml(item.version_digest)} --profile ${escapeHtml(currentProfile())}">
+            <code></code>
             <button class="btn" data-copy-command aria-label="${t("copyCommand")}" title="${t("copyCommand")}">${SVG_ICONS.copy}</button>
           </div>` : ""}
           </div>
@@ -3568,7 +3662,19 @@ ${saveButton(item)}
         : filtering && !professional ? t("matchedTasks",{n:feed.length}) : "";
     }
 
+    const catalogGrid = shop("catalogGrid");
+    const loadingCard = catalogGrid.firstElementChild.cloneNode(true);
+    function showCatalogLoading(){
+      catalogGrid.setAttribute("aria-busy","true");
+      catalogGrid.setAttribute("aria-label",say("正在加载扩展","Loading extensions"));
+      catalogGrid.replaceChildren(...Array.from({length:4},()=>loadingCard.cloneNode(true)));
+    }
+    function finishCatalogLoading(){
+      catalogGrid.removeAttribute("aria-busy");
+      catalogGrid.removeAttribute("aria-label");
+    }
     function renderStore() {
+      if(catalogGrid.hasAttribute("aria-busy")) return;
       if (!professional) return renderTasks();
       const agent = localAgents.find(a => a.id === shop("targetAgent").value);
       const supported = i => !agent?.supported_formats || agent.supported_formats.includes(i.format_type);
@@ -3637,7 +3743,7 @@ ${saveButton(item)}
       shop("moreItems").hidden = true;
       shop("catalogGrid").closest("section").hidden = false;
       shop("relatedTasks").hidden = true;
-      shop("catalogGrid").textContent = t("searching");
+      showCatalogLoading();
       shop("feedNote").textContent = "";
       shop("topics").replaceChildren();
       shop("browseModes").replaceChildren();
@@ -3648,7 +3754,7 @@ ${saveButton(item)}
       }
       bookmarks.clear();
       for (const slug of readBookmarks()) bookmarks.add(slug);
-      if (!professional) return renderTasks();
+      if (!professional) { finishCatalogLoading(); return renderTasks(); }
       if (filePreview) {
         if (!Storefront.upstream.length) {
           try {
@@ -3658,12 +3764,13 @@ ${saveButton(item)}
             if (request !== catalogRequest) return;
             Storefront.upstream.push(...cards.filter(i => i.security_status === "PASS" && !i.needs_reverify));
           } catch (err) {
-            if (request === catalogRequest) shop("catalogGrid").textContent = t("searchError") + " · " + String(err);
+            if (request === catalogRequest) { finishCatalogLoading(); shop("catalogTitle").textContent=t("catalogTitle"); catalogGrid.textContent = t("searchError") + " · " + String(err); }
             return;
           }
         }
         items = Storefront.search(Storefront.upstream.filter(i => (!format || i.format_type === format) && (!security || security === "PASS")),q);
         daily = {};
+        finishCatalogLoading();
         return renderStore();
       }
       try {
@@ -3674,9 +3781,10 @@ ${saveButton(item)}
         if (request !== catalogRequest) return;
         items = Storefront.search(Array.from(new Map(data.items.filter(i => !Storefront.isDemo(i) && i.security_status === "PASS" && !i.needs_reverify && !i.repo_url?.startsWith("lyrito://")).map(i => [i.slug,i])).values()), q);
         daily = featured;
+        finishCatalogLoading();
         renderStore();
       } catch (err) {
-        if (request === catalogRequest) shop("catalogGrid").textContent = t("searchError") + " · " + String(err);
+        if (request === catalogRequest) { finishCatalogLoading(); shop("catalogTitle").textContent=t("catalogTitle"); catalogGrid.textContent = t("searchError") + " · " + String(err); }
       }
     }
     shop("moreItems").addEventListener("click", event => {
@@ -3986,6 +4094,7 @@ ${saveButton(item)}
     for (const id of ["sideNav","scenes"]) byId(id).addEventListener("click", e => {
       if (byId("pageSettings").hidden || !e.target.closest("button")) return;
       if (settingsBusy) return e.stopImmediatePropagation();
+      if (e.target.closest("#recommendBtn")) return;
       closeSettings();
     }, true);
     function navigate(page) {
@@ -4047,19 +4156,19 @@ ${saveButton(item)}
       ])byId(id).textContent=say(zh,en);
       const a=safetyState;
       byId("feedRun").disabled=!a?.subscribed;
-      byId("feedStatus").textContent=!a?say("未能读取安全设置","Safety settings unavailable"):a.offline?say("更新失败，仍在使用本机名单。","Update failed. Using the saved list."):a.subscribed?(a.version?say("已验证安全名单 · 第 "+a.version+" 期","Verified list · Version "+a.version):say("已开启安全更新，等待首次验证","Waiting for the first verified update")):say("仅使用本机名单，尚未订阅撤回通知。","Local list only. No withdrawal feed configured.");
+      byId("feedStatus").textContent=a===undefined?say("正在读取安全设置…","Loading safety settings…"):!a?say("未能读取安全设置","Safety settings unavailable"):a.offline?say("更新失败，仍在使用本机名单。","Update failed. Using the saved list."):a.subscribed?(a.version?say("已验证安全名单 · 第 "+a.version+" 期","Verified list · Version "+a.version):say("已开启安全更新，等待首次验证","Waiting for the first verified update")):say("仅使用本机名单，尚未订阅撤回通知。","Local list only. No withdrawal feed configured.");
       const banner=byId("safetyAlert");
-      banner.hidden=!!a&&!a.alerts.length&&!a.offline;
+      banner.hidden=a===undefined || (!!a && !a.alerts?.length && !a.offline);
       banner.textContent=a?.alerts?.length?say("请在使用这些工具的应用中停用或移除它们，正在运行的工具不会自动停止。","Disable or remove these tools in their host apps. Running tools will not stop automatically. ")+a.alerts.join(" · "):byId("feedStatus").textContent;
     }
     async function securityUpdate(refresh,config=null){
       const data=await window.__TAURI__.core.invoke("cmd_security",{refresh,config});
-      if(!data?.reports)return;
+      if(!data?.reports) throw new Error("Invalid security response");
       safetyState=data;
+      safetyLabels();
       const labels={guarded:say("已设置逐次确认","Confirmation configured"),direct:say("直连，仅检查配置","Direct · configuration only"),review:say("配置有变化，请检查","Configuration changed"),revoked:say("已撤回，请停用","Withdrawn · disable now"),other:say("自行添加，未检查","Custom · unchecked"),unknown:say("无法读取配置","Cannot read settings")};
       byId("connections").textContent=(data.connections||[]).map(c=>[c.agent,c.service,labels[c.mode]].filter(Boolean).join(" · ")).join("\n");
       try{remoteServices=await window.__TAURI__.core.invoke("mcp_status",{refresh})||{}}catch{}
-      safetyLabels();
       if(!byId("safetyDialog").open||config!==null)byId("trustConfig").value=data.config;
       if(professional)renderStore();
     }
@@ -4101,12 +4210,73 @@ ${saveButton(item)}
     }
     const github = (name,args={}) => window.__TAURI__.core.invoke("github_"+name,args);
     let ghLogin = "", starred = false, reviewItem = null;
+    let authPending = false;
+    const avatar = shop("accountAvatar");
+    avatar.onload = () => { avatar.hidden = !ghLogin; };
+    avatar.onerror = () => { avatar.hidden = true; };
+    shop("accountBtn").onclick = () => {
+      if(settingsBusy || spaceAction) return;
+      if(shop("pageSettings").hidden) openSettings();
+      else selectCategory(shop("settingsNav").querySelector('[data-category="General"]'));
+      if(!ghLogin && !authPending) shop("ghAuth").click();
+    };
+    const suggestion = shop("recommendDialog"), repoInput = shop("recommendUrl");
+    const sendRepo = shop("recommendSend"), repoStatus = shop("recommendStatus");
+    shop("recommendBtn").onclick = () => {
+      shop("recommendTitle").textContent = shop("recommendLabel").textContent;
+      shop("recommendHint").textContent = ghLogin
+        ? say("请填写公开的 GitHub 仓库地址。推荐将以 @"+ghLogin+" 的名义公开发布，由维护者审核后决定是否收录。",
+              "Enter a public GitHub repository. Your suggestion will be posted publicly as @"+ghLogin+" for maintainer review.")
+        : say("登录 GitHub 后即可推荐 Skill、Plugin 或 MCP 仓库。","Sign in with GitHub to recommend a Skill, Plugin or MCP repository.");
+      repoInput.value = "";
+      repoInput.hidden = repoInput.disabled = !ghLogin;
+      repoStatus.hidden = true;
+      sendRepo.hidden = false;
+      sendRepo.textContent = ghLogin ? say("公开推荐","Post publicly") : say("登录 GitHub","Sign in with GitHub");
+      shop("recommendClose").textContent = t("cancel");
+      suggestion.showModal();
+      (ghLogin ? repoInput : sendRepo).focus();
+    };
+    shop("recommendClose").onclick = () => suggestion.close();
+    suggestion.oncancel = event => { if(sendRepo.disabled) event.preventDefault(); };
+    shop("recommendForm").onsubmit = async event => {
+      event.preventDefault();
+      if(sendRepo.disabled || sendRepo.hidden) return;
+      if(!ghLogin){ suggestion.close(); shop("accountBtn").click(); return; }
+      sendRepo.disabled = repoInput.disabled = shop("recommendClose").disabled = true;
+      repoStatus.hidden = false;
+      repoStatus.textContent = say("正在核对仓库并提交…","Checking and submitting…");
+      try {
+        await github("recommend",{url:repoInput.value.trim()});
+        repoInput.hidden = sendRepo.hidden = true;
+        shop("recommendClose").textContent = say("完成","Done");
+        repoStatus.textContent = say("已提交，感谢推荐！可在 Lyrito-Registry 的讨论 #2 查看或撤回。","Thanks! View or withdraw your suggestion in Lyrito-Registry discussion #2.");
+      } catch(e) {
+        repoStatus.textContent = e==="invalid" || e==="unavailable"
+          ? say("请检查仓库是否公开，并填写仓库首页地址，例如 https://github.com/owner/repo","Use a public repository URL such as https://github.com/owner/repo.")
+          : ghError(e);
+        if(e==="expired"){ghLogin=""; updateAccount(); repoInput.hidden=true; sendRepo.textContent=say("重新登录","Sign in again");}
+      } finally {
+        sendRepo.disabled = shop("recommendClose").disabled = false;
+        repoInput.disabled = repoInput.hidden;
+      }
+    };
     function updateAccount(){
+      shop("recommendLabel").textContent = say("推荐扩展","Suggest an extension");
+      shop("accountName").textContent = ghLogin || say("未登录","Signed out");
+      shop("accountBtn").title = ghLogin ? "@"+ghLogin : say("登录 GitHub","Sign in with GitHub");
+      if(!ghLogin){
+        avatar.hidden = true;
+        avatar.removeAttribute("src");
+      } else if(avatar.dataset.login !== ghLogin || !avatar.hasAttribute("src")){
+        avatar.dataset.login = ghLogin;
+        avatar.src = "https://avatars.githubusercontent.com/"+encodeURIComponent(ghLogin)+"?s=80";
+      }
       shop("ghName").textContent = ghLogin ? "GitHub · @"+ghLogin : "GitHub";
       shop("ghAuth").textContent = ghLogin ? say("退出登录","Sign out") : say("登录 GitHub","Sign in with GitHub");
-      shop("ghAuth").disabled = !hasDesktopBridge;
-      shop("ghStatus").textContent = ghLogin ? say("仅本次运行有效。","Signed in for this session.") :
-        say("仅发表评论和评分需要登录，其他功能均可直接使用。","Only posting comments and ratings requires sign-in.");
+      shop("ghAuth").disabled = !hasDesktopBridge || authPending;
+      if(!authPending) shop("ghStatus").textContent = ghLogin ? say("仅本次运行有效。","Signed in for this session.") :
+        say("评论、评分和推荐扩展需要登录。浏览和安装无需登录。","Sign in to comment, rate or recommend extensions.");
       shop("ghInvite").textContent = say("本项目为开源项目，如果觉得不错，请给开发者点个 Star 吧～","Enjoy Lyrito? Star this open-source project on GitHub.");
       shop("ghStar").textContent = starred ? "★ Starred" : ghLogin ? "☆ Star" : "☆ GitHub ↗";
       shop("ghStar").disabled = starred;
@@ -4118,6 +4288,7 @@ ${saveButton(item)}
       return say("操作失败，请检查网络后重试。","Could not complete request. Check your connection.");
     }
     shop("ghAuth").onclick = async function(){
+      authPending = true;
       this.disabled = true;
       try {
         if(ghLogin){
@@ -4137,9 +4308,10 @@ ${saveButton(item)}
           }
           if(!ghLogin) throw "expired";
         }
+        authPending = false;
         updateAccount();
       } catch(e){shop("ghStatus").textContent=ghError(e)}
-      finally {this.disabled=false}
+      finally {authPending=false;this.disabled=false}
     };
     shop("ghStar").onclick = async function(){
       if(!hasDesktopBridge) return window.open("https://github.com/SerialNumber9/Lyrito","_blank","noopener");
@@ -4206,6 +4378,7 @@ ${saveButton(item)}
     }
     updateAccount();
     if(hasDesktopBridge) refreshRatings().catch(()=>{});
+    showCatalogLoading();
     loadProfiles().catch(err => showToast(String(err)))
       .then(() => loadSharedConfig()).then(loadHome);
   </script>

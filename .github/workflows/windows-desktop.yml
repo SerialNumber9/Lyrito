@@ -20,10 +20,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: rustup default stable
       - run: cargo fetch --locked --manifest-path src-tauri/Cargo.toml
-      - run: npm run tauri:build -- --bundles nsis
+      - run: npm run tauri:build
       - uses: actions/upload-artifact@v4
         with:
           name: Lyrito-windows-x64-unsigned
-          path: src-tauri/target/release/bundle/nsis/*_x64-setup.exe
+          path: dist/Lyrito.exe
           if-no-files-found: error
           retention-days: 7

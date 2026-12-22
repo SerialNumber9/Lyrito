@@ -37,7 +37,7 @@ Plugins may require activation. MCP servers may require configuration or a resta
   - Feedback binds strictly to `(version_digest, client_runtime, sandbox_level)` with a 1-second post-install `Pass / Fail` prompt, Wilson lower bound aggregation, and anti-Sybil weighting (`0.1` anon / `1.0` verified).
   - Daily slots rotate as **50% trending / 30% hidden gems / 20% fresh verified** with a **21-day cooldown** and strict exclusion of `BLOCK` items.
 
-Only posting comments and ratings requires signing in to Lyrito. Sign in with a GitHub device code in Settings to rate a version and optionally leave a short review. Reviews are public on [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1) and snapshots remain in Git history. Only the latest valid rating per account and version counts. Tokens stay in memory. The GitHub App requests read/write access to discussions and starring. Lyrito only stars the project when you click Star.
+Sign in to comment, rate or recommend extensions. Browsing and installation do not require sign-in. Sign in with a GitHub device code in Settings to rate a version and optionally leave a short review. Reviews are public on [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1) and snapshots remain in Git history. Only the latest valid rating per account and version counts. Tokens stay in memory. The GitHub App requests read/write access to discussions and starring. Lyrito only stars the project when you click Star.
 
 ## Architecture Overview
 
@@ -78,7 +78,7 @@ All support Skill installation. Among the new agents, Qoder CN, Kiro and Oh My P
 ### Feedback and security reports
 
 - **Skills, plugins, MCP and catalog listings** belong in [Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry/issues/new/choose). [Report vulnerabilities privately](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new) · [Tool advisories](https://github.com/SerialNumber9/Lyrito-Registry/security/advisories) · [Withdrawals](https://serialnumber9.github.io/Lyrito-Registry/)
-- **Desktop, CLI and installer** issues belong in [Lyrito](https://github.com/SerialNumber9/Lyrito/issues/new/choose). [Report app vulnerabilities privately](https://github.com/SerialNumber9/Lyrito/security/advisories/new).
+- **Desktop and CLI** issues belong in [Lyrito](https://github.com/SerialNumber9/Lyrito/issues/new/choose). [Report app vulnerabilities privately](https://github.com/SerialNumber9/Lyrito/security/advisories/new).
 
 Open a tool card to find its source, version digest and reporting links. Keep personal files, secrets and vulnerability details out of public issues.
 
@@ -105,7 +105,7 @@ npm run tauri:dev
 
 Open Settings to see detected agents, then browse local skills, plugins, and MCP servers. Expand CLI on a marketplace card to see its install command.
 
-To build a Windows installer, run `npm run tauri:build` from the project root.
+Run `npm run tauri:build` from the project root to produce a standalone `dist/Lyrito.exe`. Double-click to run on Windows with WebView2. For MCP, keep the executable at a stable path and update it in place.
 
 ### 2. Test and build the CLI
 
@@ -118,7 +118,7 @@ $env:Path = "$(Resolve-Path .\src-tauri\target\release);$env:Path"
 lyrito agents --only-detected --json
 ```
 
-Every installer build fetches a fresh offline snapshot. A failed download stops packaging.
+Every desktop release build fetches a fresh offline snapshot. A failed download stops packaging.
 
 ### 3. Scheduled catalog
 

@@ -320,6 +320,7 @@ pub fn run() {
             github::github_open,
             github::github_logout,
             github::github_review,
+            github::github_recommend,
             github::github_ratings,
             cmd_get_storage_info,
             cmd_get_circuit_breaker,
