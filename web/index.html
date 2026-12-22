@@ -588,6 +588,12 @@
     }
 
     /* Toast */
+    #backTop {
+      position:fixed; right:clamp(12px, 2vw, 24px); bottom:24px; z-index:30;
+      width:44px; height:44px; padding:0; border-radius:50%; box-shadow:var(--shadow-md);
+    }
+    #backTop svg { width:20px; height:20px }
+    #backTop span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -1053,7 +1059,6 @@
     </div>
 
     <div class="topbar-right" data-tauri-drag-region>
-      <button class="btn btn-ghost btn-sm" id="backTop" data-i18n="backTop" hidden></button>
       <div class="win-controls" id="winControls">
         <span class="win-sep"></span>
         <button class="win-btn" id="winMinBtn" aria-label="Minimize" data-aria-label="minimize">
@@ -1279,6 +1284,7 @@
     </main>
   </div>
 
+  <button class="btn" id="backTop" data-i18n="backTop" hidden></button>
   <div id="toast" class="toast" role="status">
     <svg class="ico ico-sm" style="color:var(--accent);" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="9" />
@@ -2207,6 +2213,7 @@
         document.querySelector("#resetBtn span").textContent = t("clearSearch");
         document.title = "Lyrito — " + t("taskHome");
       }
+      backTop.title = t("backTop");
       byId("scenes").setAttribute("aria-label", t("sceneTitle"));
       byId("browseModes").setAttribute("aria-label", t("discover"));
       byId("sideNav").setAttribute("aria-label", t("appNav"));
