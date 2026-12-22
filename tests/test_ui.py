@@ -329,6 +329,8 @@ class StoreUI(unittest.TestCase):
 
     def test_removal_confirmation(self):
         p = self.mock_desktop()
+        self.assertEqual(p.input_value("#targetAgent"), "")
+        p.select_option("#targetAgent", "agent_a")
         calls = "calls.filter(([key])=>['cmd_uninstall_plugin','cmd_forget_local'].includes(key))"
         p.click("[data-uninstall]")
         self.assertIn("Example Agent", p.inner_text("#removalBody"))
@@ -672,6 +674,8 @@ class StoreUI(unittest.TestCase):
           return {items:[],entries:{}}
         }}}""")
         p.reload()
+        self.assertEqual(p.input_value("#targetAgent"), "")
+        p.select_option("#targetAgent", "claude_code")
         card = p.locator('[data-plugin="azure-cost"]').first
         card.locator('.desc').click()
         self.assertTrue(p.is_visible('#pluginDialog'))
@@ -986,6 +990,8 @@ class StoreUI(unittest.TestCase):
         p.click('#settingsBtn')
         p.check('#proMode')
         p.click('#settingsSaveBtn')
+        self.assertEqual(p.input_value("#targetAgent"), "")
+        p.select_option("#targetAgent", index=1)
         p.click('#browseModes [data-mode=catalogTitle]')
         p.evaluate("""() => {
           window.installs = []
@@ -1057,6 +1063,8 @@ class StoreUI(unittest.TestCase):
         p.click('#settingsBtn')
         p.check('#proMode')
         p.click('#settingsSaveBtn')
+        self.assertEqual(p.input_value("#targetAgent"), "")
+        p.select_option("#targetAgent", index=1)
         p.click('#browseModes [data-mode=catalogTitle] svg')
         card = p.locator('.card:has([data-command]:enabled)').first
         install = card.locator('[data-install]')
