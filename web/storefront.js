@@ -133,7 +133,23 @@ globalThis.Storefront = (() => {
     return /^https:\/\/github\.com\/(?:example-org\/(?:git-commit-pro|postgres-schema-mcp|tailwind-audit-plugin|pytest-flaky-hunter|openapi-diff-guard)|indie-dev\/(?:sqlite-explain-skill|changelog-craft-mcp|a11y-focus-trap-check|makefile-doctor)|dsh-external\/dsh-session-search|new-author\/(?:regex-explainer-skill|docker-size-trim)|random-fork\/git-commit-pro|ops-tools\/sys-tune-skill|bad-actor\/free-tokens-helper)$/.test(i.repo_url);
   }
   // Same neutral prior as discovery, before personalization and daily rotation.
+  let ratings = {};
+  function setRatings(data) {
+    ratings = data || {};
+  }
   function rating(i) {
+    if (i.slug || i.version_digest) {
+      const r = ratings[i.slug + ":" + i.version_digest];
+      if (!r || !Number.isSafeInteger(r.count) || r.count < 1 ||
+          !Number.isFinite(r.weight) || r.weight <= 0 || r.weight > r.count ||
+          !Number.isFinite(r.score) || r.score < 1 || r.score > 5)
+        return {offset:0, score:null, count:0, comments:[]};
+      const comments = Array.isArray(r.comments) ? r.comments.slice(-10).filter(c =>
+        c && typeof c.login === "string" && typeof c.text === "string" && c.text.length <= 560 &&
+        Number.isInteger(c.stars) && c.stars >= 1 && c.stars <= 5) : [];
+      return {offset:(r.score-3)/4*r.weight/(r.weight+5), score:r.score.toFixed(1),
+              count:r.count, weight:r.weight, comments};
+    }
     const n = i.feedback_events, rate = i.pass_rate;
     if (!Number.isSafeInteger(n) || n < 1 || !Number.isFinite(rate) || rate < 0 || rate > 1)
       return {offset:0, score:null, count:0};
@@ -160,5 +176,5 @@ globalThis.Storefront = (() => {
     if (next.length > 1 && next[0] === items[0]) next.push(next.shift());
     return next;
   }
-  return {sourceLevel, reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
+  return {setRatings, sourceLevel, reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
 })();

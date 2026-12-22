@@ -310,7 +310,10 @@ fn update(app: tauri::AppHandle, config: Option<String>, refresh: bool) -> Resul
         for (n, s) in &pkg.files {
             report.inspect(n, s)
         }
-        let denied = source == "denied" || pkg.security_status != "PASS" || pkg.needs_reverify;
+        let denied = crate::mcp::validate(&pkg).is_err()
+            || source == "denied"
+            || pkg.security_status != "PASS"
+            || pkg.needs_reverify;
         if denied {
             blocked.insert((slug.clone(), d.clone()));
         }
@@ -333,7 +336,7 @@ fn update(app: tauri::AppHandle, config: Option<String>, refresh: bool) -> Resul
         }
     }
     Ok(
-        json!({"config":raw,"reports":reports,"alerts":alerts,"offline":offline,"subscribed":true,"version":p.feed_version}),
+        json!({"connections":crate::agents::connections(),"config":raw,"reports":reports,"alerts":alerts,"offline":offline,"subscribed":true,"version":p.feed_version}),
     )
 }
 

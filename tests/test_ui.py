@@ -586,11 +586,35 @@ class StoreUI(unittest.TestCase):
         card.locator('.desc').click()
         self.assertIn('未验证个人作者身份', p.inner_text('#pluginFacts'))
 
+    def test_store_github_review(self):
+        p = self.page
+        p.evaluate("""async () => {
+          window.calls = [];
+          window.__TAURI__ = {core:{invoke:async (name,args)=>{
+            calls.push([name,args]);
+            if(name==='github_begin') return {id:1,code:'ABCD',interval:0.01,expires:10};
+            if(name==='github_poll') return {login:'ada'};
+          }}};
+          await shop('ghAuth').onclick();
+          items=[testCards[0]];
+          renderStore();
+        }""")
+        self.assertEqual(p.evaluate("calls.map(c=>c[0])"), ['github_begin','github_open','github_poll'])
+        p.locator('[data-plugin]').first.locator('.desc').click()
+        p.locator('#ghStars button').nth(3).click()
+        p.fill('#ghText','good')
+        p.click('#ghSend')
+        self.assertEqual(p.evaluate("calls.at(-1)"), ['github_review', p.evaluate(
+            "({slug:items[0].slug,digest:items[0].version_digest,stars:4,text:'good'})")])
+        p.evaluate("shop('ghAuth').onclick()")
+        self.assertEqual(p.evaluate("calls.at(-1)[0]"), 'github_logout')
+
     def test_store_plugin_details(self):
         p = self.page
         p.evaluate("""() => {
           items = [{...testCards[0],author:'Ada',version_digest:'abc',
             repo_url:'https://github.com/team/tool',feedback_events:20,pass_rate:1}];
+          Storefront.setRatings({[items[0].slug+':abc']:{score:4.5,weight:20,count:20,comments:[{login:'alice',text:'<b>ok</b>',stars:5}]}});
           renderStore();
         }""")
         card = p.locator('[data-plugin]').first
@@ -600,7 +624,10 @@ class StoreUI(unittest.TestCase):
         self.assertIn('4.5 / 5',card.inner_text())
         card.locator('.desc').click()
         self.assertIn('github.com/team/tool',p.inner_text('#pluginFacts'))
-        self.assertIn('20 次反馈',p.inner_text('#pluginFacts'))
+        self.assertFalse(p.locator('#ghForm').is_visible())
+        self.assertTrue(p.locator('#ghComments').is_visible())
+        self.assertIn('<b>ok</b>',p.inner_text('#ghComments'))
+        self.assertIn('20 人评分',p.inner_text('#pluginFacts'))
         links = p.locator('#pluginDialog .supportLinks a').evaluate_all('(els) => els.map(a => a.href)')
         self.assertEqual(links, ['https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml', 'https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new', 'https://serialnumber9.github.io/Lyrito-Registry/'])
         self.assertTrue(p.locator('#pluginDialog .supportLinks a').first.inner_text())
@@ -659,6 +686,10 @@ class StoreUI(unittest.TestCase):
         self.assertGreaterEqual(card.locator('.cmd').bounding_box()['y'],before['y'] + before['height'])
         card.locator('[data-command]').click()
         p.click('[data-install="azure-cost"]')
+        p.click('#remoteCancel')
+        self.assertEqual(p.evaluate('calls'), [])
+        p.click('[data-install="azure-cost"]')
+        p.click('#remoteInstall')
         p.wait_for_selector('#postInstallMsg:visible')
         self.assertIn('重启 Claude Code', p.inner_text('#postInstallMsg'))
         call, = p.evaluate('calls')

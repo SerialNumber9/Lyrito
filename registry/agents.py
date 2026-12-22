@@ -280,14 +280,17 @@ def _merge_mcp_servers(mcp_path: pathlib.Path, incoming_raw: str) -> list[str]:
                 existing = json.loads(raw)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"Existing MCP config is not valid JSON: {mcp_path} ({exc})") from exc
-        backup_path = mcp_path.with_suffix(mcp_path.suffix + ".bak")
-        backup_path.write_text(mcp_path.read_text(encoding="utf-8"), encoding="utf-8")
-
     target_servers = existing.setdefault("mcpServers", {})
     merged_keys: list[str] = []
     for key, cfg in incoming_servers.items():
+        if key in target_servers and target_servers[key] != cfg:
+            raise PermissionError("MCP_CONFIG_CONFLICT")
         target_servers[key] = cfg
         merged_keys.append(key)
+
+    if mcp_path.exists():
+        backup_path = mcp_path.with_suffix(mcp_path.suffix + ".bak")
+        backup_path.write_text(mcp_path.read_text(encoding="utf-8"), encoding="utf-8")
 
     mcp_path.parent.mkdir(parents=True, exist_ok=True)
     mcp_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -360,6 +363,8 @@ def audit_contents(pkg, *, expected_slug=None, expected_digest=None):
             "dsh_bundle":"package.json"}.get(pkg.get("format_type"))
     if not main or not isinstance(files, dict) or main not in files:
         raise ValueError("Missing package manifest")
+    from .mcp import validate
+    validate(pkg)
     seen = set()
     for name, content in files.items():
         if (not isinstance(name, str) or not isinstance(content, str) or "\n--- FILE: " in content or name.casefold() in seen
@@ -479,6 +484,16 @@ def install_package_for_agent(
 
     target_dir = base_dir / slug
     check_install_paths(target_dir, pkg["files"])
+    merged_mcp_servers: list[str] = []
+    merged_mcp_config: Optional[str] = None
+    if fmt in ("agent_plugin_v1","mcp_json") and scope == "user" and spec.mcp_config_rel:
+        mcp_content = (pkg.get("files") or {}).get("mcp.json")
+        if mcp_content:
+            mcp_path = home / spec.mcp_config_rel
+            merged_mcp_servers = _merge_mcp_servers(mcp_path, mcp_content)
+            if merged_mcp_servers:
+                merged_mcp_config = str(mcp_path)
+
     target_dir.mkdir(parents=True, exist_ok=True)
 
     written_files = []
@@ -490,16 +505,6 @@ def install_package_for_agent(
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(content.encode())
         written_files.append(str(out_path))
-
-    merged_mcp_servers: list[str] = []
-    merged_mcp_config: Optional[str] = None
-    if fmt == "mcp_json" and scope == "user" and spec.mcp_config_rel:
-        mcp_content = (pkg.get("files") or {}).get("mcp.json")
-        if mcp_content:
-            mcp_path = home / spec.mcp_config_rel
-            merged_mcp_servers = _merge_mcp_servers(mcp_path, mcp_content)
-            if merged_mcp_servers:
-                merged_mcp_config = str(mcp_path)
 
     return {
         "agent_id": spec.id,

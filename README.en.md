@@ -30,12 +30,14 @@ Plugins may require activation. MCP servers may require configuration or a resta
   - `OnceLock`-compiled regex rules covering dangerous shell commands (including Windows PowerShell `iex`/`irm`), exfiltration endpoints, credential file access, and prompt injection patterns (`PASS` / `WARN` / `BLOCK`).
   - Detects `preinstall`/`install`/`postinstall`/`allowBuilds` and `pnpm.onlyBuiltDependencies` in `package.json` — **never executes build scripts automatically** and surfaces warnings explicitly.
   - Remote sync never overwrites local `pinned_digest`; risk escalations flip `needs_reverify = true` and pause the entry until human review.
-- **Cloudflare R2 Static Shards + 6h TTL / ETag Sync**
+- **GitHub Static Shards + 6h TTL / ETag Sync**
   - Homepage fetches a single `today.json`; category shards carry content-hashed filenames (`immutable` caching) so clients never hit GitHub Search directly.
   - Supports a 6-hour local TTL window, `If-None-Match` / `304`, same-origin shard checks, SHA-256 verification, tolerant per-entry parsing, orphan cache pruning, and offline read-only fallback.
 - **Version-Bound Feedback & Daily 50/30/20 Rotation**
   - Feedback binds strictly to `(version_digest, client_runtime, sandbox_level)` with a 1-second post-install `Pass / Fail` prompt, Wilson lower bound aggregation, and anti-Sybil weighting (`0.1` anon / `1.0` verified).
   - Daily slots rotate as **50% trending / 30% hidden gems / 20% fresh verified** with a **21-day cooldown** and strict exclusion of `BLOCK` items.
+
+Only posting comments and ratings requires signing in to Lyrito. Sign in with a GitHub device code in Settings to rate a version and optionally leave a short review. Reviews are public on [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1) and snapshots remain in Git history. Only the latest valid rating per account and version counts. Tokens stay in memory. The GitHub App requests read/write access to discussions and starring. Lyrito only stars the project when you click Star.
 
 ## Architecture Overview
 
@@ -175,7 +177,7 @@ Run `uninstall` in the profile that owns the managed install. For older records 
 Stable exit codes:
 - `0` — Success (including cached incremental sync)
 - `2` — Invalid arguments or profile validation error (does not trip breaker)
-- `10` — `BLOCK` security circuit breaker or R2 shard SHA-256 mismatch (**hard stop**)
+- `10` — `BLOCK` security circuit breaker or shard SHA-256 mismatch (**hard stop**)
 - `11` — `WARN` or `needs_reverify` (**requires human diff review in `lyrito-ui`**)
 - `20` — Lock conflict or unwritable storage dir (reports holder PID/lock; does not trip breaker)
 - `30` — Upstream rate-limit / timeout circuit breaker `OPEN` (fast-fail until cooldown expires)

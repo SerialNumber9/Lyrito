@@ -1,4 +1,4 @@
-//! Remote R2 Shards x Local Profile Lockfile Sync Engine.
+//! Remote Shards x Local Profile Lockfile Sync Engine.
 //!
 //! Backed by Magpie-inspired StorageRoot (`crate::storage`):
 //!   core.meta.json

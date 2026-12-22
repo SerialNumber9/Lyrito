@@ -135,7 +135,7 @@ fn main() -> ExitCode {
     let json_mode = has_flag(&raw_args, "--json");
     let _non_interactive = has_flag(&raw_args, "--non-interactive");
 
-    // Resolve --data-dir BEFORE any config read, R2 fetch, or log write
+    // Resolve --data-dir BEFORE any config read, fetch, or log write
     if let Some(data_dir) = get_flag_val(&raw_args, "--data-dir") {
         set_override_root(PathBuf::from(data_dir));
     }

@@ -305,18 +305,13 @@ class TestLyritoRegistry(unittest.TestCase):
         self.assertTrue((pathlib.Path(res_skill["installed_dir"]) / "SKILL.md").exists())
 
         # mcp_json non-destructive merge into Cursor mcp.json with .bak backup
-        mcp_pkg = {
-            "slug": "changelog-craft-mcp",
-            "format_type": "mcp_json",
-            "needs_reverify": False,
-            "security_status": "PASS",
-            "files": {
-                "mcp.json": json.dumps(
-                    {"mcpServers": {"changelog": {"command": "uvx", "args": ["changelog-craft-mcp"]}}}
-                )
-            },
-        }
-        mcp_pkg["version_digest"] = compute_digest(mcp_pkg["files"]["mcp.json"])
+        from registry.mcp import RULES
+        rule = RULES["azure-resource-manager-mcp"]
+        mcp_pkg = dict(slug="azure-cost", format_type=rule["format"], security_status="PASS",
+                       needs_reverify=False, files=rule["files"], provenance=rule["source"],
+                       repo_url=rule["source"]["url"], version_digest=rule["source"]["sha256"])
+        snapshot = pathlib.Path(__file__).parent / "azure-license.txt"
+        mcp_pkg["files"] = dict(rule["files"], **{"LICENSE-upstream.txt": snapshot.read_bytes().decode()})
         from unittest.mock import patch
         for agent, root, project, mcp in [
             ("grok_build", ".grok", ".grok", None),
@@ -338,7 +333,7 @@ class TestLyritoRegistry(unittest.TestCase):
                     self.assertTrue((parent / base / "skills" / skill_pkg["slug"] / "SKILL.md").is_file())
                 if mcp:
                     install_package_for_agent(mcp_pkg, agent, home_dir=home)
-                    self.assertIn("changelog", json.loads((home / mcp).read_text())["mcpServers"])
+                    self.assertIn("azure-resource-manager-mcp", json.loads((home / mcp).read_text())["mcpServers"])
                 else:
                     with self.assertRaises(ValueError):
                         install_package_for_agent(mcp_pkg, agent, home_dir=home)
@@ -347,13 +342,13 @@ class TestLyritoRegistry(unittest.TestCase):
         install_package_for_agent(skill_pkg, "antigravity", home_dir=fake_home)
         self.assertTrue((config / "skills/sqlite-explain-skill/SKILL.md").exists())
         install_package_for_agent(mcp_pkg, "antigravity", home_dir=fake_home)
-        self.assertIn("changelog", json.loads((config / "mcp_config.json").read_text())["mcpServers"])
+        self.assertIn("azure-resource-manager-mcp", json.loads((config / "mcp_config.json").read_text())["mcpServers"])
 
         res_mcp = install_package_for_agent(mcp_pkg, "cursor", home_dir=fake_home)
-        self.assertEqual(res_mcp["merged_mcp_servers"], ["changelog"])
+        self.assertEqual(res_mcp["merged_mcp_servers"], ["azure-resource-manager-mcp"])
         merged = json.loads(cursor_mcp.read_text(encoding="utf-8"))
         self.assertIn("existing-server", merged["mcpServers"])
-        self.assertIn("changelog", merged["mcpServers"])
+        self.assertIn("azure-resource-manager-mcp", merged["mcpServers"])
         self.assertTrue(cursor_mcp.with_suffix(".json.bak").exists())
 
         # BLOCK packages must be refused by default

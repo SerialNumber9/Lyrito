@@ -1,7 +1,7 @@
 //! Magpie-inspired StorageRoot Resolver, cross-process locks, atomic persistence,
 //! structured JSONL logging, and persistent circuit breaker state machine.
 //!
-//! Resolution priority (executed before any R2 fetch or log write):
+//! Resolution priority (executed before any fetch or log write):
 //!   1. Explicit override (`--data-dir <path>` or `LYRITO_DATA_DIR`, fallback `SKILL_MARKET_HOME`)
 //!   2. Portable mode (`<exe_dir>/data/` if the directory already exists and is writable)
 //!   3. OS default data dir:

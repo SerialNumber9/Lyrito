@@ -15,7 +15,7 @@ build/
 .lyrito/
 .skillstore/
 
-# Ingestion artifacts (pushed to R2, never committed to Git)
+# Ingestion artifacts (never committed to Git)
 artifacts/
 etag-cache.json
 

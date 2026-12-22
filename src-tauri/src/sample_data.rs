@@ -531,6 +531,7 @@ pub fn resolve_package(
     }
 
     Ok(ResolvedPackage {
+        provenance: serde_json::from_str::<Value>(&manifest_json).unwrap_or_default()["_source"].clone(),
         slug: resolved_slug,
         name,
         repo_url,

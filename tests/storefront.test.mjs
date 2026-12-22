@@ -170,3 +170,14 @@ test('source labels require matching IDs, commit URL and digest, with independen
   assert.equal(Storefront.sourceLevel({...item,repo_url:personal,provenance:{
     ...provenance,url:personal,repository_id:1148788086,owner_id:28293365}}),'verified');
 });
+
+test('public reviews are version specific and bounded', () => {
+  const item = {slug:'x',version_digest:'a',feedback_events:20,pass_rate:1};
+  Storefront.setRatings({'x:a':{score:4,count:1,weight:.25,comments:[null,{login:'x',stars:4,text:'ok'}]}});
+  assert.equal(Storefront.rating(item).score,'4.0');
+  assert.equal(Storefront.rating(item).comments.length,1);
+  assert.equal(Storefront.rating({...item,version_digest:'b'}).score,null);
+  Storefront.setRatings({'x:a':{score:6,count:1,weight:1}});
+  assert.equal(Storefront.rating(item).score,null);
+  Storefront.setRatings({});
+});

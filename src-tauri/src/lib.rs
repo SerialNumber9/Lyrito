@@ -1,5 +1,6 @@
 mod inventory;
 pub mod safety;
+pub mod mcp;
 pub mod agents;
 pub mod db;
 pub mod feedback;
@@ -7,6 +8,7 @@ pub mod rotator;
 pub mod sample_data;
 pub mod scanner;
 pub mod storage;
+mod github;
 pub mod sync;
 
 use rusqlite::Connection;
@@ -142,7 +144,7 @@ fn cmd_install_plugin_for_agent(
     scope: Option<String>,
     profile: Option<String>,
     dsh_profile: Option<String>,
-    allow_blocked: Option<bool>,
+    guarded: Option<bool>,
 ) -> Result<InstallResult, String> {
     let pkg = {
         let conn = state.conn.lock().map_err(|_| "db lock poisoned".to_string())?;
@@ -153,7 +155,7 @@ fn cmd_install_plugin_for_agent(
         &agent_id,
         scope.as_deref().unwrap_or("user"),
         dsh_profile.as_deref().unwrap_or("web"),
-        allow_blocked.unwrap_or(false),
+        guarded.unwrap_or(false),
     )?;
 
     let target_profile = profile.as_deref().unwrap_or("default");
@@ -322,6 +324,13 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            github::github_begin,
+            github::github_poll,
+            github::github_star,
+            github::github_open,
+            github::github_logout,
+            github::github_review,
+            github::github_ratings,
             cmd_get_storage_info,
             cmd_get_circuit_breaker,
             cmd_reset_circuit_breaker,
@@ -336,6 +345,7 @@ pub fn run() {
             cmd_detect_local_agents,
             cmd_open_chat,
             cmd_open_support,
+            mcp::mcp_status,
             cmd_install_plugin_for_agent,
             sync::cmd_forget_local,
             cmd_uninstall_plugin,

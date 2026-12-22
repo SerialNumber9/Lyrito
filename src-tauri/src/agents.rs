@@ -223,6 +223,7 @@ pub struct LocalAgentsResponse {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResolvedPackage {
+    pub provenance: Value,
     pub slug: String,
     pub name: String,
     pub repo_url: String,
@@ -473,6 +474,7 @@ pub(crate) fn audit_contents(pkg: &ResolvedPackage) -> Result<(), String> {
         "dsh_bundle" => "package.json",
         _ => return Err("Unknown package type".into()),
     };
+    crate::mcp::validate(pkg)?;
     let mut combined = pkg.files.get(main).ok_or("Missing manifest")?.clone();
     let mut seen = std::collections::HashSet::new();
     for (name, content) in &pkg.files {
@@ -589,8 +591,6 @@ fn merge_mcp_servers(mcp_path: &Path, incoming_raw: &str) -> Result<Vec<String>,
     let mut existing = if mcp_path.exists() {
         let raw = std::fs::read_to_string(mcp_path)
             .map_err(|e| format!("read existing MCP config failed: {e}"))?;
-        let bak = PathBuf::from(format!("{}.bak", mcp_path.display()));
-        std::fs::write(&bak, &raw).map_err(|e| format!("write backup failed: {e}"))?;
         if raw.trim().is_empty() {
             json!({})
         } else {
@@ -612,10 +612,17 @@ fn merge_mcp_servers(mcp_path: &Path, incoming_raw: &str) -> Result<Vec<String>,
 
     let mut merged = Vec::new();
     for (k, v) in incoming_servers {
+        if target.get(k).is_some_and(|old| old != v) {
+            return Err("MCP_CONFIG_CONFLICT".into());
+        }
         target.insert(k.clone(), v.clone());
         merged.push(k.clone());
     }
 
+    if mcp_path.exists() {
+        let bak = PathBuf::from(format!("{}.bak", mcp_path.display()));
+        std::fs::copy(mcp_path, bak).map_err(|e| format!("write backup failed: {e}"))?;
+    }
     if let Some(parent) = mcp_path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("create mcp dir failed: {e}"))?;
     }
@@ -747,7 +754,7 @@ pub fn install_package_for_agent(
     agent_id: &str,
     scope: &str,
     dsh_profile: &str,
-    _allow_blocked: bool,
+    guarded: bool,
 ) -> Result<InstallResult, String> {
     validate_install_options(scope, dsh_profile)?;
     let spec = AGENT_SPECS
@@ -853,6 +860,32 @@ pub fn install_package_for_agent(
     };
     let target_dir = base_dir.join(package_dir_name(&pkg.slug)?);
     check_install_paths(&target_dir, pkg)?;
+    let mut prepared;
+    let pkg = if guarded {
+        if !cfg!(windows) || scope != "user" || !matches!(agent_id, "cursor" | "claude_code") {
+            return Err("MCP_UNSUPPORTED".into());
+        }
+        prepared = pkg.clone();
+        prepared
+            .files
+            .insert("mcp.json".into(), crate::mcp::launcher(pkg)?);
+        &prepared
+    } else {
+        pkg
+    };
+    let mut merged_mcp_config = None;
+    let mut merged_mcp_servers = Vec::new();
+    if pkg.files.contains_key("mcp.json") && scope == "user" {
+        if let (Some(rel_mcp), Some(mcp_raw)) = (spec.mcp_config_rel, pkg.files.get("mcp.json")) {
+            let mcp_path = home.join(rel_mcp);
+            let merged = merge_mcp_servers(&mcp_path, mcp_raw)?;
+            if !merged.is_empty() {
+                merged_mcp_servers = merged;
+                merged_mcp_config = Some(mcp_path.to_string_lossy().to_string());
+            }
+        }
+    }
+
     std::fs::create_dir_all(&target_dir).map_err(|e| format!("create install dir failed: {e}"))?;
 
     let mut written_files = Vec::new();
@@ -865,19 +898,6 @@ pub fn install_package_for_agent(
         replace_file(&out, content)
             .map_err(|e| format!("write file {} failed: {e}", out.display()))?;
         written_files.push(out.to_string_lossy().to_string());
-    }
-
-    let mut merged_mcp_config = None;
-    let mut merged_mcp_servers = Vec::new();
-    if pkg.format_type == "mcp_json" && scope == "user" {
-        if let (Some(rel_mcp), Some(mcp_raw)) = (spec.mcp_config_rel, pkg.files.get("mcp.json")) {
-            let mcp_path = home.join(rel_mcp);
-            let merged = merge_mcp_servers(&mcp_path, mcp_raw)?;
-            if !merged.is_empty() {
-                merged_mcp_servers = merged;
-                merged_mcp_config = Some(mcp_path.to_string_lossy().to_string());
-            }
-        }
     }
 
     let restart_required = merged_mcp_config.is_some() || pkg.format_type == "agent_plugin_v1";
@@ -1018,6 +1038,7 @@ mod tests {
             ("guide.txt", "hi\u{200b}there", false),
         ] {
             let pkg = ResolvedPackage {
+                provenance: Value::Null,
                 slug: "test".into(),
                 name: "test".into(),
                 repo_url: String::new(),
@@ -1028,7 +1049,9 @@ mod tests {
                     ("SKILL.md".into(), "hello".into()),
                     (path.into(), text.into()),
                 ]),
-                version_digest: crate::db::sha256_hex(&format!("hello\n--- FILE: {path} ---\n{text}")),
+                version_digest: crate::db::sha256_hex(&format!(
+                    "hello\n--- FILE: {path} ---\n{text}"
+                )),
             };
             assert_eq!(audit_contents(&pkg).is_ok(), allowed, "{path}: {text}");
         }
@@ -1090,4 +1113,38 @@ mod tests {
         assert!(ensure_safe_relative("a/../../b").is_err());
         assert!(ensure_safe_relative("ok/path.md").is_ok());
     }
+}
+
+pub(crate) fn connections() -> Vec<Value> {
+    let mut list = vec![];
+    let Some(home) = dirs::home_dir() else {
+        return list;
+    };
+    for spec in AGENT_SPECS {
+        let Some(rel) = spec.mcp_config_rel else {
+            continue;
+        };
+        let path = home.join(rel);
+        if !path.exists() {
+            continue;
+        }
+        let Ok(v) = std::fs::read(&path)
+            .ok()
+            .filter(|r| r.len() < 4194304)
+            .and_then(|raw| serde_json::from_slice::<Value>(&raw).ok())
+            .ok_or(())
+        else {
+            list.push(json!({"agent":spec.name,"mode":"unknown"}));
+            continue;
+        };
+        for key in ["mcpServers", "servers"] {
+            if let Some(map) = v[key].as_object() {
+                for (name, config) in map {
+                    let mode = crate::mcp::classify(name, config);
+                    list.push(json!({"agent":spec.name,"service":name,"mode":mode}));
+                }
+            }
+        }
+    }
+    list
 }

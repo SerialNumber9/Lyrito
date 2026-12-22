@@ -1,0 +1,210 @@
+use reqwest::Client;
+use serde_json::{json, Value};
+use std::{sync::Mutex, time::Duration};
+
+const CLIENT: &str = match option_env!("LYRITO_GITHUB_CLIENT_ID") {
+    Some(id) => id,
+    None => "Iv23liJVSEqRXMyV2KM7",
+};
+static SESSION: Mutex<(u64, Option<String>, Option<String>)> = Mutex::new((0, None, None));
+type Result<T> = std::result::Result<T, String>;
+
+fn http() -> Result<Client> {
+    Client::builder()
+        .user_agent("Lyrito")
+        .timeout(Duration::from_secs(20))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|_| "network".into())
+}
+
+async fn oauth(path: &str, fields: &[(&str, &str)]) -> Result<Value> {
+    http()?
+        .post(format!("https://github.com/login/{}", path))
+        .header("Accept", "application/json")
+        .form(fields)
+        .send()
+        .await
+        .and_then(|r| r.error_for_status())
+        .map_err(|_| "network")?
+        .json()
+        .await
+        .map_err(|_| "network".into())
+}
+
+#[tauri::command]
+pub fn github_logout() {
+    let mut state = SESSION.lock().unwrap();
+    *state = (state.0 + 1, None, None);
+}
+
+#[tauri::command]
+pub async fn github_begin() -> Result<Value> {
+    if CLIENT.is_empty() {
+        return Err("configuration".into());
+    }
+    github_logout();
+    let id = SESSION.lock().unwrap().0;
+    let data = oauth("device/code", &[("client_id", CLIENT)]).await?;
+    let code = data["device_code"].as_str().ok_or("configuration")?;
+    let mut state = SESSION.lock().unwrap();
+    if state.0 != id {
+        return Err("cancelled".into());
+    }
+    state.1 = Some(code.into());
+    Ok(
+        json!({"id":id,"code":data["user_code"],"interval":data["interval"],"expires":data["expires_in"]}),
+    )
+}
+
+#[tauri::command]
+pub fn github_open(project: bool) -> Result<()> {
+    webbrowser::open(if project {
+        "https://github.com/SerialNumber9/Lyrito"
+    } else {
+        "https://github.com/login/device"
+    })
+    .map_err(|_| "browser".into())
+}
+
+#[tauri::command]
+pub async fn github_poll(id: u64) -> Result<Value> {
+    let code = {
+        let state = SESSION.lock().unwrap();
+        if state.0 != id {
+            return Err("cancelled".into());
+        }
+        state.1.clone().ok_or("expired")?
+    };
+    let data = oauth(
+        "oauth/access_token",
+        &[
+            ("client_id", CLIENT),
+            ("device_code", &code),
+            ("grant_type", "urn:ietf:params:oauth:grant-type:device_code"),
+        ],
+    )
+    .await?;
+    match data["error"].as_str() {
+        Some("authorization_pending") => return Ok(json!({})),
+        Some("slow_down") => return Ok(json!({"slow":true})),
+        Some(_) => return Err("expired".into()),
+        None => (),
+    }
+    let token = data["access_token"].as_str().ok_or("expired")?;
+    let user: Value = http()?
+        .get("https://api.github.com/user")
+        .bearer_auth(token)
+        .send()
+        .await
+        .and_then(|r| r.error_for_status())
+        .map_err(|_| "network")?
+        .json()
+        .await
+        .map_err(|_| "network")?;
+    let login = user["login"].as_str().ok_or("expired")?;
+    let mut state = SESSION.lock().unwrap();
+    if state.0 != id {
+        return Err("cancelled".into());
+    }
+    *state = (id, None, Some(token.into()));
+    Ok(json!({"login":login}))
+}
+
+fn token() -> Result<String> {
+    SESSION.lock().unwrap().2.clone().ok_or("expired".into())
+}
+
+fn status(r: reqwest::Response) -> Result<reqwest::Response> {
+    if r.status() == 401 {
+        return Err("expired".into());
+    }
+    if !r.status().is_success() {
+        return Err("permission".into());
+    }
+    Ok(r)
+}
+
+#[tauri::command]
+pub async fn github_star() -> Result<()> {
+    status(
+        http()?
+            .put("https://api.github.com/user/starred/SerialNumber9/Lyrito")
+            .bearer_auth(token()?)
+            .header("Content-Length", 0)
+            .send()
+            .await
+            .map_err(|_| "network")?,
+    )?;
+    Ok(())
+}
+
+fn review(slug: &str, digest: &str, stars: u8, text: &str) -> Result<String> {
+    if slug.is_empty()
+        || slug.len() > 256
+        || !slug
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+        || digest.len() != 64
+        || !digest
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        || !(1..=5).contains(&stars)
+        || text.chars().count() > 280
+        || text.chars().any(char::is_control)
+    {
+        return Err("invalid".into());
+    }
+    let mut body = format!("Lyrito/v1 {slug} {digest} {stars}");
+    if !text.trim().is_empty() {
+        body.push_str("\n\n    ");
+        body.push_str(text.trim())
+    }
+    Ok(body)
+}
+
+#[tauri::command]
+pub async fn github_review(slug: String, digest: String, stars: u8, text: String) -> Result<()> {
+    let body = review(&slug, &digest, stars, &text)?;
+    let response=status(http()?.post("https://api.github.com/graphql").bearer_auth(token()?)
+        .json(&json!({"query":r#"mutation($body:String!){addDiscussionComment(input:{discussionId:"D_kwDOWc5-Nc4Asaba",body:$body}){comment{id}}}"#,
+        "variables":{"body":body}})).send().await.map_err(|_|"network")?)?;
+    let data: Value = response.json().await.map_err(|_| "network")?;
+    data["data"]["addDiscussionComment"]["comment"]["id"]
+        .as_str()
+        .map(|_| ())
+        .ok_or("permission".into())
+}
+
+#[tauri::command]
+pub async fn github_ratings() -> Result<Value> {
+    let mut r = status(
+        http()?
+            .get(
+                "https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/ratings.json",
+            )
+            .send()
+            .await
+            .map_err(|_| "network")?,
+    )?;
+    let mut bytes = Vec::new();
+    while let Some(chunk) = r.chunk().await.map_err(|_| "network")? {
+        if bytes.len() + chunk.len() > 8_388_608 {
+            return Err("size".into());
+        }
+        bytes.extend_from_slice(&chunk)
+    }
+    serde_json::from_slice(&bytes).map_err(|_| "invalid".into())
+}
+
+#[test]
+fn review_format() {
+    let d = "a".repeat(64);
+    assert_eq!(
+        review("x", &d, 4, " 好 ").unwrap(),
+        format!("Lyrito/v1 x {d} 4\n\n    好")
+    );
+    assert!(review("x", &d, 6, "").is_err());
+    assert!(review("x", &d, 1, "\n").is_err());
+    assert!(review("x", "bad", 1, "").is_err());
+}

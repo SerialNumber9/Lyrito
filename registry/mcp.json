@@ -1,0 +1,29 @@
+{
+  "github": {
+    "source": {
+      "official": true,
+      "owner_id": 9919,
+      "repository_id": 942771284,
+      "sha256": "9e0ddb718100ba01772b18822559ca1b33ca0e64afeee21c641ff985235da985",
+      "url": "https://github.com/github/github-mcp-server/tree/d4f968c1d28df1696e536d05adeca4b2870bdeaf/agent-plugin"
+    },
+    "files": {
+      "mcp.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\n  \"mcpServers\": {\n    \"github\": {\n      \"type\": \"streamable-http\",\n      \"url\": \"https://api.githubcopilot.com/mcp/\"\n    }\n  }\n}\n",
+      "plugin.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"name\": \"github\",\n  \"description\": \"Work with GitHub repositories, issues, pull requests, reviews, and code search through MCP.\",\n  \"author\": {\n    \"name\": \"GitHub\",\n    \"url\": \"https://github.com/\"\n  },\n  \"homepage\": \"https://github.com/github/github-mcp-server\",\n  \"repository\": \"https://github.com/github/github-mcp-server\",\n  \"license\": \"MIT\",\n  \"keywords\": [\"code-search\", \"github\", \"issues\", \"mcp\", \"pull-requests\"]\n}\n"
+    },
+    "format": "agent_plugin_v1"
+  },
+  "azure-resource-manager-mcp": {
+    "source": {
+      "official": true,
+      "owner_id": 6154722,
+      "repository_id": 1135891523,
+      "sha256": "90dac3ac9d48b8624626a26e9f7fada9a074d92792733045cd9ed4e82ea328b5",
+      "url": "https://github.com/microsoft/skills/tree/a50fc3f32c922763fef923d8ce4623fd5badbf73/.github/plugins/azure-cost"
+    },
+    "files": {
+      "mcp.json": "{\n  \"$schema\": \"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json\",\n  \"mcpServers\": {\n    \"azure-resource-manager-mcp\": {\n      \"type\": \"streamable-http\",\n      \"url\": \"https://mcp.management.azure.com\",\n      \"headers\": {\n        \"x-mcp-toolset\": \"CostManagement\"\n      }\n    }\n  }\n}\n"
+    },
+    "format": "mcp_json"
+  }
+}

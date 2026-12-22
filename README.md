@@ -33,12 +33,14 @@
   - 规则更新不会自动清理已安装的工具。遇到可疑版本时，先停用相关工具，保留来源、版本摘要及安装时间，检查关联脚本和 Agent 配置，再决定是否移除。
   - 检测 `package.json` 中的 `preinstall`/`install`/`postinstall`/`allowBuilds` 与 `pnpm.onlyBuiltDependencies`，**永不自动执行构建脚本**并显式预警。
   - 远端同步绝不自动覆盖本地 `pinned_digest`；风险升级自动置 `needs_reverify = true` 并暂停启用。
-- **Cloudflare R2 静态分片 + 本地 6h TTL / ETag 同步**
+- **GitHub 静态分片 + 本地 6h TTL / ETag 同步**
   - 首页固定只拉 `today.json`，索引按分类合并并带内容哈希（`immutable` 长缓存），不让客户端直打 GitHub Search API。
   - 支持 6 小时本地 TTL 短路、`If-None-Match` / `304`、同源分片校验、SHA-256 校验、逐条容错解析、孤儿分片清理和离线只读回退。
 - **版本绑定反馈与每日 50/30/20 轮换**
   - 评价严格绑定 `(version_digest, client_runtime, sandbox_level)`，安装后弹窗支持 1 秒 `Pass / Fail` 表态，采用威尔逊置信下界聚合与抗女巫加权（匿名 `0.1` / 验证 `1.0`）。
   - 首页按 **50% 实用高增速 / 30% 细分冷门宝藏 / 20% 新过审面孔** 轮换，强制 **21 天冷却期** 且禁止 `BLOCK` 上榜。
+
+仅发表评论和评分需要登录，其他功能均可直接使用。在设置中通过 GitHub 设备码登录后，可在详情页给当前版本打分并附短评。评价公开发布到 [GitHub Discussions](https://github.com/SerialNumber9/Lyrito-Registry/discussions/1)，汇总文件保留 Git 历史。每人每版只计最后一次有效评分。登录令牌仅保存在内存中。GitHub App 请求讨论和加星读写权限，只有主动点击 Star 才会给 Lyrito 加星。
 
 ## 架构一览
 
@@ -179,7 +181,7 @@ lyrito report --digest <VERSION_DIGEST> --runtime claude_code --outcome pass --j
 稳定退出码：
 - `0`：成功（含命中本地缓存的增量同步）
 - `2`：参数或 Profile 校验错误（不计入熔断）
-- `10`：命中 `BLOCK` 安全熔断或 R2 分片 SHA-256 校验失败（**硬拦截**）
+- `10`：命中 `BLOCK` 安全熔断或 分片 SHA-256 校验失败（**硬拦截**）
 - `11`：命中 `WARN` 或 `needs_reverify`（暂停安装，需重新审核通过）
 - `20`：锁冲突或存储目录不可写（提示占用方 PID/锁名，不计入网络熔断）
 - `30`：上游限流/超时，熔断器已打开（`OPEN`），冷却窗口结束前快速失败

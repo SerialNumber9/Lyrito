@@ -1070,7 +1070,13 @@
     #safetyAlert { padding:12px; border:1px solid currentColor; border-radius:12px; overflow-wrap:anywhere }
   .supportLinks { display:flex; flex-wrap:wrap; gap:6px 16px; margin:8px 0; font-size:13px }
     .supportLinks a { color:inherit; text-decoration:underline; text-underline-offset:4px }
-    </style>
+        .ghRow {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .ghRow small,#ghStatus {color:var(--muted);font-size:.8rem}
+    #ghStars {justify-content:flex-start;gap:2px;margin:6px 0}
+    #ghStars button {font-size:18px;padding:3px 6px}
+    #ghText {min-width:0;flex:1;padding:8px;border:1px solid var(--border);border-radius:9px;color:inherit;background:var(--surface)}
+    #ghComments p {font-size:.85rem;padding:8px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+  </style>
 </head>
 <body>
   <!-- Unified Integrated Top Bar -->
@@ -1325,6 +1331,11 @@
       </header>
       <div class="settings-body">
       <div class="prefs-group" id="prefsGeneral" hidden>
+        <div class="field">
+          <div class="ghRow"><strong id="ghName">GitHub</strong><button type="button" class="btn btn-sm" id="ghAuth"></button></div>
+          <small id="ghStatus" role="status" style="user-select:text"></small>
+          <div class="ghRow"><small id="ghInvite"></small><button type="button" class="btn btn-sm" id="ghStar">☆ Star</button></div>
+        </div>
       <div class="field">
         <label class="mode-switch">
           <span class="size-label">
@@ -1505,6 +1516,15 @@
       <p class="desc" id="pluginDescription"></p>
       <dl id="pluginFacts"></dl>
       <p class="desc" id="pluginExplanation"></p>
+      <section id="reviews">
+        <div id="ghComments"></div>
+        <p class="desc" id="ghNotice"></p>
+        <div id="ghForm" hidden>
+          <div class="ghRow" id="ghStars"></div>
+          <div class="ghRow"><input maxlength="280" id="ghText"><button type="button" class="btn btn-sm" id="ghSend"></button></div>
+        </div>
+        <small role="status" id="ghResult"></small>
+      </section>
       <p class="desc" data-i18n="toolHelp"></p><div class="supportLinks"><a href="https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml" target="_blank" rel="noopener noreferrer" data-i18n="toolIssue"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="toolNews"></a></div>
     </div>
   </dialog>
@@ -1573,10 +1593,19 @@
     </div>
   </dialog>
   <!-- Settings Modal -->
+  <dialog id="mcpConfirm" aria-labelledby="remoteTitle" style="width:min(440px,90vw);border:1px solid #8884;border-radius:18px;padding:24px;color:var(--text);background:var(--bg)">
+    <form method="dialog" style="display:grid;gap:16px;overflow-wrap:anywhere">
+      <strong id="remoteTitle"></strong>
+      <div id="remoteNote"></div>
+      <label id="guardChoice"><input id="guardCheck" type="checkbox"> <span id="guardText"></span></label>
+      <small id="guardHint"></small>
+      <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" value="cancel" id="remoteCancel" autofocus></button><button class="btn btn-primary" value="install" id="remoteInstall"></button></div>
+    </form>
+  </dialog>
   <dialog id="safetyDialog" aria-labelledby="safetyTitle">
     <header><strong id="safetyTitle"></strong><form method="dialog"><button class="btn btn-sm" id="safetyClose"></button></form></header>
     <div class="supportLinks"><a href="https://serialnumber9.github.io/Lyrito-Registry/" target="_blank" rel="noopener noreferrer" data-i18n="toolNews"></a><a href="https://github.com/SerialNumber9/Lyrito-Registry/security/advisories/new" target="_blank" rel="noopener noreferrer" data-i18n="toolPrivate"></a></div>
-    <p id="feedStatus"></p>
+    <p id="feedStatus"></p><p id="connections" style="white-space:pre-line;overflow-wrap:anywhere"></p>
     <button class="btn btn-sm" id="healthRun"></button>
     <button class="btn btn-sm" id="feedRun"></button>
     <details><summary id="trustTitle"></summary><p id="trustHint"></p>
@@ -2207,6 +2236,7 @@
       langPref = pref || "system";
       const previousLang = activeLang;
       activeLang = resolveLang(langPref);
+      updateAccount();
       if (hasDesktopBridge) safetyLabels();
       if (previousLang !== activeLang) {
         renderInstallMessage();
@@ -2304,7 +2334,7 @@
       return await res.json();
     }
 
-    async function backendInstall({ slug, agentId, digest }) {
+    async function backendInstall({ slug, agentId, digest, guarded }) {
       if (hasDesktopBridge) {
         return await window.__TAURI__.core.invoke("cmd_install_plugin_for_agent", {
           slug,
@@ -2313,7 +2343,7 @@
           scope: "user",
           profile: currentProfile(),
           dshProfile: "web",
-          allowBlocked: false
+          guarded, allowBlocked: false
         });
       }
       const res = await fetch("/v1/agents/install", {
@@ -2896,6 +2926,31 @@
         btn.disabled = voting.has(btn.dataset.digest);
       byId("quickPassBtn").disabled = byId("quickFailBtn").disabled = voting.has(lastInstalled?.digest);
     }
+    let remoteServices={};
+    function remoteStatus(info){
+      return ({login:say("登录后才能检查","Sign in to check"),changed:say("功能待复核，已暂停安装","Pending review · Installation paused"),stable:say("公开功能列表未变","Public tool list unchanged")})[info.status] || say("暂时无法检查功能","Tool list unavailable");
+    }
+    function confirmRemote(info,agent){
+      const dlg=byId("mcpConfirm"), box=byId("guardCheck");
+      if(dlg.open)return null;
+      const available=info?.guard && ["cursor","claude_code"].includes(agent);
+      const paused=info?.status==="changed";
+      byId("remoteTitle").textContent=info?new URL(info.url).hostname:say("连接远程服务","Connect to a remote service");
+      byId("remoteNote").textContent=(info?remoteStatus(info)+say("。 ",". "):"")+say("使用时，AI 可能把任务内容发给这项服务。它能做的事也可能变化。","AI may send task content to this service. Its tools may change.");
+      byId("guardChoice").hidden=!available||paused;
+      byId("guardText").textContent=say("每次使用前都问我","Ask before every action");
+      box.checked=false;
+      box.onchange=()=>byId("guardHint").textContent=paused?say("请等复核完成后再试。","Try again after review."):box.checked?say("需在 Windows 凭据管理器添加普通凭据，地址填 Lyrito/"+info.service+"，密码填该服务的访问令牌。","Add a Windows generic credential named Lyrito/"+info.service+" with the service token as password."):say("直连仅检查安装配置，之后的操作由 AI 应用管理。","Direct mode checks configuration only. Your AI app controls later actions.");
+      box.onchange();
+      byId("remoteCancel").textContent=say("取消","Cancel");
+      byId("remoteInstall").hidden=paused;
+      byId("remoteInstall").textContent=say("继续安装","Install");
+      dlg.returnValue="";
+      return new Promise(resolve=>{
+        dlg.onclose=()=>resolve(dlg.returnValue==="install"&&!paused?box.checked:null);
+        dlg.showModal();
+      });
+    }
     async function oneClickInstall(slug, digest) {
       if (installing.has(slug)) return;
       const agentId = document.getElementById("targetAgent").value;
@@ -2908,7 +2963,9 @@
       syncBusyButtons();
       try {
         const kind = items.find(i => i.slug === slug)?.format_type;
-        const data = await backendInstall({ slug, agentId, digest });
+        const guarded=["agent_plugin_v1","mcp_json"].includes(kind)||remoteServices[digest]?await confirmRemote(remoteServices[digest],agentId):false;
+        if(guarded===null)return;
+        const data = await backendInstall({ slug, agentId, digest, guarded });
         let extra = "";
         if (data.merged_mcp_config) {
           extra += t("mergedMcp", { path: data.merged_mcp_config });
@@ -2934,7 +2991,8 @@
         document.getElementById("postInstallFeedback").style.display = "flex";
         loadProfileLock();
       } catch (err) {
-        showToast(t("installFail", { err: err.message || err }));
+        const reason=String(err.message||err);
+        showToast(reason.includes("MCP_CONFIG_CONFLICT")?say("已有同名服务，已保留原设置。请先在 AI 应用中检查。","Name conflict. Your existing settings were kept."):reason.includes("MCP_UNREVIEWED")?say("服务配置尚未审核，已停止安装。","Installation stopped. Service settings need review."):t("installFail",{err:reason}));
       } finally {
         installing.delete(slug);
         syncBusyButtons();
@@ -3020,7 +3078,7 @@
       const info = pluginInfo(item,audit);
       const view = Storefront.localize(item,activeLang === "en");
       const unknown = say("未提供","Unknown");
-      const n = info.count;
+      const n = Storefront.rating(item).weight || 0;
       const confidence = !n ? say("暂无反馈","No reports") : n < 5 ? say("低","Low") : n < 20 ? say("中","Medium") : say("高","High");
       const facts = [
         [info.label,info.name],
@@ -3029,18 +3087,16 @@
         [say("来源核验","Repository check"),sourceLabel(item,true)],
         [say("类型","Type"),formatName(item.format_type)],
         [say("综合评分","Overall rating"),info.rating],
-        [say("评分置信度","Rating confidence"),confidence + (n ? say(" · "+n+" 次反馈"," · "+n+" reports") : "")],
-        ...(n ? [[say("加权成功率","Weighted success rate"),Math.round(item.pass_rate*100)+"%"]] : []),
+        [say("评分置信度","Rating confidence"),confidence + (n ? say(" · "+info.count+" 人评分"," · "+info.count+" ratings") : "")],
         [say("安全检查","Safety checks"),audit ? auditSummary(audit) : displayCode(item.security_status)],
+        ...(remoteServices[item.version_digest]?[ [say("接收方","Destination"),remoteServices[item.version_digest].url],[say("公开检查","Public check"),remoteStatus(remoteServices[item.version_digest])+" · "+(remoteServices[item.version_digest].checked?new Date(remoteServices[item.version_digest].checked).toLocaleString():unknown)] ]:[]),
         [say("版本指纹","Version digest"),item.version_digest || unknown]
       ];
       shop("pluginTitle").textContent = view.name;
       shop("pluginDescription").textContent = view.description;
       shop("pluginClose").textContent = t("close");
       shop("pluginFacts").innerHTML = facts.map(([key,value]) => `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
-      shop("pluginExplanation").textContent = say(
-        "评分只看当前版本的使用反馈。按加权成功率折算为 5 分，另计 5 次中性反馈，避免少数评价拉高或拉低分数。置信度按实际反馈量估算，5 次起为中，20 次起为高。",
-        "Ratings use this version’s weighted success rate on a five-point scale, with five neutral reports to soften extremes. Confidence reflects sample size, reaching medium at 5 actual reports and high at 20.");
+      showReviews(item);
       const dialog = shop("pluginDialog");
       dialog.showModal();
       dialog.querySelector(".modal").scrollTop = 0;
@@ -3077,6 +3133,7 @@ ${saveButton(item)}
           </div>
           <p class="desc">${escapeHtml(view.description)}</p>
           <div class="auditNote">${escapeHtml(audit?auditSummary(audit,item):sourceLabel(item))}</div>
+          ${remoteServices[item.version_digest]?'<div class="auditNote">'+say("远程服务","Remote service")+" · "+escapeHtml(new URL(remoteServices[item.version_digest].url).hostname)+" · "+remoteStatus(remoteServices[item.version_digest])+'</div>':""}
           <div class="meta">
             <span class="pill">${SVG_ICONS.box}${escapeHtml(details ? formatName(item.format_type) : kind)}</span>
             <span class="credit">${info.label} · ${escapeHtml(info.name)}</span>
@@ -3534,7 +3591,11 @@ ${saveButton(item)}
       const eligible = [...ranked.picks,...ranked.rest,...otherTools];
       const topics = discovering ? Storefront.topics.filter(k => eligible.some(i => Storefront.matches(i,k))) : [];
       if (!topics.includes(topic)) topic = "";
-      shop("topics").innerHTML = topics.map(k =>
+      const currentTopics = Array.from(shop("topics").children);
+      if (topics.length === currentTopics.length && currentTopics.every((el,i) =>
+          el.dataset.topic === topics[i] && el.textContent === t(topics[i]))) {
+        for (const el of currentTopics) el.setAttribute("aria-pressed", String(el.dataset.topic === topic));
+      } else shop("topics").innerHTML = topics.map(k =>
         `<button data-topic="${k}" aria-pressed="${topic === k}">${SVG_ICONS[k === "write" ? "create" : k] || SVG_ICONS.box}${t(k)}</button>`).join("");
       if (focused.topic) shop("topics").querySelector(`[data-topic="${focused.topic}"]`)?.focus({preventScroll:true});
       if (focused.mode) shop("browseModes").querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
@@ -3641,8 +3702,10 @@ ${saveButton(item)}
       else renderStore();
     });
     shop("topics").addEventListener("click", e => {
-      const key = e.target.closest("[data-topic]")?.dataset.topic;
+      const button = e.target.closest("[data-topic]");
+      const key = button?.dataset.topic;
       if (!key) return;
+      button.focus({preventScroll:true});
       topic = topic === key ? "" : key;
       renderStore();
     });
@@ -3993,6 +4056,9 @@ ${saveButton(item)}
       const data=await window.__TAURI__.core.invoke("cmd_security",{refresh,config});
       if(!data?.reports)return;
       safetyState=data;
+      const labels={guarded:say("已设置逐次确认","Confirmation configured"),direct:say("直连，仅检查配置","Direct · configuration only"),review:say("配置有变化，请检查","Configuration changed"),revoked:say("已撤回，请停用","Withdrawn · disable now"),other:say("自行添加，未检查","Custom · unchecked"),unknown:say("无法读取配置","Cannot read settings")};
+      byId("connections").textContent=(data.connections||[]).map(c=>[c.agent,c.service,labels[c.mode]].filter(Boolean).join(" · ")).join("\n");
+      try{remoteServices=await window.__TAURI__.core.invoke("mcp_status",{refresh})||{}}catch{}
       safetyLabels();
       if(!byId("safetyDialog").open||config!==null)byId("trustConfig").value=data.config;
       if(professional)renderStore();
@@ -4033,6 +4099,113 @@ ${saveButton(item)}
       securityUpdate(false).then(refresh,refresh);
       setInterval(refresh,6*3600*1000);
     }
+    const github = (name,args={}) => window.__TAURI__.core.invoke("github_"+name,args);
+    let ghLogin = "", starred = false, reviewItem = null;
+    function updateAccount(){
+      shop("ghName").textContent = ghLogin ? "GitHub · @"+ghLogin : "GitHub";
+      shop("ghAuth").textContent = ghLogin ? say("退出登录","Sign out") : say("登录 GitHub","Sign in with GitHub");
+      shop("ghAuth").disabled = !hasDesktopBridge;
+      shop("ghStatus").textContent = ghLogin ? say("仅本次运行有效。","Signed in for this session.") :
+        say("仅发表评论和评分需要登录，其他功能均可直接使用。","Only posting comments and ratings requires sign-in.");
+      shop("ghInvite").textContent = say("本项目为开源项目，如果觉得不错，请给开发者点个 Star 吧～","Enjoy Lyrito? Star this open-source project on GitHub.");
+      shop("ghStar").textContent = starred ? "★ Starred" : ghLogin ? "☆ Star" : "☆ GitHub ↗";
+      shop("ghStar").disabled = starred;
+    }
+    function ghError(e){
+      if(e==="configuration") return say("此版本未配置 GitHub 登录。","GitHub login is not configured in this build.");
+      if(e==="expired") return say("授权已过期或取消，请重新登录。","Authorization expired or cancelled. Sign in again.");
+      if(e==="permission") return say("请检查 GitHub 授权后重试。","Check GitHub permissions and try again.");
+      return say("操作失败，请检查网络后重试。","Could not complete request. Check your connection.");
+    }
+    shop("ghAuth").onclick = async function(){
+      this.disabled = true;
+      try {
+        if(ghLogin){
+          await github("logout");
+          ghLogin = ""; starred = false;
+        } else {
+          const d = await github("begin");
+          shop("ghStatus").textContent = say("在 github.com/login/device 输入 ","Enter at github.com/login/device · ")+d.code;
+          const end = Date.now()+d.expires*1000;
+          let delay = d.interval || 5;
+          await github("open",{project:false});
+          while(Date.now()<end){
+            await new Promise(resolve=>setTimeout(resolve,delay*1000));
+            const result = await github("poll",{id:d.id});
+            if(result.login){ghLogin=result.login;break}
+            if(result.slow) delay+=5;
+          }
+          if(!ghLogin) throw "expired";
+        }
+        updateAccount();
+      } catch(e){shop("ghStatus").textContent=ghError(e)}
+      finally {this.disabled=false}
+    };
+    shop("ghStar").onclick = async function(){
+      if(!hasDesktopBridge) return window.open("https://github.com/SerialNumber9/Lyrito","_blank","noopener");
+      if(!ghLogin) return github("open",{project:true}).catch(e=>shop("ghStatus").textContent=ghError(e));
+      this.disabled=true;
+      shop("ghAuth").disabled=true;
+      try {await github("star"); starred=true; updateAccount()}
+      catch(e){updateAccount();shop("ghStatus").textContent=ghError(e)}
+    };
+    function showReviews(item){
+      reviewItem=item;
+      shop("pluginExplanation").textContent=say("只统计本版本每人最后一次评分。注册不足 30 天的账号按四分之一计，置信度取决于加权人数。","Only the latest rating per user for this version counts. Accounts under 30 days have quarter weight. Confidence reflects weighted participation.");
+      shop("ghComments").replaceChildren();
+      for(const c of Storefront.rating(item).comments || []){
+        const p=document.createElement("p");
+        p.textContent="@"+c.login+" · "+c.stars+" / 5   "+c.text;
+        shop("ghComments").append(p);
+      }
+      shop("ghResult").textContent="";
+      shop("ghNotice").textContent=ghLogin ?
+        say("以 @"+ghLogin+" 公开发布到 GitHub。评分和短评可能永久保留在 Git 历史中，请勿填写隐私信息。","Posting publicly as @"+ghLogin+". Reviews may remain in Git history permanently. Avoid private information.") :
+        say("在设置中登录 GitHub 后即可评分和写短评。","Sign in with GitHub in Settings to review.");
+      shop("ghForm").hidden=!ghLogin;
+      const send=shop("ghSend"), input=shop("ghText"), row=shop("ghStars");
+      send.textContent=say("公开发布","Post publicly");
+      send.disabled=true;
+      input.value="";
+      input.placeholder=say("写一句使用感受（选填）","Short review (optional)");
+      let stars=0;
+      row.replaceChildren();
+      for(let i=1;i<=5;i++){
+        const b=document.createElement("button");
+        b.type="button"; b.className="btn btn-sm"; b.textContent="☆";
+        b.setAttribute("aria-label",i+say(" 星"," stars"));
+        b.onclick=()=>{
+          stars=i;send.disabled=false;
+          Array.from(row.children).forEach((el,j)=>el.textContent=j<i?"★":"☆");
+        };
+        row.append(b);
+      }
+      send.onclick=async()=>{
+        send.disabled=input.disabled=true;
+        for(const b of row.children)b.disabled=true;
+        try{
+          await github("review",{slug:item.slug,digest:item.version_digest,stars,text:input.value});
+          if(reviewItem===item){
+            shop("ghResult").textContent=say("已发布，汇总后显示。","Published. Visible after aggregation.");
+            shop("ghForm").hidden=true;
+          }
+        }catch(e){
+          if(reviewItem===item){
+            shop("ghResult").textContent=ghError(e);
+            send.disabled=false;
+            for(const b of row.children)b.disabled=false;
+          }
+        }
+      };
+      input.disabled=false;
+    }
+    async function refreshRatings(){
+      const data=await github("ratings");
+      Storefront.setRatings(data);
+      if(items.length && professional && Object.keys(data || {}).length)renderStore();
+    }
+    updateAccount();
+    if(hasDesktopBridge) refreshRatings().catch(()=>{});
     loadProfiles().catch(err => showToast(String(err)))
       .then(() => loadSharedConfig()).then(loadHome);
   </script>
