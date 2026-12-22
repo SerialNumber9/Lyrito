@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lyrito-registry"
-version = "0.1.8"
+version = "0.1.9"
 license = { file = "LICENSE" }
 description = "Unified AI Agent Skill & Plugin Registry (MVP)"
 readme = "README.md"

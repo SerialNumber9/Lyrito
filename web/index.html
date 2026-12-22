@@ -4233,30 +4233,46 @@ ${saveButton(item)}
       list.replaceChildren();
       status.textContent=byId("feedStatus").textContent;
       if(!a)return;
-      let revoked;
-      try { revoked=JSON.parse(a.config).revoked; } catch {}
+      let revoked, quarantine;
+      try { ({revoked,quarantine={}}=JSON.parse(a.config)); } catch {}
       if(!Array.isArray(revoked)){
         status.textContent=say("暂时无法读取撤回名单","Withdrawal list unavailable");
         return;
       }
       if(!a.version && a.offline)status.textContent=say("暂时无法获取公告","Advisories unavailable");
-      if(a.version && a.offline)status.textContent=say("更新失败，显示本机保存的第 "+a.version+" 期","Offline · Saved issue "+a.version);
-      if(!revoked.length){
+      if(a.version && a.offline)status.textContent=say("部分公告未能更新，撤回名单为第 "+a.version+" 期","Partial update · Withdrawal issue "+a.version);
+      if(!revoked.length && !Object.keys(quarantine).length){
         if(a.version)status.textContent+=say(" · 暂无撤回记录"," · No withdrawals");
         return;
       }
       const names=new Map();
-      for(const key of Object.keys(a.reports)){
+      for(const key of Object.keys(a.reports||{})){
         const split=key.lastIndexOf(":"), digest=key.slice(split+1);
         if(!names.has(digest))names.set(digest,[]);
         names.get(digest).push(key.slice(0,split));
       }
-      status.textContent+=say(" · 本机撤回名单共 "+revoked.length+" 个版本。若已安装，请在对应的 AI 工具中停用。"," · Local withdrawals: "+revoked.length+". Disable affected versions in your AI tool if installed.");
-      for(const digest of revoked){
+      const paused=Object.keys(quarantine).filter(d=>!revoked.includes(d));
+      const reasons={
+        identity:say("仓库信息与审核时不一致。","Repository details have changed since review."),
+        content:say("复查时发现文件有变化或包含可疑指令。","Files changed or suspicious instructions were detected."),
+        remote:say("在线服务提供的功能有变化，需要重新检查。","The online service changed its tools and needs review."),
+        advisory:say("开发者的安全公告提到了这个版本，正在核实影响。","A security advisory mentions this version. Impact is under review.")
+      };
+      status.textContent+=say(" · 暂停 "+paused.length+" 个版本，撤回 "+revoked.length+" 个版本"," · Paused: "+paused.length+" · Withdrawn: "+revoked.length);
+      const affected=d=>a.affected?.[d]?.length||0;
+      for(const digest of [...revoked,...paused].sort((x,y)=>affected(y)-affected(x))){
         const row=document.createElement("details"), title=document.createElement("summary"), code=document.createElement("code");
-        title.textContent=(names.get(digest)?.join(", ")||say("未知扩展","Unknown extension"))+" · "+digest.slice(0,12);
+        const permanent=revoked.includes(digest);
+        const label=names.get(digest)?.join(", ")||a.affected?.[digest]?.join(", ")||say("未知扩展","Unknown extension");
+        title.textContent=label+" · "+(permanent?say("已撤回","Withdrawn"):say("暂停安装，等待复核","Paused for review"))+(affected(digest)?say(" · 影响当前设备"," · On this device"):"");
+        row.open=!!affected(digest);
+        const note=document.createElement("p");
+        note.textContent=permanent?say("这个版本已被列入安全撤回名单，请勿继续使用。","This version was withdrawn. Stop using it."):reasons[quarantine[digest]];
+        note.textContent+=affected(digest)
+          ?say(" 已在以下空间停用。请在 AI 应用中移除该版本，正在运行的工具不会自动停止。"," Disabled in these spaces. Remove this version in your AI app. Running tools will not stop automatically.")+" "+a.affected[digest].join(", ")
+          :say(" 在 Lyrito 管理的空间中未发现此版本。"," Not found in spaces managed by Lyrito.");
         code.textContent="SHA-256 "+digest;
-        row.append(title,code);
+        row.append(title,note,code);
         list.append(row);
       }
     }
@@ -4264,7 +4280,7 @@ ${saveButton(item)}
       byId("safetyOpen").hidden=false;
       for(const [id,zh,en] of [
         ["safetyOpen","安全检查","Safety checks"],["safetyTitle","安全检查","Safety checks"],["safetyClose","关闭","Close"],
-        ["healthRun","检查本机工具","Check local tools"],["feedRun","更新撤回名单","Refresh withdrawals"],
+        ["healthRun","检查本机工具","Check local tools"],["feedRun","更新安全公告","Refresh advisories"],
         ["trustTitle","可信来源与撤回名单（高级）","Trusted sources and withdrawals (advanced)"],
         ["trustHint","只添加你从发布者本人核对过的公钥。开启 require_signed 后，只允许安装自带工具和签名匹配的工具。撤回的版本无法在这里恢复。","Only use keys confirmed with the publisher. With require_signed, only built-in or verified tools can be installed. Withdrawals cannot be undone here."],
         ["trustSave","保存并重新检查","Save and recheck"]
@@ -4274,7 +4290,7 @@ ${saveButton(item)}
       byId("feedStatus").textContent=a===undefined?say("正在读取安全设置…","Loading safety settings…"):!a?say("未能读取安全设置","Safety settings unavailable"):a.offline?say("更新失败，仍在使用本机名单。","Update failed. Using the saved list."):a.subscribed?(a.version?say("已验证安全名单 · 第 "+a.version+" 期","Verified list · Version "+a.version):say("已开启安全更新，等待首次验证","Waiting for the first verified update")):say("仅使用本机名单，尚未订阅撤回通知。","Local list only. No withdrawal feed configured.");
       renderNotices(a);
       const banner=byId("safetyAlert");
-      banner.hidden=a===undefined || (!!a && !a.alerts?.length && !a.offline);
+      banner.hidden=a===undefined || (!!a && !a.alerts?.length);
       banner.textContent=a?.alerts?.length?say("请在使用这些工具的应用中停用或移除它们，正在运行的工具不会自动停止。","Disable or remove these tools in their host apps. Running tools will not stop automatically. ")+a.alerts.join(" · "):byId("feedStatus").textContent;
     }
     async function securityUpdate(refresh,config=null){
@@ -4286,7 +4302,7 @@ ${saveButton(item)}
       byId("connections").textContent=(data.connections||[]).map(c=>[c.agent,c.service,labels[c.mode]].filter(Boolean).join(" · ")).join("\n");
       try{remoteServices=await window.__TAURI__.core.invoke("mcp_status",{refresh})||{}}catch{}
       if(!byId("safetyDialog").open||config!==null)byId("trustConfig").value=data.config;
-      if(professional)renderStore();
+      renderStore();
     }
     byId("safetyOpen").onclick=()=>{
       safetyLabels();byId("trustConfig").value=safetyState?.config||"";
@@ -4322,7 +4338,7 @@ ${saveButton(item)}
     if(hasDesktopBridge){
       const refresh=()=>securityUpdate(true).catch(()=>{safetyState=null;safetyLabels()});
       securityUpdate(false).then(refresh,refresh);
-      setInterval(refresh,6*3600*1000);
+      setInterval(refresh,15*60*1000);
     }
     const github = (name,args={}) => window.__TAURI__.core.invoke("github_"+name,args);
     let ghLogin = "", starred = false, reviewItem = null;

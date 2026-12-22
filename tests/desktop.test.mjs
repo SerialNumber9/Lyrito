@@ -75,7 +75,8 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   assert.ok(await page.isHidden("#safetyAlert"));
   assert.equal(await page.locator("#catalogGrid .loading-card").count(), 4);
   await page.evaluate(() => window.finishSafety({reports:{}, alerts:[], offline:true}));
-  await page.waitForSelector("#safetyAlert");
+  await page.waitForFunction(() => document.querySelector("#safetyAlert").textContent.length > 0);
+  assert.ok(await page.isHidden("#safetyAlert"));
   assert.equal(await page.locator("#catalogGrid .loading-card").count(), 4);
   await page.selectOption("#security", "BLOCK");
   await page.waitForFunction(() => document.querySelector("#catalogGrid").textContent === t("noMatches"));
@@ -106,6 +107,12 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   });
   await page.click("#newsList summary");
   assert.match(await text("newsList"), /example.*a{64}/s);
+  await page.evaluate(() => {
+    const d="b".repeat(64);
+    renderNotices({version:7,affected:{[d]:["default / demo"]},config:JSON.stringify({revoked:[],quarantine:{[d]:"remote"}})});
+  });
+  assert.match(await text("newsList"), /暂停安装.*在线服务.*default \/ demo/s);
+  assert.ok(await page.isVisible("#newsList details[open] p"));
   await page.click('[data-category="General"]');
   assert.ok(await page.isHidden("#notices"));
   assert.match(await page.getAttribute("#accountAvatar","src"), /test-user/);

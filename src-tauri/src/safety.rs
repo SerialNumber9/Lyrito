@@ -17,7 +17,18 @@ use tauri::Manager;
 const FEED_URL: &str = "https://serialnumber9.github.io/Lyrito-Registry/feed.json";
 const FEED_KEY: &str = "44a60496b7bd6742dea4339132361d79c9284b902a626f8d49a70414ecc78493";
 
-#[derive(Default, Serialize, Deserialize)]
+const TEMP_KEY: &str = "319ff8ef77692ce538e8be45ce78f1328e48b8a0035e6c4b10569cb96eefc362";
+const TEMP_URL: &str =
+    "https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/quarantine.json";
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+enum Reason {
+    Content,
+    Identity,
+    Remote,
+    Advisory,
+}
+#[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct Policy {
     publishers: BTreeMap<String, String>,
@@ -25,6 +36,8 @@ struct Policy {
     revoked: BTreeSet<String>,
     require_signed: bool,
     feed_version: u64,
+    quarantine_version: u64,
+    quarantine: BTreeMap<String, Reason>,
 }
 fn bytes(s: &str, n: usize) -> Result<Vec<u8>, String> {
     if s.len() != 2 * n || !s.is_ascii() {
@@ -57,7 +70,12 @@ fn load() -> Result<Policy, String> {
 }
 impl Policy {
     fn validate(&self) -> Result<(), String> {
-        for d in self.revoked.iter().chain(self.signatures.keys()) {
+        for d in self
+            .revoked
+            .iter()
+            .chain(self.signatures.keys())
+            .chain(self.quarantine.keys())
+        {
             bytes(d, 32)?;
             if d.to_lowercase() != *d {
                 return Err("Expected lowercase digest".into());
@@ -77,6 +95,9 @@ impl Policy {
     fn source(&self, p: &ResolvedPackage) -> Result<&'static str, String> {
         if self.revoked.contains(&p.version_digest) {
             return Err("Version withdrawn".into());
+        }
+        if self.quarantine.contains_key(&p.version_digest) {
+            return Err("Version paused".into());
         }
         if let Some(key) = self.publishers.get(&p.repo_url) {
             let msg = format!(
@@ -126,13 +147,49 @@ impl Policy {
         self.signatures.extend(f.signatures);
         self.validate()
     }
-    fn refresh(&mut self) -> Result<(), String> {
+    fn temporary(&mut self, key: &str, body: &str) -> Result<(), String> {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Envelope {
+            payload: String,
+            signature: String,
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Snapshot {
+            version: u64,
+            quarantine: BTreeMap<String, Reason>,
+        }
+        let env: Envelope = serde_json::from_str(body).map_err(|e| e.to_string())?;
+        verify(
+            key,
+            &format!("lyrito-quarantine-v1\n{}", env.payload),
+            &env.signature,
+        )?;
+        let f: Snapshot = serde_json::from_str(&env.payload).map_err(|e| e.to_string())?;
+        if f.version == 0
+            || f.version < self.quarantine_version
+            || (f.version == self.quarantine_version && f.quarantine != self.quarantine)
+            || f.quarantine.keys().any(|d| {
+                d.len() != 64
+                    || !d
+                        .bytes()
+                        .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+            })
+        {
+            return Err("Invalid quarantine snapshot".into());
+        }
+        self.quarantine_version = f.version;
+        self.quarantine = f.quarantine;
+        Ok(())
+    }
+    fn download(url: &str) -> Result<String, String> {
         let response = reqwest::blocking::Client::builder()
             .https_only(true)
             .redirect(reqwest::redirect::Policy::none())
             .timeout(std::time::Duration::from_secs(10))
             .build()
-            .and_then(|c| c.get(FEED_URL).send())
+            .and_then(|c| c.get(url).send())
             .and_then(|r| r.error_for_status())
             .map_err(|_| "Feed unavailable")?;
         let mut body = String::new();
@@ -143,11 +200,13 @@ impl Policy {
         if body.len() > 1048576 {
             return Err("Oversized feed".into());
         }
-        self.merge(FEED_KEY, &body)
+        Ok(body)
     }
 }
 pub fn check_digest(d: &str) -> Result<(), String> {
-    if load()?.revoked.contains(d.trim_start_matches("sha256:")) {
+    let p = load()?;
+    let d = d.trim_start_matches("sha256:");
+    if p.revoked.contains(d) || p.quarantine.contains_key(d) {
         Err("Version withdrawn".into())
     } else {
         Ok(())
@@ -280,17 +339,32 @@ fn update(app: tauri::AppHandle, config: Option<String>, refresh: bool) -> Resul
     if let Some(raw) = config {
         let mut next: Policy = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
         next.validate()?;
+        next.quarantine = p.quarantine;
+        next.quarantine_version = p.quarantine_version;
         next.feed_version = p.feed_version;
         next.revoked.extend(p.revoked);
         p = next;
     }
     let mut offline = false;
-    if refresh && p.refresh().is_err() {
-        p = load()?;
-        offline = true;
+    if refresh {
+        let mut next = p.clone();
+        if Policy::download(FEED_URL)
+            .and_then(|b| next.merge(FEED_KEY, &b))
+            .is_ok()
+        {
+            p = next;
+        } else {
+            offline = true;
+        }
+        if Policy::download(TEMP_URL)
+            .and_then(|b| p.temporary(TEMP_KEY, &b))
+            .is_err()
+        {
+            offline = true;
+        }
     }
     let raw = serde_json::to_string_pretty(&p).map_err(|e| e.to_string())?;
-    if save || (refresh && !offline) {
+    if save || refresh {
         atomic_write(&path(), &raw)?;
     }
     let state = app.state::<AppState>();
@@ -320,14 +394,20 @@ fn update(app: tauri::AppHandle, config: Option<String>, refresh: bool) -> Resul
         reports.insert(format!("{slug}:{d}"),json!({"source":source,"report":report,"denied":denied,"revoked":p.revoked.contains(&d)}));
     }
     let mut alerts = vec![];
+    let mut affected = BTreeMap::<String, Vec<String>>::new();
     for profile in sync::list_profiles() {
         for (slug, e) in sync::load_lockfile(&profile)?.entries {
             let d = e.pinned_digest.trim_start_matches("sha256:");
             if p.revoked.contains(d)
+                || p.quarantine.contains_key(d)
                 || blocked.contains(&(slug.clone(), d.to_owned()))
                 || (e.remote_security_status.as_deref() == Some("BLOCK")
                     && e.remote_latest_digest.as_ref() == Some(&e.pinned_digest))
             {
+                affected
+                    .entry(d.to_owned())
+                    .or_default()
+                    .push(format!("{profile} / {slug}"));
                 alerts.push(format!("{profile} / {slug}"));
                 if e.enabled {
                     sync::toggle_entry_enabled(&profile, &slug, false)?;
@@ -336,7 +416,7 @@ fn update(app: tauri::AppHandle, config: Option<String>, refresh: bool) -> Resul
         }
     }
     Ok(
-        json!({"connections":crate::agents::connections(),"config":raw,"reports":reports,"alerts":alerts,"offline":offline,"subscribed":true,"version":p.feed_version}),
+        json!({"connections":crate::agents::connections(),"config":raw,"reports":reports,"affected":affected,"alerts":alerts,"offline":offline,"subscribed":true,"version":p.feed_version}),
     )
 }
 
@@ -346,6 +426,32 @@ mod tests {
     use ring::signature::{Ed25519KeyPair, KeyPair};
     fn hex(b: &[u8]) -> String {
         b.iter().map(|x| format!("{x:02x}")).collect()
+    }
+    #[test]
+    fn temporary_is_scoped() {
+        let signer = Ed25519KeyPair::from_seed_unchecked(&[7; 32]).unwrap();
+        let key = hex(signer.public_key().as_ref());
+        let mut p = Policy::default();
+        let d = "ab".repeat(32);
+        let signed = |v, items: Value| {
+            let payload = json!({"version":v,"quarantine":items}).to_string();
+            let signature = hex(signer
+                .sign(format!("lyrito-quarantine-v1\n{payload}").as_bytes())
+                .as_ref());
+            json!({"payload":payload,"signature":signature}).to_string()
+        };
+        let notice = signed(2, json!({(d.clone()):"identity"}));
+        assert!(p.temporary(FEED_KEY, &notice).is_err());
+        p.temporary(&key, &notice).unwrap();
+        assert!(p.temporary(&key, &signed(2, json!({}))).is_err());
+        assert!(p
+            .temporary(&key, &signed(3, json!({"bad":"remote"})))
+            .is_err());
+        assert!(p.quarantine.contains_key(&d));
+        p.revoked.insert(d.clone());
+        p.temporary(&key, &signed(3, json!({}))).unwrap();
+        assert!(p.quarantine.is_empty() && p.revoked.contains(&d));
+        assert!(p.temporary(&key, &notice).is_err());
     }
     #[test]
     fn signed_notice() {
@@ -388,10 +494,19 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires live GitHub Registry"]
+    fn live_quarantine() {
+        let mut p = Policy::default();
+        p.temporary(TEMP_KEY, &Policy::download(TEMP_URL).unwrap())
+            .unwrap();
+        assert!(p.quarantine_version > 0);
+    }
+
+    #[test]
     #[ignore = "requires live GitHub Pages"]
     fn live_feed() {
         let mut p = Policy::default();
-        p.refresh().unwrap();
+        p.merge(FEED_KEY, &Policy::download(FEED_URL).unwrap()).unwrap();
         assert!(p.feed_version > 0);
     }
     #[test]
