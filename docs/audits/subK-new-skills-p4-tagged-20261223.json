@@ -1,0 +1,4169 @@
+{
+  "summary": {
+    "workers": 32,
+    "elapsed_sec": 268.9,
+    "probed": 1500,
+    "with_skills_dir": 393,
+    "passing_repos": 163,
+    "zero_warn_repos": 145,
+    "total_passing_skills": 2356
+  },
+  "recommended": [
+    {
+      "full_name": "21st-dev/magic-mcp",
+      "repo_id": 935450522,
+      "owner_id": 199367026,
+      "owner_type": "Organization",
+      "stars": 7211,
+      "license_spdx": "ISC",
+      "sha": "256ec4d2e1a6acd911fb9f8e10f5db9bcf41dc1a",
+      "total_skill_md": 4,
+      "pass_count": 4,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "21st-design-sync",
+        "21st-registry",
+        "21st-video",
+        "21st"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "wanxingai/LightAgent",
+      "repo_id": 919458554,
+      "owner_id": 248630197,
+      "owner_type": "Organization",
+      "stars": 1261,
+      "license_spdx": "Apache-2.0",
+      "sha": "f8083ab03badffe3331bfc0d35e3ac6dab6812c8",
+      "total_skill_md": 6,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "comparable-company-analysis",
+        "front-tech-map",
+        "frontend-design"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "JJordan0C/owlr-ai",
+      "repo_id": 1487429308,
+      "owner_id": 69581081,
+      "owner_type": "User",
+      "stars": 1240,
+      "license_spdx": "MIT",
+      "sha": "31bfbf9217392a07778a6c8a3d32c21c4241e875",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "ide-use"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "harehare/mq",
+      "repo_id": 938149101,
+      "owner_id": 533078,
+      "owner_type": "User",
+      "stars": 1103,
+      "license_spdx": "MIT",
+      "sha": "b473dcc5b87a27113d023d8962e35b2ac665979a",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "processing-markdown",
+        "web-scraping"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "research-writing",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:research-writing"
+      ]
+    },
+    {
+      "full_name": "ngocanhnckh/renderlint",
+      "repo_id": 1433367790,
+      "owner_id": 12997699,
+      "owner_type": "User",
+      "stars": 796,
+      "license_spdx": "MIT",
+      "sha": "c7c560c9b1aa2e72c4a1a57f0cea74471f1349cc",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "renderlint-e2e",
+        "renderlint-fix",
+        "renderlint-setup"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "jmanico/grim-prompter",
+      "repo_id": 1437033043,
+      "owner_id": 531465,
+      "owner_type": "User",
+      "stars": 753,
+      "license_spdx": "MIT",
+      "sha": "c18d74e68975a6dc19a47a59a1c70f1caaa3a63e",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "threat-model"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Pluviobyte/saas-growth-agents",
+      "repo_id": 1439924913,
+      "owner_id": 94058511,
+      "owner_type": "User",
+      "stars": 592,
+      "license_spdx": "MIT",
+      "sha": "664369d940b6705783ee4ad848dbaf6fff33d30a",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agent-setup"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "matheusmongarde/garimpo",
+      "repo_id": 1471003006,
+      "owner_id": 215304812,
+      "owner_type": "User",
+      "stars": 542,
+      "license_spdx": "MIT",
+      "sha": "26df8f23449bf8eae06930b16826e30d2361d0f0",
+      "total_skill_md": 9,
+      "pass_count": 9,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "00-operador-garimpo",
+        "01-prospeccao-fria",
+        "02-pesquisa-de-lead",
+        "03-negociacao-whatsapp",
+        "04-quebra-de-objecoes",
+        "05-follow-up-e-reconquista",
+        "06-lista-negra-e-governanca",
+        "07-psicologia-por-perfil"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Carm1ne6/quant-strategies",
+      "repo_id": 1491681275,
+      "owner_id": 267911600,
+      "owner_type": "User",
+      "stars": 452,
+      "license_spdx": "MIT",
+      "sha": "0338f66b88e6244a773ae98d2e17332cb0e8c92e",
+      "total_skill_md": 10,
+      "pass_count": 10,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "blackrock-tuner",
+        "citadel-fastfill",
+        "goldman-risk-report",
+        "google-forecast",
+        "head-of-desk",
+        "jane-street-gate",
+        "man-group-tick-store",
+        "market-maker"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "PlanExeOrg/PlanExe",
+      "repo_id": 929152510,
+      "owner_id": 257401596,
+      "owner_type": "Organization",
+      "stars": 405,
+      "license_spdx": "MIT",
+      "sha": "d0bd83c2a535c0c727bcfcd675b3567657e45585",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "planexe-mcp"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "nishant-Tiwari24/cracked",
+      "repo_id": 1448033453,
+      "owner_id": 124623023,
+      "owner_type": "User",
+      "stars": 400,
+      "license_spdx": "MIT",
+      "sha": "6a094e9bd8499126f65be1d8b771b73fe0cc2039",
+      "total_skill_md": 19,
+      "pass_count": 16,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "cracked-profile",
+        "setup-cracked",
+        "core-viva",
+        "defend-my-project",
+        "hr-round",
+        "mock-interview",
+        "oa-sim",
+        "pattern-coach"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "business-ops",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:business-ops"
+      ]
+    },
+    {
+      "full_name": "aicodeking/deepseek-stack",
+      "repo_id": 1437412950,
+      "owner_id": 167222040,
+      "owner_type": "User",
+      "stars": 389,
+      "license_spdx": "MIT",
+      "sha": "d4f1ebe72e8314c3a0c6135bb82f623c650f7218",
+      "total_skill_md": 29,
+      "pass_count": 28,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "ds-adopt",
+        "ds-best-of-n",
+        "ds-blast-radius",
+        "ds-blueprint",
+        "ds-catchup",
+        "ds-context-reset",
+        "ds-design-audit",
+        "ds-design"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "ndragun92/gamedev-craft",
+      "repo_id": 1501202647,
+      "owner_id": 39500267,
+      "owner_type": "User",
+      "stars": 308,
+      "license_spdx": "MIT",
+      "sha": "f9ac20eee7e2af6b4f23a5b81975e50df0077030",
+      "total_skill_md": 20,
+      "pass_count": 20,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "gamedev-craft-audio",
+        "gamedev-craft-audit",
+        "gamedev-craft-character-animation",
+        "gamedev-craft-concept",
+        "gamedev-craft-controls",
+        "gamedev-craft-coop",
+        "gamedev-craft-director",
+        "gamedev-craft-encounters"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "lurkar/just-add-z",
+      "repo_id": 1486674021,
+      "owner_id": 59044071,
+      "owner_type": "User",
+      "stars": 277,
+      "license_spdx": "MIT",
+      "sha": "d1e12a9f9a0ccd0fd7f3201d65aec84a222a010e4562e8bc897ea4146bd98eec",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "check-work",
+        "setup"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "chen9965/skillblock",
+      "repo_id": 1500995792,
+      "owner_id": 130834322,
+      "owner_type": "User",
+      "stars": 253,
+      "license_spdx": "MIT",
+      "sha": "58bbed975d1fc50819ddf9be045de63ab7d68cdb",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "skillblock"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "YudiG12/ganeko-skills",
+      "repo_id": 1469385729,
+      "owner_id": 42354260,
+      "owner_type": "User",
+      "stars": 230,
+      "license_spdx": "MIT",
+      "sha": "187e04032185620b23438ee88ec038e5d43add84",
+      "total_skill_md": 5,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "lesson",
+        "quiz"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "CatEacc/vps-xray-runbook",
+      "repo_id": 1468929535,
+      "owner_id": 182635014,
+      "owner_type": "User",
+      "stars": 227,
+      "license_spdx": "MIT",
+      "sha": "311bfa9fa4b349e0d97ca3dc94c32b0679a885f3",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "cateacc-xray"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "n4wmachine/creator-distill",
+      "repo_id": 1497848673,
+      "owner_id": 102089063,
+      "owner_type": "User",
+      "stars": 196,
+      "license_spdx": "MIT",
+      "sha": "e81b24569be4c83f3adbf50fefd7d634209a222a",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "creator"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "laulauraluo/looks-good-to-ai",
+      "repo_id": 1430413312,
+      "owner_id": 12486304,
+      "owner_type": "User",
+      "stars": 184,
+      "license_spdx": "MIT",
+      "sha": "bb5b682f8baa8c836148dc3fd2a4f3d3e598e857",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "looks-good-to-ai"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "haiderfarooq3/paper-reel",
+      "repo_id": 1431241148,
+      "owner_id": 157701759,
+      "owner_type": "User",
+      "stars": 173,
+      "license_spdx": "MIT",
+      "sha": "7737d760b5458cc1662e393e4e679b9f15618aaf",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "paper-reel"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "research-writing",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:research-writing"
+      ]
+    },
+    {
+      "full_name": "Somiona/OpenVibeModel",
+      "repo_id": 1495723824,
+      "owner_id": 20739885,
+      "owner_type": "User",
+      "stars": 162,
+      "license_spdx": "MIT",
+      "sha": "401b4e6e905898565145cc15b2992b39800ac273",
+      "total_skill_md": 19,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "ovm-blockout-sculpt",
+        "ovm-contribute",
+        "ovm-fabricate",
+        "ovm-teach",
+        "ovm-visual-research"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "research-writing",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:research-writing"
+      ]
+    },
+    {
+      "full_name": "awslabs/nx-plugin-for-aws",
+      "repo_id": 901565223,
+      "owner_id": 3299148,
+      "owner_type": "Organization",
+      "stars": 159,
+      "license_spdx": "Apache-2.0",
+      "sha": "5be57865bf652ab239eceac2eeb7767d2afd126d",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "nx-plugin-for-aws"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "devops-cloud",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:devops-cloud"
+      ]
+    },
+    {
+      "full_name": "woodti/noda",
+      "repo_id": 1485892461,
+      "owner_id": 49749946,
+      "owner_type": "User",
+      "stars": 154,
+      "license_spdx": "MIT",
+      "sha": "594d1f8b98691f4230497b02483662f185cef7a9",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "noda"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "gracelungu/cosprite",
+      "repo_id": 1476779802,
+      "owner_id": 46924450,
+      "owner_type": "User",
+      "stars": 136,
+      "license_spdx": "MIT",
+      "sha": "50761a37502fbfa8f34ed897c9dbdb5504015e10",
+      "total_skill_md": 6,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "rig-animate",
+        "rig-build",
+        "vector-art",
+        "vector-edit",
+        "vector-trace"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "naheel0/dev-skills",
+      "repo_id": 1463064070,
+      "owner_id": 191262736,
+      "owner_type": "User",
+      "stars": 128,
+      "license_spdx": "MIT",
+      "sha": "dda7fcab645e7afcd9399e613f4278dbc7b4000d",
+      "total_skill_md": 9,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "dev-audit",
+        "dev-comment",
+        "dev-plan",
+        "dev-reply",
+        "dev-repurpose"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "security-audit",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:security-audit"
+      ]
+    },
+    {
+      "full_name": "Harrypatria/senior-fde",
+      "repo_id": 1498492139,
+      "owner_id": 46651564,
+      "owner_type": "User",
+      "stars": 124,
+      "license_spdx": "MIT",
+      "sha": "69640a3da6c265c757d076a8a3055a1a77818628",
+      "total_skill_md": 15,
+      "pass_count": 11,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "senior-fde-brd",
+        "senior-fde-codify",
+        "senior-fde-discover",
+        "senior-fde-enable",
+        "senior-fde-eval-design",
+        "senior-fde-handoff",
+        "senior-fde-plan",
+        "senior-fde-rollout"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "Shubhamkumartrichy/claude-trading-skills-india",
+      "repo_id": 1441140242,
+      "owner_id": 122076501,
+      "owner_type": "User",
+      "stars": 121,
+      "license_spdx": "MIT",
+      "sha": "b62336d657b560c6c2419db036004aab28b60702",
+      "total_skill_md": 35,
+      "pass_count": 12,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "broker-integration",
+        "fibonacci-trading",
+        "fundamental-screening",
+        "indian-market-structure",
+        "ipo-analysis",
+        "market-pulse",
+        "multi-timeframe-analysis",
+        "options-strategies"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "kunalgoesbyken/gostman",
+      "repo_id": 960426118,
+      "owner_id": 71250874,
+      "owner_type": "User",
+      "stars": 110,
+      "license_spdx": "MIT",
+      "sha": "4936eb5513d5cc86f66d78a2453ede4788a1c89d",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "gostman"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Dylan-Nihilo/iris",
+      "repo_id": 1459522597,
+      "owner_id": 72682335,
+      "owner_type": "User",
+      "stars": 104,
+      "license_spdx": "MIT",
+      "sha": "835362566c895962d8f791ec1e9df3a1d0885e4a",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "iris-recording"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "fengyiqicoder/guestpass",
+      "repo_id": 1462644197,
+      "owner_id": 20851413,
+      "owner_type": "User",
+      "stars": 99,
+      "license_spdx": "MIT",
+      "sha": "0f57ca33beafcdf3673ad754a8c650f5ceb39d3c",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "guestpass"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "EL4CTEO/godot-skills",
+      "repo_id": 1464045412,
+      "owner_id": 215285446,
+      "owner_type": "User",
+      "stars": 99,
+      "license_spdx": "MIT",
+      "sha": "8da5d1602949421bc4d01958a8382d0a3801976a",
+      "total_skill_md": 23,
+      "pass_count": 15,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "godot-2d",
+        "godot-3d",
+        "godot-animation",
+        "godot-architecture",
+        "godot-audio",
+        "godot-game-feel",
+        "godot-input",
+        "godot-modding-dlc"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "GoyalIshaan/one_piece",
+      "repo_id": 1466067384,
+      "owner_id": 58905761,
+      "owner_type": "User",
+      "stars": 96,
+      "license_spdx": "MIT",
+      "sha": "bdfe60e7b2b698daa687bc317918f976a3af9b32",
+      "total_skill_md": 5,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "benchmark-hygiene",
+        "blind-verification",
+        "debugging-bisect",
+        "evolution-hygiene",
+        "refinery-merge"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "lonely-dance-lab/self-media-guide",
+      "repo_id": 1458510952,
+      "owner_id": 340639614,
+      "owner_type": "User",
+      "stars": 94,
+      "license_spdx": "MIT",
+      "sha": "38e0444fa50453fd6f4de7af082f4dc8c38c6d13",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "viral-remix"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "zengziyu1312007-rgb/exobrain-skill",
+      "repo_id": 1447366075,
+      "owner_id": 259301388,
+      "owner_type": "User",
+      "stars": 93,
+      "license_spdx": "MIT",
+      "sha": "fb97f9918a2bb340337f8564b0ef4d130cd73ddc",
+      "total_skill_md": 4,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "claude-account-safety"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "mintlify/agent-traffic",
+      "repo_id": 1452095790,
+      "owner_id": 93011474,
+      "owner_type": "Organization",
+      "stars": 92,
+      "license_spdx": "MIT",
+      "sha": "ee1bc00a8c11086c5ddd853f871b8434f8531d0c",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agent-traffic"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "kaithoughtarchitect/toppingout",
+      "repo_id": 1434106612,
+      "owner_id": 203880040,
+      "owner_type": "User",
+      "stars": 92,
+      "license_spdx": "MIT",
+      "sha": "87dbea7322d175bbe7144aa34beee10a28c62370",
+      "total_skill_md": 32,
+      "pass_count": 19,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "adjudicate",
+        "converse",
+        "f-archive-search",
+        "f-archive",
+        "f-blueprint",
+        "f-card",
+        "f-catchup",
+        "f-context"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "oil-oil/oil-write",
+      "repo_id": 1495791692,
+      "owner_id": 57465570,
+      "owner_type": "User",
+      "stars": 91,
+      "license_spdx": "MIT",
+      "sha": "f1c7b12567d384656d2a771d9092f152948bc0eb",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "oil-write"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "codenotary/agentmon-live",
+      "repo_id": 1433319154,
+      "owner_id": 56740985,
+      "owner_type": "Organization",
+      "stars": 86,
+      "license_spdx": "Apache-2.0",
+      "sha": "b7c76528bbc593ba664794f6093e712138089c35",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agentmon-config",
+        "agentmon-review",
+        "agentmon-view"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Priyanshu-byte-coder/contributor-magnet",
+      "repo_id": 1482550937,
+      "owner_id": 180809390,
+      "owner_type": "User",
+      "stars": 85,
+      "license_spdx": "MIT",
+      "sha": "6137a77e26872280bc722fb09e2f5beacd3c654f",
+      "total_skill_md": 10,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "magnet-launch",
+        "magnet-programs",
+        "magnet-readme",
+        "magnet-retain",
+        "magnet"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "yatuk/multi-model-orchestra",
+      "repo_id": 1454249183,
+      "owner_id": 92943471,
+      "owner_type": "User",
+      "stars": 80,
+      "license_spdx": "MIT",
+      "sha": "cf37c6b4a6f12186ef8508f93f615cafb14f2df8",
+      "total_skill_md": 8,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "advisor",
+        "chatgpt-lane",
+        "cloud-lane",
+        "council",
+        "deepseek-lane",
+        "kimi-lane"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "devops-cloud",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:devops-cloud"
+      ]
+    },
+    {
+      "full_name": "alpcanaydin/rexmod",
+      "repo_id": 1441290317,
+      "owner_id": 1801024,
+      "owner_type": "User",
+      "stars": 80,
+      "license_spdx": "MIT",
+      "sha": "09fa44e1b6ba0564a15178a75bd881a03150466b",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "rexmod"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "gitmotion/ntfy-me-mcp",
+      "repo_id": 964136538,
+      "owner_id": 43588713,
+      "owner_type": "User",
+      "stars": 79,
+      "license_spdx": "GPL-3.0",
+      "sha": "245fe691e1d55361b3204942827f1017b33a0354",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "ntfy-me-ask",
+        "ntfy-me-setup",
+        "ntfy-me"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "digitalhobbit/assetcat",
+      "repo_id": 1449916335,
+      "owner_id": 682,
+      "owner_type": "User",
+      "stars": 78,
+      "license_spdx": "MIT",
+      "sha": "640a15ef3fd6d29b49b82b173a93e6d4cf9aae9e",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "assetcat"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "zooperfun/turtleneck",
+      "repo_id": 1494848978,
+      "owner_id": 33985311,
+      "owner_type": "User",
+      "stars": 77,
+      "license_spdx": "MIT",
+      "sha": "03717b6ab2c0819600baac341e1953c900c08fb5",
+      "total_skill_md": 3,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "turtleneck-deslop"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "stillhunter/stillhunter",
+      "repo_id": 1457044271,
+      "owner_id": 356387014,
+      "owner_type": "Organization",
+      "stars": 76,
+      "license_spdx": "MIT",
+      "sha": "99ba1776fa66e4742d3c8d587a03e2f246be02fd",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "hunt",
+        "keep",
+        "replay"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "almonk/rexpad",
+      "repo_id": 1445439432,
+      "owner_id": 51724,
+      "owner_type": "User",
+      "stars": 75,
+      "license_spdx": "MIT",
+      "sha": "c05f969063fa369add44462d4f515a8e0bbd44bd",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "rexpad"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "CatEacc/vps-singbox-runbook",
+      "repo_id": 1468930221,
+      "owner_id": 182635014,
+      "owner_type": "User",
+      "stars": 75,
+      "license_spdx": "MIT",
+      "sha": "be5a70d2210aae16377d2fcad3ccd97f8f4901e7",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "cateacc-singbox"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Chee-0806/potato-skills",
+      "repo_id": 1480153770,
+      "owner_id": 188958937,
+      "owner_type": "User",
+      "stars": 71,
+      "license_spdx": "MIT",
+      "sha": "87ef4584b934772a7eaeb3d6ecc2b9407fa611e8",
+      "total_skill_md": 13,
+      "pass_count": 12,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "potato-blindspots",
+        "potato-delusional",
+        "potato-interview",
+        "potato-no-patch",
+        "potato-plain-first",
+        "potato-reframe",
+        "potato-restate",
+        "potato-router"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "julisman/founder-id",
+      "repo_id": 1464926324,
+      "owner_id": 3479359,
+      "owner_type": "User",
+      "stars": 71,
+      "license_spdx": "MIT",
+      "sha": "67bddaa1d7684270688a4ee34883c38a0c6bd27f",
+      "total_skill_md": 19,
+      "pass_count": 13,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "founder-board",
+        "founder-brand",
+        "founder-cashflow",
+        "founder-competitors",
+        "founder-cost-leak",
+        "founder-indonesia",
+        "founder-launch",
+        "founder-marketing"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "marketing-growth",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:marketing-growth"
+      ]
+    },
+    {
+      "full_name": "WhenMoon-afk/claude-memory-mcp",
+      "repo_id": 954524746,
+      "owner_id": 84838324,
+      "owner_type": "User",
+      "stars": 68,
+      "license_spdx": "MIT",
+      "sha": "8d196260798ea8263b1e05f7efa521fbdff50055",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "mooncite"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "useFluid/fluidui",
+      "repo_id": 1452581918,
+      "owner_id": 356315590,
+      "owner_type": "Organization",
+      "stars": 65,
+      "license_spdx": "MIT",
+      "sha": "94b2f91a0b36121d6bc04115f9c2352fcf27cb98",
+      "total_skill_md": 7,
+      "pass_count": 7,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "fluid-ai-video",
+        "fluid-brand",
+        "fluid-characters",
+        "fluid-components",
+        "fluid-metamorph",
+        "fluid-splash",
+        "fluid-video"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "media-creative",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:media-creative"
+      ]
+    },
+    {
+      "full_name": "last9/last9-mcp-server",
+      "repo_id": 956279002,
+      "owner_id": 53378302,
+      "owner_type": "Organization",
+      "stars": 65,
+      "license_spdx": "Apache-2.0",
+      "sha": "ea6d0a14192a3a2566d2b0ea750e05bd18b17865",
+      "total_skill_md": 11,
+      "pass_count": 10,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "analyze-slow-queries",
+        "author-alert",
+        "diagnose-error-rate",
+        "exception-root-cause-investigation",
+        "frontend-performance-investigation",
+        "investigate-latency-spike",
+        "last9-dashboards",
+        "on-call-runbook"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "globalmpc/backendskills",
+      "repo_id": 1446531575,
+      "owner_id": 308434932,
+      "owner_type": "Organization",
+      "stars": 65,
+      "license_spdx": "MIT",
+      "sha": "f1e2139bb8ba98c6534b6af3fb63d1240dc9bfac",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "api-endpoint",
+        "data-integrity",
+        "db-migration"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "petekp/coordinator",
+      "repo_id": 1458294331,
+      "owner_id": 950779,
+      "owner_type": "User",
+      "stars": 61,
+      "license_spdx": "MIT",
+      "sha": "c2d46b24ce27bb317b37636c7c7b559ae793b10b",
+      "total_skill_md": 4,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "coordinator-setup",
+        "meta-coordinator"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "JustasMonkev/mcp-accessibility-scanner",
+      "repo_id": 922472506,
+      "owner_id": 59362982,
+      "owner_type": "User",
+      "stars": 59,
+      "license_spdx": "MIT",
+      "sha": "78e37649c71dd565b336cfea03bbd28401fbb50c",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "telemetry-analysis"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "yoshitakagiii/natural-slides",
+      "repo_id": 1457609644,
+      "owner_id": 356531001,
+      "owner_type": "User",
+      "stars": 58,
+      "license_spdx": "MIT",
+      "sha": "36f9a6eebed70aad8e87b7c0983d07ccc88976ae",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "natural-slides"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "research-writing",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:research-writing"
+      ]
+    },
+    {
+      "full_name": "yomislight/claude-video-editing",
+      "repo_id": 1446599747,
+      "owner_id": 217553479,
+      "owner_type": "User",
+      "stars": 58,
+      "license_spdx": "MIT",
+      "sha": "22962a9af4bbb1a304363f259de9fb55dc436944",
+      "total_skill_md": 4,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "yomi-blender",
+        "yomi-hyperframes"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "aryabharat/lld-skill",
+      "repo_id": 1470550201,
+      "owner_id": 22941703,
+      "owner_type": "User",
+      "stars": 54,
+      "license_spdx": "MIT",
+      "sha": "5e3ce40e7e9848843bf7f0181375e1f769538262",
+      "total_skill_md": 5,
+      "pass_count": 4,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "lld-help",
+        "lld-interview",
+        "lld-patterns",
+        "lld-review"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "minorun365/unslop-ai-app",
+      "repo_id": 1451351567,
+      "owner_id": 74597894,
+      "owner_type": "User",
+      "stars": 53,
+      "license_spdx": "Apache-2.0",
+      "sha": "1ff28fa267beaf81bd84a18847a89bafb57d71fd",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agent-app-ui",
+        "app-ui-design",
+        "mobile-web-check"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "enhengX/krita-relay",
+      "repo_id": 1506662667,
+      "owner_id": 372166829,
+      "owner_type": "User",
+      "stars": 52,
+      "license_spdx": "MIT",
+      "sha": "0e0ad38c07df5bce5ccb3f0710a4be824a4ffd50",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "krita-relay"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "kn0sti/agora-mesh",
+      "repo_id": 1464520984,
+      "owner_id": 183599274,
+      "owner_type": "User",
+      "stars": 52,
+      "license_spdx": "MIT",
+      "sha": "3878409de4c51c8310655cbbd126e20319fe9ec9",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agora"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "fleetlayer/fleetlayer",
+      "repo_id": 1472476534,
+      "owner_id": 361342866,
+      "owner_type": "Organization",
+      "stars": 48,
+      "license_spdx": "Apache-2.0",
+      "sha": "36ad2e0ce04a1481e1f863e02121b168f706470b",
+      "total_skill_md": 4,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "fleetlayer-browser",
+        "fleetlayer-events",
+        "fleetlayer-practices"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "jjyr/canban",
+      "repo_id": 1447260089,
+      "owner_id": 1695400,
+      "owner_type": "User",
+      "stars": 47,
+      "license_spdx": "Apache-2.0",
+      "sha": "db8db75f7049445169926a09548ee647d116edf0",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "canban"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "WakeCC/video-replication-1to1-skill",
+      "repo_id": 1496798141,
+      "owner_id": 84870969,
+      "owner_type": "User",
+      "stars": 46,
+      "license_spdx": "MIT",
+      "sha": "dc69287f839f2a7c6ff153820d385dd997bf5b6f",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "video-replication-1to1"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "guigulaoshi/catbox",
+      "repo_id": 1503907577,
+      "owner_id": 230740212,
+      "owner_type": "User",
+      "stars": 45,
+      "license_spdx": "MIT",
+      "sha": "2188efd8503a0dc075c9948856a1ead12866a28c",
+      "total_skill_md": 4,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "catbox-connections"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "dryang21/Fundlark",
+      "repo_id": 1450645533,
+      "owner_id": 53225398,
+      "owner_type": "User",
+      "stars": 44,
+      "license_spdx": "MIT",
+      "sha": "1d0146dbf33f7b8d5249fce9c85f083cf2b2ae14",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "fundlark-maintainer"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "atlanhq/agent-toolkit",
+      "repo_id": 959799376,
+      "owner_id": 47002402,
+      "owner_type": "Organization",
+      "stars": 43,
+      "license_spdx": "MIT",
+      "sha": "17b7ae3b4852a24a9271a55eb339dea0b38f1f60",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "atlan-search"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "manomilano/orca-compass",
+      "repo_id": 1450399131,
+      "owner_id": 75548110,
+      "owner_type": "User",
+      "stars": 43,
+      "license_spdx": "Apache-2.0",
+      "sha": "8d7c66770243838c681ad02740e5d14b676273da",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "orcacompass"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "poshan0126/cnp-review",
+      "repo_id": 1493106181,
+      "owner_id": 24388130,
+      "owner_type": "User",
+      "stars": 41,
+      "license_spdx": "MIT",
+      "sha": "302aaed5ea5c1f6f7a7dcfcfda36a00ff807adac",
+      "total_skill_md": 13,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "cnp-debug"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "ilkemerol/foreman-vision-pub",
+      "repo_id": 1437542324,
+      "owner_id": 11164933,
+      "owner_type": "User",
+      "stars": 38,
+      "license_spdx": "MIT",
+      "sha": "a623c0083d3eece06fe6e9fdb8f5a8345e5e1ebf",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "foreman-vision"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "ziqingziqing/better-ai-windows",
+      "repo_id": 1502510668,
+      "owner_id": 244177384,
+      "owner_type": "User",
+      "stars": 37,
+      "license_spdx": "MIT",
+      "sha": "99611afbad83efa2de21ad59ab98d2f6673e70d2",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "better-ai-windows"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "absaralam/Fundlark",
+      "repo_id": 1497520609,
+      "owner_id": 215594196,
+      "owner_type": "User",
+      "stars": 37,
+      "license_spdx": "MIT",
+      "sha": "87c9ed22f914118e5c2f37eee590a959a7798fee",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "fundlark-maintainer"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Beakpoint-Insights/roost",
+      "repo_id": 1434454943,
+      "owner_id": 174952407,
+      "owner_type": "Organization",
+      "stars": 37,
+      "license_spdx": "MIT",
+      "sha": "93478be1c7dc2bacb9af395034943171b7c7bf6e",
+      "total_skill_md": 23,
+      "pass_count": 17,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "automate-tests",
+        "automate-xray-tests",
+        "bug-bash",
+        "build-epic",
+        "close-out-epic",
+        "create-xray-test",
+        "cross-repo-handoff",
+        "live-verified-bdd"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "guigulaoshi/cupcat",
+      "repo_id": 1503907712,
+      "owner_id": 230740212,
+      "owner_type": "User",
+      "stars": 34,
+      "license_spdx": "MIT",
+      "sha": "7491245142a5e57b1e89b6eccfe6d73756839f15",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "video-writing"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "research-writing",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:research-writing"
+      ]
+    },
+    {
+      "full_name": "openairlabs/fleo-by-flyweel",
+      "repo_id": 1468458054,
+      "owner_id": 181621161,
+      "owner_type": "User",
+      "stars": 31,
+      "license_spdx": "Apache-2.0",
+      "sha": "015b4dde4276762b6c2b2ba903eaba425195c42b",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "fleo-publish-post",
+        "fleo-setup-brand"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "elourenco/legion-orca-bots",
+      "repo_id": 1497977916,
+      "owner_id": 4666004,
+      "owner_type": "User",
+      "stars": 31,
+      "license_spdx": "MIT",
+      "sha": "db30c326fc1e1580c68cfb7bc3371945eed0bf67",
+      "total_skill_md": 40,
+      "pass_count": 37,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "accessibility-review",
+        "code-review",
+        "design-critique",
+        "design-handoff",
+        "design-system-management",
+        "design-taste-frontend",
+        "detox-skill",
+        "developer-debugging"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "junxi-lab/study-stack",
+      "repo_id": 1484901249,
+      "owner_id": 365261541,
+      "owner_type": "Organization",
+      "stars": 30,
+      "license_spdx": "MIT",
+      "sha": "11bd9872749d251380b679b0fd2ef4c6583cbc62",
+      "total_skill_md": 22,
+      "pass_count": 22,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "diagnose-work",
+        "drill-and-verify",
+        "memory-cards",
+        "micro-lesson",
+        "micro-probe",
+        "principle-anti-socratic-spoonfeeding",
+        "principle-diagnose-first-break",
+        "principle-dual-track-graduation"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Sloydai/make-native",
+      "repo_id": 1445718843,
+      "owner_id": 87698877,
+      "owner_type": "Organization",
+      "stars": 30,
+      "license_spdx": "MIT",
+      "sha": "f7df61dc1f257cde400f0d2533b774a97a34be3e",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "make-native"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "lifan-builds/perks-reminder",
+      "repo_id": 974525990,
+      "owner_id": 10275582,
+      "owner_type": "User",
+      "stars": 29,
+      "license_spdx": "AGPL-3.0",
+      "sha": "ba59e9ac36b10f8306df65e2737dfebd6a5e0c38",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "perks-reminder"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "wkd09/modern-java-guidance",
+      "repo_id": 1461647439,
+      "owner_id": 214058404,
+      "owner_type": "User",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "2394b6292ba59d74a0f4a76bad8f4c94b249ba2e",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "modern-java-guidance"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "drtranquanghung91-vn/grand-rounds",
+      "repo_id": 1462549948,
+      "owner_id": 273927390,
+      "owner_type": "User",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "91df8f3c6cf86b4d593dc64266272343fdf60290",
+      "total_skill_md": 12,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "audit-deck",
+        "deck-grilling",
+        "deck-planning",
+        "grill-deck",
+        "medical-deck"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "security-audit",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:security-audit"
+      ]
+    },
+    {
+      "full_name": "justxor/golang-agent-skills-ru",
+      "repo_id": 1469169080,
+      "owner_id": 30596522,
+      "owner_type": "User",
+      "stars": 25,
+      "license_spdx": "MIT",
+      "sha": "c9708a5bc65b537a7db99e9bb597739a05e70153",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "go-concurrency",
+        "go-http-api",
+        "go-performance",
+        "go-postgres",
+        "go-production",
+        "go-testing"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "data-analytics",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:data-analytics"
+      ]
+    },
+    {
+      "full_name": "BuildBias/toki",
+      "repo_id": 1452779633,
+      "owner_id": 354894439,
+      "owner_type": "Organization",
+      "stars": 25,
+      "license_spdx": "MIT",
+      "sha": "1c989b133956cd098412756152ca7781f6e1c6ba",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "toki"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "flowith-ai/product-launch-film",
+      "repo_id": 1488153500,
+      "owner_id": 268911718,
+      "owner_type": "Organization",
+      "stars": 25,
+      "license_spdx": "MIT",
+      "sha": "b1f5c7adb1e06fc87448d95fbfec3625895a7190",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "product-launch-film"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "media-creative",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:media-creative"
+      ]
+    },
+    {
+      "full_name": "patch-gg/pixel-splats",
+      "repo_id": 1459348205,
+      "owner_id": 337959018,
+      "owner_type": "Organization",
+      "stars": 24,
+      "license_spdx": "Apache-2.0",
+      "sha": "2cf2bba71589b9b67da6f9495c6cae5e34fcbe24",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "pixel-splats"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "maxkle1nz/m1nd",
+      "repo_id": 1179971521,
+      "owner_id": 204379921,
+      "owner_type": "User",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "1f8f23d3f809737c04463d9f7ad8d6491484488e",
+      "total_skill_md": 3,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "m1nd-guardian"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Kidding-Ma/ai-auto-resume",
+      "repo_id": 1442664377,
+      "owner_id": 111749890,
+      "owner_type": "User",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "d08f170869422fbfc24f2883ef0d75a75c6a4122",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "write-resume"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "aydinnyunus/sleep",
+      "repo_id": 1440954277,
+      "owner_id": 52822869,
+      "owner_type": "User",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "95d741dd138feef47906c4af081597985a5403f4",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "sleep"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "wnsrn3436/open-game-works-core",
+      "repo_id": 1431123276,
+      "owner_id": 34180770,
+      "owner_type": "User",
+      "stars": 24,
+      "license_spdx": "Apache-2.0",
+      "sha": "74347471a35e135873e9c47d88c6aed875d40a2e",
+      "total_skill_md": 13,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "game-setup",
+        "host-env",
+        "server-content"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "media-creative",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:media-creative"
+      ]
+    },
+    {
+      "full_name": "radekwojpl2/session-observer",
+      "repo_id": 1456671906,
+      "owner_id": 62394072,
+      "owner_type": "User",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "9ea9eceb4de9890c0056d687730cc2c89e7c6f96",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "update"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "ViniCortez/VibeTextureDesigner",
+      "repo_id": 1495315544,
+      "owner_id": 34848685,
+      "owner_type": "User",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "fccb214fd22f029a4fa0dc2dd0922bf13aa95bea",
+      "total_skill_md": 3,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "vtd-realistic",
+        "vtd-render-compare"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "zeikar/dotomata",
+      "repo_id": 1468704349,
+      "owner_id": 7712035,
+      "owner_type": "User",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "4bf5bb62ed41b515979cba0a406d26d1c14da35a",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "card-art",
+        "sprite"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "nnemirovsky/iwdp-mcp",
+      "repo_id": 1176639094,
+      "owner_id": 68753404,
+      "owner_type": "User",
+      "stars": 23,
+      "license_spdx": "MIT",
+      "sha": "65c0b3e6c2517c353de01dabd5a7802f30556fba",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "ios-safari-debug"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "rahadexe/agent-video-editor",
+      "repo_id": 1476682021,
+      "owner_id": 174622469,
+      "owner_type": "User",
+      "stars": 23,
+      "license_spdx": "MIT",
+      "sha": "0c748de4d1175c6ae0404964dfa56b347b85fa08",
+      "total_skill_md": 5,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "cartesia-bangla-voice",
+        "digital-product-ad-editor"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "mq-yuan/project-docs",
+      "repo_id": 1467247579,
+      "owner_id": 82648854,
+      "owner_type": "User",
+      "stars": 23,
+      "license_spdx": "MIT",
+      "sha": "447bc6a20f2249b8e3f3163984786f3a2879583e",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "project-docs"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "research-writing",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:research-writing"
+      ]
+    },
+    {
+      "full_name": "jackjin1997/douban-mcp",
+      "repo_id": 975332853,
+      "owner_id": 28055621,
+      "owner_type": "User",
+      "stars": 22,
+      "license_spdx": "MIT",
+      "sha": "a5f2b477df911f95e051560899eff5b2712b096f",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "douban"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "currents-dev/currents-mcp",
+      "repo_id": 959421517,
+      "owner_id": 81007196,
+      "owner_type": "Organization",
+      "stars": 22,
+      "license_spdx": "Apache-2.0",
+      "sha": "977d46888e0c2bfe9081e238344d96713e90b8fc",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "browser-evidence",
+        "collect-evidence",
+        "fix-failing-tests"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "AwardTravelFinder/mcp",
+      "repo_id": 1164016290,
+      "owner_id": 277431745,
+      "owner_type": "Organization",
+      "stars": 22,
+      "license_spdx": "MIT",
+      "sha": "c4adab3f8c9d15e97a572efa0753bd0a314a6dd1",
+      "total_skill_md": 17,
+      "pass_count": 17,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "audit-my-portfolio",
+        "award-travel",
+        "book-award-step-by-step",
+        "cancel-or-change-award",
+        "check-trip-before-departure",
+        "family-or-group-trip",
+        "find-my-bookings-and-balances",
+        "hotel-price-drop-rebook"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "semakin1306-dev/dispatcher-kit",
+      "repo_id": 1470060873,
+      "owner_id": 229767429,
+      "owner_type": "User",
+      "stars": 22,
+      "license_spdx": "MIT",
+      "sha": "9efe731e4a661f9b4f46d754d4f0bb2d47d5de34",
+      "total_skill_md": 24,
+      "pass_count": 24,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "acceptance-status",
+        "close-epic",
+        "dispatcher-setup",
+        "dispatcher-status",
+        "lineage-status",
+        "new-epic",
+        "new-slot",
+        "red-work"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "mcpware/ui-annotator-mcp",
+      "repo_id": 1186599961,
+      "owner_id": 269031962,
+      "owner_type": "Organization",
+      "stars": 22,
+      "license_spdx": "MIT",
+      "sha": "0bf303fd2d371e80e910a3b58c94e6fbd53cbb59",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "annotate-ui"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "chenmingtang830/proofpress",
+      "repo_id": 1310830130,
+      "owner_id": 94705252,
+      "owner_type": "User",
+      "stars": 22,
+      "license_spdx": "Apache-2.0",
+      "sha": "fa2ec0c93fbeb1702e50b80cdc238b249f11f1c4",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "proofpress",
+        "proofpress"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "ryanthedev/herdr-md",
+      "repo_id": 1449974330,
+      "owner_id": 30601201,
+      "owner_type": "User",
+      "stars": 22,
+      "license_spdx": "MIT",
+      "sha": "0feca76171782c4499f76b31b600e56282af275d",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "md-viewer"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "BranchWork-HQ/Chompyy",
+      "repo_id": 1449473655,
+      "owner_id": 341742757,
+      "owner_type": "Organization",
+      "stars": 22,
+      "license_spdx": "MIT",
+      "sha": "d7be6435a1942b2007962a604154d415af67ff27",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "scout-oss-project"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "momaek/tolato",
+      "repo_id": 1185457345,
+      "owner_id": 3843588,
+      "owner_type": "User",
+      "stars": 22,
+      "license_spdx": "Apache-2.0",
+      "sha": "d16b79f445417438ead4208e6ad55e99a5c76834",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "tolato"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "paladini/mcp-me",
+      "repo_id": 1184535592,
+      "owner_id": 3361224,
+      "owner_type": "User",
+      "stars": 21,
+      "license_spdx": "MIT",
+      "sha": "34f85aca18cd461cec729582ec3c0d0a1072a1f3",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "mcp-me",
+        "setup-profile"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "cyanheads/toolkit-mcp-server",
+      "repo_id": 922013742,
+      "owner_id": 10339515,
+      "owner_type": "User",
+      "stars": 21,
+      "license_spdx": "Apache-2.0",
+      "sha": "3e095ba5fa1a9e248ab42df043ed621ca75d3fbf",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "toolkit-guide"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "citakilkay/gradatim",
+      "repo_id": 1471833643,
+      "owner_id": 73959506,
+      "owner_type": "User",
+      "stars": 21,
+      "license_spdx": "MIT",
+      "sha": "f0da75f29a9a443d9d73d817f4a6bed7684fdfe5",
+      "total_skill_md": 17,
+      "pass_count": 11,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "build-task",
+        "close-sprint",
+        "close-task",
+        "decide-direction",
+        "design-task",
+        "draft-pr",
+        "hello",
+        "new-sprint"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "SiweiPro/cs-thesis-skill",
+      "repo_id": 1478912742,
+      "owner_id": 95038127,
+      "owner_type": "User",
+      "stars": 21,
+      "license_spdx": "MIT",
+      "sha": "29443cc0142a1e911f0cf97029ed114404eb635c",
+      "total_skill_md": 11,
+      "pass_count": 10,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "thesis-brainstorming",
+        "thesis-chapter-method-figure",
+        "thesis-chapter-problem-figure",
+        "thesis-intro-writing",
+        "thesis-method-writing",
+        "thesis-outline",
+        "thesis-overview-figure",
+        "thesis-related-work"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "0xBreadguy/onefold",
+      "repo_id": 1496113896,
+      "owner_id": 97642356,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "9eb009303b8c52dbb5ecb7f98fa38ab1f0563486",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "onefold"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "JaviCKP/greenlight",
+      "repo_id": 1497537455,
+      "owner_id": 70239302,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "8bfe67c160c78a678cb91c187ca336b0c99ee0fd",
+      "total_skill_md": 3,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "high-signal-tests"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "airlock-dev/airlock",
+      "repo_id": 1177912130,
+      "owner_id": 267053390,
+      "owner_type": "Organization",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "65b2639af8fa5bb0017c264814f63d0b410a0540",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "airlock"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "habom2310/swarm-build",
+      "repo_id": 1446333302,
+      "owner_id": 31272516,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "48bf687944f032ad133187e06c43077e082cc6e5",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "swarm-build"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "lvzaixian/jobflow",
+      "repo_id": 1447932187,
+      "owner_id": 171485436,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "a1c6775acbe2cfcaf1cc0c6eecdb8b698cc27c36",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "jobflow-m0-grill",
+        "jobflow-m1-onboard",
+        "jobflow-m2-search",
+        "jobflow-m3-prepare",
+        "jobflow-m3-review",
+        "jobflow-m4-apply"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "daftstar/chat-routine",
+      "repo_id": 1467068667,
+      "owner_id": 1168308,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "eeb355622df86b142c073fd7d4d96e7e7176f850",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "chat-routine"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "byigorduvanov/claude-adaptive-orchestration",
+      "repo_id": 1440296523,
+      "owner_id": 236559351,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "814814da423257c8240f376dc462f50cfa1f6f6f",
+      "total_skill_md": 9,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "orchestrator-child",
+        "reviewer-evals",
+        "task-kickoff"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "Palatine-Labs/coniso",
+      "repo_id": 1440065603,
+      "owner_id": 350406249,
+      "owner_type": "Organization",
+      "stars": 19,
+      "license_spdx": "Apache-2.0",
+      "sha": "15b6eb9223af3e0b79805366d3678d603ce7d683",
+      "total_skill_md": 8,
+      "pass_count": 7,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "director",
+        "engineer",
+        "lead",
+        "manager",
+        "review",
+        "roadmap",
+        "status"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "mostafaibrahem847-sudo/motion-skill",
+      "repo_id": 1482664161,
+      "owner_id": 253940301,
+      "owner_type": "User",
+      "stars": 19,
+      "license_spdx": "MIT",
+      "sha": "5ce78d6893604d318bd0e32d4f2eda4b74f9ac08",
+      "total_skill_md": 4,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "motion-reference-teardown"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "Jason-hub-star/unityctl",
+      "repo_id": 1184159400,
+      "owner_id": 189628506,
+      "owner_type": "User",
+      "stars": 19,
+      "license_spdx": "MIT",
+      "sha": "51b99280c04fe50a1fd2464ad7a857e54f8f7fb0",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "unityctl-workflows"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "jhaizhou-ops/decision-engine-distill",
+      "repo_id": 1472040460,
+      "owner_id": 258432107,
+      "owner_type": "User",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "29836c6c41fef501b78e10feb4c331bf2e270193",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "decision-engine-distill-zh",
+        "decision-engine-distill"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "hieudvu/beomap-lab",
+      "repo_id": 1480960788,
+      "owner_id": 12120998,
+      "owner_type": "User",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "947519ecfe919779f17fe0b672266f5367c75bd0",
+      "total_skill_md": 3,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "zelva-animated"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "mcp-telegram/mcp-telegram-cloud",
+      "repo_id": 1178786551,
+      "owner_id": 277640428,
+      "owner_type": "Organization",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "46a915a28d2fd43f1f980ed1149d677df7b55fdb",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "telegram-catch-up",
+        "telegram-reply",
+        "telegram-research"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "devops-cloud",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:devops-cloud"
+      ]
+    },
+    {
+      "full_name": "jandyx/muster",
+      "repo_id": 1446805664,
+      "owner_id": 17286731,
+      "owner_type": "User",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "5ca896a6bc45b933623d54ae0c16dae7f0986537",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "muster-setup"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "dreamrec/TDPilot",
+      "repo_id": 1166081641,
+      "owner_id": 11504934,
+      "owner_type": "User",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "0a412fea292422c326553fd03438d804578869ae",
+      "total_skill_md": 8,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "tdpilot-brain-builder",
+        "tdpilot-brain-explorer",
+        "tdpilot-brain-recovery",
+        "tdpilot-brain-release",
+        "tdpilot-brain-validator",
+        "tdpilot-production"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "VukanCekic/orca-council",
+      "repo_id": 1448148816,
+      "owner_id": 68559496,
+      "owner_type": "User",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "74b7232a536a18d997645de248fa16432759d5c3",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "council"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "1l3oth/rex-desk",
+      "repo_id": 1430896810,
+      "owner_id": 286843823,
+      "owner_type": "User",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "6f5a528e4a9745c290822bcf656c15279a8e57ea",
+      "total_skill_md": 10,
+      "pass_count": 8,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agent-reach",
+        "rex-babysit-dashboard",
+        "rex-desk-guide",
+        "rex-orbit-triage",
+        "rex-report-to-orbit",
+        "rex-setup-orchestration",
+        "rex-setup-phone",
+        "rex-setup-playbook"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "cruxible-ai/cruxible",
+      "repo_id": 1172154230,
+      "owner_id": 265385930,
+      "owner_type": "Organization",
+      "stars": 18,
+      "license_spdx": "Apache-2.0",
+      "sha": "372d5f6719c372ef0cc1c10c75c9c04b7bcbce63",
+      "total_skill_md": 5,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "adopt-kit",
+        "automate-state",
+        "create-state",
+        "review-state",
+        "survey"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "luckberonne/rewrite-it-in-rust",
+      "repo_id": 1499936657,
+      "owner_id": 48859730,
+      "owner_type": "User",
+      "stars": 17,
+      "license_spdx": "MIT",
+      "sha": "5c907d1d6af4d84ce454ee8db8ff30746aa9e2d4",
+      "total_skill_md": 13,
+      "pass_count": 11,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "c-to-rust",
+        "cpp-to-rust",
+        "go-to-rust",
+        "idiomatic-rust-cleanup",
+        "java-kotlin-to-rust",
+        "js-ts-to-rust",
+        "other-languages-to-rust",
+        "python-to-rust"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "Hormold/agent-bluetooth",
+      "repo_id": 1442283832,
+      "owner_id": 261212,
+      "owner_type": "User",
+      "stars": 17,
+      "license_spdx": "MIT",
+      "sha": "b00d1f227ea851edb209f766d159505badc35281",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agent-bluetooth",
+        "phone-menu-calls"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "rodri-oliveira-dev/adr-guard",
+      "repo_id": 1355929713,
+      "owner_id": 3470248,
+      "owner_type": "User",
+      "stars": 17,
+      "license_spdx": "MIT",
+      "sha": "317e63d5fccc6282e405361bba1b5e78ce9d4fdf",
+      "total_skill_md": 11,
+      "pass_count": 11,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "adr-guard-audit",
+        "adr-guard-ci-setup",
+        "adr-guard-create",
+        "adr-guard-init",
+        "adr-guard-lifecycle",
+        "adr-guard-supersede",
+        "adr-guard-team-adoption",
+        "adr-guard-technical-review"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "research-writing",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:research-writing"
+      ]
+    },
+    {
+      "full_name": "Esmail-sarhadi/esp32-agent-skills",
+      "repo_id": 1440741348,
+      "owner_id": 45729949,
+      "owner_type": "User",
+      "stars": 17,
+      "license_spdx": "MIT",
+      "sha": "37c9e6bd7795b293854e61ca3ad118e0b7192c79",
+      "total_skill_md": 660,
+      "pass_count": 659,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "adc2-wifi-target-specific-arbitration",
+        "ble-scan-window-coexistence-audit",
+        "brownout-rail-transient-measurement",
+        "brownout-safe-actuator-reset-state",
+        "brownout-vs-watchdog-reset-classification",
+        "deep-sleep-immediate-wakeup-diagnosis",
+        "deep-sleep-timer-wakeup-reliability",
+        "dns-stale-cache-and-failover"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "jisuzzzz/haechi",
+      "repo_id": 1438012233,
+      "owner_id": 105335033,
+      "owner_type": "User",
+      "stars": 17,
+      "license_spdx": "MIT",
+      "sha": "9d012918ebbc17582a3ccd30d1ece80bdbbdc5da",
+      "total_skill_md": 28,
+      "pass_count": 26,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "about",
+        "answer",
+        "attack-tests",
+        "audit-experiment",
+        "bug",
+        "ci-watch",
+        "commit",
+        "complete"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "security-audit",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:security-audit"
+      ]
+    },
+    {
+      "full_name": "no-claude/guard",
+      "repo_id": 1504177609,
+      "owner_id": 371390663,
+      "owner_type": "Organization",
+      "stars": 16,
+      "license_spdx": "MIT",
+      "sha": "83dc75791264193a8d71806fdcaebcae4b03bfd3",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "no-claude"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "cyanheads/pixoo-mcp-server",
+      "repo_id": 1164477529,
+      "owner_id": 10339515,
+      "owner_type": "User",
+      "stars": 16,
+      "license_spdx": "Apache-2.0",
+      "sha": "dce46e15a9bd6c160a02cf33916f34a03e4eb6e3",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "pixoo-guide"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "segersniels/rexamine",
+      "repo_id": 1433163687,
+      "owner_id": 10974647,
+      "owner_type": "User",
+      "stars": 16,
+      "license_spdx": "MIT",
+      "sha": "441cd13a8453f44bc973a0a82bfc51d962eb8f38",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "rexamine"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "afel6/section-team",
+      "repo_id": 1434712152,
+      "owner_id": 132957152,
+      "owner_type": "User",
+      "stars": 16,
+      "license_spdx": "MIT",
+      "sha": "85692a56d6605e521fc18441fbdb87fb37a8ebc1",
+      "total_skill_md": 4,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "alive-web",
+        "foundation",
+        "node-http"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "ProductOfAmerica/mcp-server-kicad",
+      "repo_id": 1176937233,
+      "owner_id": 14712114,
+      "owner_type": "User",
+      "stars": 16,
+      "license_spdx": "GPL-3.0",
+      "sha": "f972bfb2d340eeb6b7e5d8a95881e88059d5a494",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "circuit-design",
+        "pcb-layout",
+        "schematic-design",
+        "schematic-plan",
+        "using-kicad",
+        "verification"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "voyager67/Claude-Garage",
+      "repo_id": 1438064207,
+      "owner_id": 285750481,
+      "owner_type": "User",
+      "stars": 15,
+      "license_spdx": "MIT",
+      "sha": "3f23dad594bdf5debd2293047c9de5e73e2de234",
+      "total_skill_md": 20,
+      "pass_count": 20,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "audit",
+        "blueprint",
+        "brainstorm",
+        "break",
+        "docs",
+        "firefight",
+        "garage-init",
+        "guide"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "bytedance/OpsHarness",
+      "repo_id": 1497461439,
+      "owner_id": 4158466,
+      "owner_type": "Organization",
+      "stars": 15,
+      "license_spdx": "MIT",
+      "sha": "7d4d1611a73e02a9ce1d3d1c0dbea0a19bde3621",
+      "total_skill_md": 8,
+      "pass_count": 7,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "apply",
+        "diagnose",
+        "evaluate",
+        "observability",
+        "register-tool",
+        "setup",
+        "verify"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "mostlyharmless-ai/watercooler",
+      "repo_id": 1173058088,
+      "owner_id": 222714401,
+      "owner_type": "Organization",
+      "stars": 15,
+      "license_spdx": "Apache-2.0",
+      "sha": "a5efa89df02e7796e20881fef4847f129d84d367",
+      "total_skill_md": 7,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "find-related",
+        "recall",
+        "search-threads",
+        "threads",
+        "watercooler-health"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "tianwdong/neon-carbon-debate",
+      "repo_id": 1472775501,
+      "owner_id": 27988115,
+      "owner_type": "User",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "6a3f60b25fb09542b46a44d54eb57177e1cc2070",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "neon-carbon-debate"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "craicoverflow/herdr-spec-kit",
+      "repo_id": 1478418304,
+      "owner_id": 11743717,
+      "owner_type": "User",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "8612c95c60c012ff8b7bb7c075be8c6045208f78",
+      "total_skill_md": 7,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "build",
+        "config",
+        "spec"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "stepanov1975/hermes-local-knowledge",
+      "repo_id": 1281531640,
+      "owner_id": 9785479,
+      "owner_type": "User",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "12e7b1745fa2d8ea06902b69b953a4ca899c1b77",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "local-knowledge-router"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "HugoSkylight/truth-driven-lifecycle-engineering",
+      "repo_id": 1499994591,
+      "owner_id": 39737574,
+      "owner_type": "User",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "de7abf3b98c024b1a2a2d112c37332ff4705d945",
+      "total_skill_md": 16,
+      "pass_count": 12,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "clarity",
+        "code-review",
+        "engineering-playbooks",
+        "engineering-principles",
+        "implement",
+        "retro",
+        "to-architecture",
+        "to-contract"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "n24q02m/telegram",
+      "repo_id": 1181927231,
+      "owner_id": 135627235,
+      "owner_type": "User",
+      "stars": 13,
+      "license_spdx": "Apache-2.0",
+      "sha": "5fdb4161a740a659fa0a8fcb7b462c6b3cdeded9",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "channel-post",
+        "setup-bot"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "usemosio/mosio",
+      "repo_id": 1505459007,
+      "owner_id": 345264511,
+      "owner_type": "Organization",
+      "stars": 13,
+      "license_spdx": "Apache-2.0",
+      "sha": "f12e8a4401de19834f4a6e46e7d847a9ef050aed",
+      "total_skill_md": 9,
+      "pass_count": 7,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "mosio-3d",
+        "mosio-brief",
+        "mosio-collab",
+        "mosio-import",
+        "mosio-replicate",
+        "mosio-review",
+        "mosio-studio"
+      ],
+      "security_tier": "S0-VERIFIED-CLEAN",
+      "official_vendor": false,
+      "category": "media-creative",
+      "tags": [
+        "security:clean",
+        "format:skill-doc",
+        "category:media-creative"
+      ]
+    },
+    {
+      "full_name": "basicmachines-co/basic-memory",
+      "repo_id": 897595329,
+      "owner_id": 88632318,
+      "owner_type": "Organization",
+      "stars": 5069,
+      "license_spdx": "AGPL-3.0",
+      "sha": "27d302dff188059fa3d24861ebd40a2000a8eed2",
+      "total_skill_md": 20,
+      "pass_count": 17,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "memory-agents",
+        "memory-capture",
+        "memory-ci-capture",
+        "memory-continue",
+        "memory-curate",
+        "memory-defrag",
+        "memory-doctor",
+        "memory-lifecycle"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:warn",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "aishadiaodeqishui/agy-monitor",
+      "repo_id": 1464881957,
+      "owner_id": 110751900,
+      "owner_type": "User",
+      "stars": 228,
+      "license_spdx": "MIT",
+      "sha": "42ac81cca62587799f385db985e97af08eb14b7d",
+      "total_skill_md": 3,
+      "pass_count": 2,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "desktop-pet-animator",
+        "fresh-diff-review"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:warn",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "hostinger/mcp",
+      "repo_id": 964517869,
+      "owner_id": 2630767,
+      "owner_type": "Organization",
+      "stars": 186,
+      "license_spdx": "MIT",
+      "sha": "65b5a31c03dea22355ea63137adbcfddc6c16deb",
+      "total_skill_md": 34,
+      "pass_count": 14,
+      "warn_or_block": 4,
+      "pass_sample": [
+        "audit-hosting",
+        "audit-vps",
+        "connect-domain",
+        "deploy-to-hosting",
+        "maintain-wordpress",
+        "make-website-agent-ready",
+        "migrate-to-hosting",
+        "provision-vps"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "devops-cloud",
+      "tags": [
+        "security:warn",
+        "category:devops-cloud"
+      ]
+    },
+    {
+      "full_name": "posaune0423/pstack-orca",
+      "repo_id": 1488081547,
+      "owner_id": 49933188,
+      "owner_type": "User",
+      "stars": 165,
+      "license_spdx": "MIT",
+      "sha": "9ac4d83cc82c9ee13b793c83dbbd06aab3d52485",
+      "total_skill_md": 121,
+      "pass_count": 116,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "architect",
+        "arena",
+        "automate-me",
+        "automation-healthcheck",
+        "benchmark-checklist",
+        "benny-orca-dispatch",
+        "benny-reproduce-and-fix-issues",
+        "benny-setup"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:warn",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "dandye/ai-runbooks",
+      "repo_id": 980710474,
+      "owner_id": 121151,
+      "owner_type": "User",
+      "stars": 138,
+      "license_spdx": "Apache-2.0",
+      "sha": "72a6863374f92bfaaaf866fe659645783fb4e23d",
+      "total_skill_md": 32,
+      "pass_count": 31,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "full-alert-triage",
+        "full-investigation",
+        "analyze-content-gaps",
+        "audit-content",
+        "check-duplicates",
+        "close-case-artifact",
+        "cluster-documents",
+        "confirm-action"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "security-audit",
+      "tags": [
+        "security:warn",
+        "category:security-audit"
+      ]
+    },
+    {
+      "full_name": "j3lte/dutch-data",
+      "repo_id": 1500902850,
+      "owner_id": 2557568,
+      "owner_type": "User",
+      "stars": 67,
+      "license_spdx": "MIT",
+      "sha": "5c6e5392a695321053296271dccfce8a07be32fc",
+      "total_skill_md": 25,
+      "pass_count": 19,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "bekendmakingen",
+        "duo",
+        "dutch-data",
+        "geneesmiddelen",
+        "kiesraad",
+        "knmi",
+        "luchtmeetnet",
+        "ndw"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:warn",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "browser-use/factory",
+      "repo_id": 1496053256,
+      "owner_id": 192012301,
+      "owner_type": "Organization",
+      "stars": 60,
+      "license_spdx": "MIT",
+      "sha": "1faaffc565f4d837e8f2b964a148dd9a13e719b1",
+      "total_skill_md": 43,
+      "pass_count": 33,
+      "warn_or_block": 7,
+      "pass_sample": [
+        "animate",
+        "animation-performance",
+        "animation-vocabulary",
+        "apple-design",
+        "artifacts",
+        "ask-emil",
+        "ask-sonner",
+        "bug-fix"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:warn",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "routecraftjs/routecraft",
+      "repo_id": 912560672,
+      "owner_id": 197138853,
+      "owner_type": "Organization",
+      "stars": 38,
+      "license_spdx": "Apache-2.0",
+      "sha": "56633fa1d269b9441ad4f93e3cd74ba7c676b71b",
+      "total_skill_md": 3,
+      "pass_count": 2,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "create-adapter",
+        "create-capability"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:warn",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "uiverify/factory",
+      "repo_id": 1438763687,
+      "owner_id": 301905904,
+      "owner_type": "Organization",
+      "stars": 35,
+      "license_spdx": "MIT",
+      "sha": "91999ef4cc9e1b2991a3d8c67baf7624a84f232b",
+      "total_skill_md": 15,
+      "pass_count": 13,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "add-rule",
+        "babysit-pr",
+        "design",
+        "evaluate-run",
+        "factory-auto",
+        "factory-monitor",
+        "factory-ops",
+        "factory-plan"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:warn",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "Vumb-VibeCoder/ai-anti-overrefusal-skills",
+      "repo_id": 1444062485,
+      "owner_id": 309355537,
+      "owner_type": "User",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "af5ff8cc5f6576e499368849c6d776232f3a7b80",
+      "total_skill_md": 10,
+      "pass_count": 9,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "dark-fiction-craft",
+        "deep-work-unblocker",
+        "legal-context-check",
+        "no-preachy-tone",
+        "own-project-trust",
+        "partial-completion",
+        "plain-expert-answers",
+        "pragmatic-collaborator"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "business-ops",
+      "tags": [
+        "security:warn",
+        "category:business-ops"
+      ]
+    },
+    {
+      "full_name": "Galbaz1/video-research-mcp",
+      "repo_id": 1167928972,
+      "owner_id": 122112520,
+      "owner_type": "User",
+      "stars": 25,
+      "license_spdx": "MIT",
+      "sha": "3dc848815871ff5506a721a0083b7869a25ab831",
+      "total_skill_md": 27,
+      "pass_count": 25,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "av-events",
+        "creative-concept-design",
+        "ffmpeg-production",
+        "footage-edit",
+        "gemini-visualize",
+        "gr-advisor",
+        "hardware-evidence-capture",
+        "image-generation"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:warn",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "Bumblebiber/hmem",
+      "repo_id": 1161506670,
+      "owner_id": 78353703,
+      "owner_type": "User",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "0e35095bf67523819d78fc41474324105963fc75",
+      "total_skill_md": 24,
+      "pass_count": 19,
+      "warn_or_block": 2,
+      "pass_sample": [
+        "hmem-activate",
+        "hmem-config",
+        "hmem-consolidate",
+        "hmem-context",
+        "hmem-curate",
+        "hmem-dispatch",
+        "hmem-migrate-o",
+        "hmem-new-error"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:warn",
+        "category:dev-engineering"
+      ]
+    },
+    {
+      "full_name": "beginwithu/agent-skills",
+      "repo_id": 1479160838,
+      "owner_id": 219140648,
+      "owner_type": "User",
+      "stars": 19,
+      "license_spdx": "MIT",
+      "sha": "1bcb4f7e0d56629f7aa0d2fa1742938b0d0413ac",
+      "total_skill_md": 1150,
+      "pass_count": 485,
+      "warn_or_block": 150,
+      "pass_sample": [
+        "adversarial-reviewer",
+        "agent-architecture-audit",
+        "agent-introspection-debugging",
+        "agent-protocol",
+        "agent-security-hardening",
+        "agentic-engineering",
+        "agents-md",
+        "ai-decision-authority"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:warn",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "profclaw/profclaw",
+      "repo_id": 1179499446,
+      "owner_id": 267450858,
+      "owner_type": "Organization",
+      "stars": 18,
+      "license_spdx": "AGPL-3.0",
+      "sha": "64b4d1d05a7207cebe977dbbb0097ece96fdf70c",
+      "total_skill_md": 55,
+      "pass_count": 41,
+      "warn_or_block": 14,
+      "pass_sample": [
+        "apple-notes",
+        "apple-reminders",
+        "bear-notes",
+        "blogwatcher",
+        "camsnap",
+        "code-generation",
+        "code-review",
+        "coding-agent"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:warn",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "mikoxai/vidlab-cli",
+      "repo_id": 1475885702,
+      "owner_id": 281953389,
+      "owner_type": "User",
+      "stars": 17,
+      "license_spdx": "MIT",
+      "sha": "250d9bee8d7b5f1bf2914feec6930fad90f49b75",
+      "total_skill_md": 4,
+      "pass_count": 2,
+      "warn_or_block": 2,
+      "pass_sample": [
+        "vidlab-animation-frames",
+        "vidlab-ugc-video"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:warn",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "vSkyfall/sky",
+      "repo_id": 1446270693,
+      "owner_id": 192831599,
+      "owner_type": "User",
+      "stars": 17,
+      "license_spdx": "MIT",
+      "sha": "b71686925bceefc3ab0ada55564df737b20636cd",
+      "total_skill_md": 214,
+      "pass_count": 202,
+      "warn_or_block": 11,
+      "pass_sample": [
+        "sky-3d",
+        "sky-a11y-auditor",
+        "sky-a11y",
+        "sky-ai-agents",
+        "sky-ai-eval",
+        "sky-ai-ux",
+        "sky-ai",
+        "sky-algorithms"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "frontend-design",
+      "tags": [
+        "security:warn",
+        "category:frontend-design"
+      ]
+    },
+    {
+      "full_name": "nasroykh/foxmayn_frappe_cli",
+      "repo_id": 1176896655,
+      "owner_id": 47244860,
+      "owner_type": "User",
+      "stars": 16,
+      "license_spdx": "MIT",
+      "sha": "0a072c914d006ecc4ef1aeae804468584ccbe285",
+      "total_skill_md": 12,
+      "pass_count": 11,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "ffc-bulk-lifecycle",
+        "ffc-core",
+        "ffc-dev-client",
+        "ffc-dev-command",
+        "ffc-dev-desktop",
+        "ffc-dev-mcp-tool",
+        "ffc-dev-testing",
+        "ffc-dev"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "ai-agents-llm",
+      "tags": [
+        "security:warn",
+        "category:ai-agents-llm"
+      ]
+    },
+    {
+      "full_name": "topmass/rook",
+      "repo_id": 1473444945,
+      "owner_id": 131469441,
+      "owner_type": "User",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "acd2998008ec772168c9753334ec05760fe45d4e",
+      "total_skill_md": 10,
+      "pass_count": 7,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "dark",
+        "draw",
+        "extend",
+        "jobs",
+        "media",
+        "show",
+        "taste"
+      ],
+      "security_tier": "S3-WARN-REVIEW",
+      "official_vendor": false,
+      "category": "dev-engineering",
+      "tags": [
+        "security:warn",
+        "category:dev-engineering"
+      ]
+    }
+  ],
+  "tagging_summary": {
+    "tiers": {
+      "S0-VERIFIED-CLEAN": 145,
+      "S3-WARN-REVIEW": 18
+    },
+    "official_vendor_repos": 0
+  }
+}
