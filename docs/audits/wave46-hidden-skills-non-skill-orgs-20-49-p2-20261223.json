@@ -1,0 +1,615 @@
+{
+  "summary": {
+    "probed": 375,
+    "with_skills_dir": 62,
+    "passing_repos": 35,
+    "zero_warn_repos": 30,
+    "total_passing_skills": 146
+  },
+  "recommended": [
+    {
+      "full_name": "lorelum/lorelum",
+      "repo_id": 1289022368,
+      "owner_id": 299784523,
+      "owner_type": "Organization",
+      "stars": 30,
+      "license_spdx": "Apache-2.0",
+      "sha": "e96a9abe4c709d061ad145e8a220a8a68d3000b3",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "lorelum"
+      ]
+    },
+    {
+      "full_name": "TideSurf/core",
+      "repo_id": 1180679960,
+      "owner_id": 267730729,
+      "owner_type": "Organization",
+      "stars": 29,
+      "license_spdx": "Apache-2.0",
+      "sha": "be455f6058307059e3cc8f16409f241dabe52c46",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "tidesurf-browser"
+      ]
+    },
+    {
+      "full_name": "pascalorg/lingo",
+      "repo_id": 1292887429,
+      "owner_id": 214160140,
+      "owner_type": "Organization",
+      "stars": 29,
+      "license_spdx": "MIT",
+      "sha": "8be51c7034e319e02de8578765a3052f79982315",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "lingo"
+      ]
+    },
+    {
+      "full_name": "EnzymeAD/ReactantNitro.jl",
+      "repo_id": 1372971751,
+      "owner_id": 91081904,
+      "owner_type": "Organization",
+      "stars": 28,
+      "license_spdx": "MIT",
+      "sha": "862a671df9ec7eec31d6c0e84955f224c8e1b47f",
+      "total_skill_md": 11,
+      "pass_count": 11,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "reactantnitro-accelerators",
+        "reactantnitro-checkpoint-resume",
+        "reactantnitro-device-boundary",
+        "reactantnitro-experiment",
+        "reactantnitro-export",
+        "reactantnitro-kaimon",
+        "reactantnitro-manual",
+        "reactantnitro-metrics"
+      ]
+    },
+    {
+      "full_name": "LilithGames/a2wave",
+      "repo_id": 1324720705,
+      "owner_id": 7847155,
+      "owner_type": "Organization",
+      "stars": 27,
+      "license_spdx": "Apache-2.0",
+      "sha": "1e1b82db15c6e6a2f17cd8be5a7555a662d42626",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "a2wave-cli"
+      ]
+    },
+    {
+      "full_name": "BeckhamLabsLLC/kicad-jlcpcb",
+      "repo_id": 1216451834,
+      "owner_id": 249525284,
+      "owner_type": "Organization",
+      "stars": 27,
+      "license_spdx": "MIT",
+      "sha": "9b8a7213de4dee0299eff45b59590952be9155c5",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "kicad-jlcpcb-workflow"
+      ]
+    },
+    {
+      "full_name": "weighthouse/weighthouse",
+      "repo_id": 1400768345,
+      "owner_id": 350450117,
+      "owner_type": "Organization",
+      "stars": 27,
+      "license_spdx": "MIT",
+      "sha": "ed6ff1419675faf5d655712fba35b1543145848e",
+      "total_skill_md": 10,
+      "pass_count": 10,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "weighthouse-cleanup",
+        "weighthouse-download",
+        "weighthouse-integrity-review",
+        "weighthouse-inventory",
+        "weighthouse-library-review",
+        "weighthouse-move",
+        "weighthouse-research",
+        "weighthouse-storage-planning"
+      ]
+    },
+    {
+      "full_name": "AppliedIR/sift-mcp",
+      "repo_id": 1162297260,
+      "owner_id": 258743206,
+      "owner_type": "Organization",
+      "stars": 27,
+      "license_spdx": "MIT",
+      "sha": "6e169fb788fe77ca0924c74b896ab9d6f225dcbc",
+      "total_skill_md": 8,
+      "pass_count": 8,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "finding-skeptic",
+        "vhir-ingest",
+        "vhir-malware-escalation",
+        "vhir-playbooks",
+        "vhir-report-writing",
+        "vhir-start-case",
+        "vhir-tool-reference",
+        "vhir-welcome"
+      ]
+    },
+    {
+      "full_name": "open-neko/openneko",
+      "repo_id": 1230573097,
+      "owner_id": 279673970,
+      "owner_type": "Organization",
+      "stars": 26,
+      "license_spdx": "Apache-2.0",
+      "sha": "dff39340961a03ed8c6918fdb7dbc15eb8f67fb6",
+      "total_skill_md": 3,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "bike-rentals-desk",
+        "my-pack-guide"
+      ]
+    },
+    {
+      "full_name": "Synter-Media-AI/mcp-server",
+      "repo_id": 1145382944,
+      "owner_id": 249180902,
+      "owner_type": "Organization",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "b536374b3370ad7edea330a5929ed5a44374eaaf",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "budget-optimizer",
+        "campaign-manager",
+        "competitor-research",
+        "creative-generator",
+        "performance-analyzer",
+        "synter-ads"
+      ]
+    },
+    {
+      "full_name": "HorizunGroup/naviscoord-mcp",
+      "repo_id": 1334800315,
+      "owner_id": 312141329,
+      "owner_type": "Organization",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "e6694ec530020068449e34f087208b43ef363af5",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "naviscoord-setup"
+      ]
+    },
+    {
+      "full_name": "adwarp-dev/adwarp",
+      "repo_id": 1269596073,
+      "owner_id": 344476472,
+      "owner_type": "Organization",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "38f12a3a1b1707df8b1a14442f5556dd6df43998",
+      "total_skill_md": 11,
+      "pass_count": 11,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "adwarp-account-audit",
+        "adwarp-audiences",
+        "adwarp-competitors",
+        "adwarp-experiments",
+        "adwarp-gads-launch",
+        "adwarp-health",
+        "adwarp-launch",
+        "adwarp-leads"
+      ]
+    },
+    {
+      "full_name": "huasheng-labs/huasheng-cli",
+      "repo_id": 1482563861,
+      "owner_id": 363968272,
+      "owner_type": "Organization",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "a733b0607cb74024703aceaa201d8a630aba5815",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "flows",
+        "upgrade",
+        "videos"
+      ]
+    },
+    {
+      "full_name": "varrdinc/varrd",
+      "repo_id": 1169968122,
+      "owner_id": 317059782,
+      "owner_type": "Organization",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "ba456bc74295912773409da439c15422effec634",
+      "total_skill_md": 7,
+      "pass_count": 7,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "varrd-balance",
+        "varrd-edges",
+        "varrd-hypothesis",
+        "varrd-research",
+        "varrd-reset",
+        "varrd-search",
+        "varrd-upload"
+      ]
+    },
+    {
+      "full_name": "aichatwatch/aicw-ai-mentions",
+      "repo_id": 1072290954,
+      "owner_id": 232350231,
+      "owner_type": "Organization",
+      "stars": 25,
+      "license_spdx": "MIT",
+      "sha": "ed854061b0f59c8d2c4385fc776aeb7c7e3a31af",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "aicw-ai-mentions"
+      ]
+    },
+    {
+      "full_name": "polylint/polylint",
+      "repo_id": 1281596460,
+      "owner_id": 351779611,
+      "owner_type": "Organization",
+      "stars": 25,
+      "license_spdx": "MIT",
+      "sha": "64986c8a2acb60fb283fa68de2619bdabdd2029f",
+      "total_skill_md": 5,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "poly-lint-and-format",
+        "poly-mcp",
+        "poly-orchestrator",
+        "poly-overview",
+        "poly-tiers-and-scope"
+      ]
+    },
+    {
+      "full_name": "linq-team/claude-code-imessage-channel",
+      "repo_id": 1187489263,
+      "owner_id": 50499078,
+      "owner_type": "Organization",
+      "stars": 25,
+      "license_spdx": "MIT",
+      "sha": "3f9b60755fbc90ce4557c0c6db2b4790a3c1a921",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "access",
+        "configure",
+        "imessage"
+      ]
+    },
+    {
+      "full_name": "adkit/ads-mcp",
+      "repo_id": 1243002948,
+      "owner_id": 242531394,
+      "owner_type": "Organization",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "cdc373d0025f7065b3438d611e67e13da72443c0",
+      "total_skill_md": 5,
+      "pass_count": 5,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "analyze",
+        "launch",
+        "setup",
+        "spy",
+        "studio"
+      ]
+    },
+    {
+      "full_name": "Octen-Team/octen-mcp",
+      "repo_id": 1244344645,
+      "owner_id": 254590561,
+      "owner_type": "Organization",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "16dea804b17aecc84ec81f331b06dfa56a2eee74",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "octen-research",
+        "octen-web-search"
+      ]
+    },
+    {
+      "full_name": "Astrivya/memnoth",
+      "repo_id": 1442742872,
+      "owner_id": 241306070,
+      "owner_type": "Organization",
+      "stars": 23,
+      "license_spdx": "Apache-2.0",
+      "sha": "9f30888fb3f6eda75e2d597c6831fe9976b25775",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "memnoth"
+      ]
+    },
+    {
+      "full_name": "Evoverse-Lab/podpost",
+      "repo_id": 1498908381,
+      "owner_id": 369750866,
+      "owner_type": "Organization",
+      "stars": 23,
+      "license_spdx": "MIT",
+      "sha": "38ccfb72e3ed3a9213acda2486293289bf224bc4",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "podpost"
+      ]
+    },
+    {
+      "full_name": "AltoRank/altorank",
+      "repo_id": 1351679982,
+      "owner_id": 322898717,
+      "owner_type": "Organization",
+      "stars": 23,
+      "license_spdx": "AGPL-3.0",
+      "sha": "2c858e6cbd04b4863a3805de17d548251436f6bc",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "altorank"
+      ]
+    },
+    {
+      "full_name": "ElasticEmail/elasticemail-examples",
+      "repo_id": 1381135467,
+      "owner_id": 26925596,
+      "owner_type": "Organization",
+      "stars": 22,
+      "license_spdx": "MIT",
+      "sha": "4cdacf03ea31043c8aac690dd98e7c879659e663",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "elasticemail"
+      ]
+    },
+    {
+      "full_name": "verivus-oss/llm-cli-gateway",
+      "repo_id": 1196727662,
+      "owner_id": 240270798,
+      "owner_type": "Organization",
+      "stars": 22,
+      "license_spdx": "MIT",
+      "sha": "8ad771922bbd170ec60c110808fe67c8d8239d1e",
+      "total_skill_md": 7,
+      "pass_count": 7,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agent-codex-gate",
+        "codex-review-gate",
+        "design-review-cycle",
+        "model-routing",
+        "multi-llm-consensus",
+        "multi-llm-orchestration",
+        "red-team-assessment"
+      ]
+    },
+    {
+      "full_name": "defog-ai/factiq-plugin",
+      "repo_id": 1266853656,
+      "owner_id": 79135711,
+      "owner_type": "Organization",
+      "stars": 21,
+      "license_spdx": "MIT",
+      "sha": "3986e49681b0b4f36b1e32bc596cab6fe9c658cb",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "factiq"
+      ]
+    },
+    {
+      "full_name": "hive-intel/hive-sdk",
+      "repo_id": 1043592077,
+      "owner_id": 228292869,
+      "owner_type": "Organization",
+      "stars": 21,
+      "license_spdx": "MIT",
+      "sha": "5a548740af9b5bd2c1fa1008d02bba19476d28d1",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "hive-setup",
+        "hive"
+      ]
+    },
+    {
+      "full_name": "OrangeproAI/orangepro-mcp",
+      "repo_id": 1291752659,
+      "owner_id": 153883409,
+      "owner_type": "Organization",
+      "stars": 21,
+      "license_spdx": "MIT",
+      "sha": "ac29918f4f58cc34a497a80709bcc0ae12449e08",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "opro"
+      ]
+    },
+    {
+      "full_name": "glincker/theauth-go",
+      "repo_id": 1275517174,
+      "owner_id": 126224820,
+      "owner_type": "Organization",
+      "stars": 21,
+      "license_spdx": "MIT",
+      "sha": "99e0d8628df5c85d8a081ad00c623c51b2ee125b",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "theauth-go"
+      ]
+    },
+    {
+      "full_name": "browser-gateway/browser-gateway",
+      "repo_id": 1191762442,
+      "owner_id": 270980212,
+      "owner_type": "Organization",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "4f54ebc1c5b23875e2f148ff10820e0af9098e9a",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "browser-gateway"
+      ]
+    },
+    {
+      "full_name": "xberg-io/sceptre",
+      "repo_id": 1318621602,
+      "owner_id": 241328462,
+      "owner_type": "Organization",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "58a4bf4e4a1597fadb037c510bca2899f7af5d21",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "sceptre-integrating-rust",
+        "sceptre-managing-models",
+        "sceptre-ocr-images",
+        "sceptre-tuning-ocr",
+        "sceptre-using-the-mcp-server",
+        "sceptre"
+      ]
+    },
+    {
+      "full_name": "huntly-digital/plandillo",
+      "repo_id": 1446752414,
+      "owner_id": 257377458,
+      "owner_type": "Organization",
+      "stars": 26,
+      "license_spdx": "MIT",
+      "sha": "baf8aeac061a9f89f9dc370977eda4878b474777",
+      "total_skill_md": 4,
+      "pass_count": 3,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "plandillo-infographics",
+        "plandillo-reference",
+        "plandillo"
+      ]
+    },
+    {
+      "full_name": "withHumanAI/withHuman",
+      "repo_id": 1383874764,
+      "owner_id": 306174515,
+      "owner_type": "Organization",
+      "stars": 24,
+      "license_spdx": "Apache-2.0",
+      "sha": "a47c7ccf485af2df29fb5e3842d8dce0200f20ca",
+      "total_skill_md": 3,
+      "pass_count": 2,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "withhuman-pipelines",
+        "withhuman"
+      ]
+    },
+    {
+      "full_name": "datadog-labs/claude-code-plugin",
+      "repo_id": 1197506972,
+      "owner_id": 259158689,
+      "owner_type": "Organization",
+      "stars": 24,
+      "license_spdx": "Apache-2.0",
+      "sha": "8e82eb43cdacd9f144e4f2e3885bb22ce0b96907",
+      "total_skill_md": 4,
+      "pass_count": 2,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "datadog-app",
+        "visualizations"
+      ]
+    },
+    {
+      "full_name": "ethosagent/ethos",
+      "repo_id": 1220946543,
+      "owner_id": 287757092,
+      "owner_type": "Organization",
+      "stars": 24,
+      "license_spdx": "MIT",
+      "sha": "24fc2f09983fac603bdd6f5ff60e0eb409e543d1",
+      "total_skill_md": 39,
+      "pass_count": 32,
+      "warn_or_block": 4,
+      "pass_sample": [
+        "claude-code",
+        "opencode",
+        "desktop-operator",
+        "charts",
+        "export-csv",
+        "export-excel",
+        "make-chart",
+        "make-html-report"
+      ]
+    },
+    {
+      "full_name": "GeckoVision/gecko-surf",
+      "repo_id": 1282592500,
+      "owner_id": 135269171,
+      "owner_type": "Organization",
+      "stars": 23,
+      "license_spdx": "Apache-2.0",
+      "sha": "40818cd12a7dcd43fecfaebecaad6dce413f32f2",
+      "total_skill_md": 7,
+      "pass_count": 4,
+      "warn_or_block": 3,
+      "pass_sample": [
+        "api-agent-ready",
+        "read-js-docs",
+        "use-any-api",
+        "x402-payai-setup"
+      ]
+    }
+  ]
+}

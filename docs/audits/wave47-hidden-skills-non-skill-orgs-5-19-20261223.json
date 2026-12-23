@@ -1,0 +1,516 @@
+{
+  "summary": {
+    "probed": 400,
+    "with_skills_dir": 52,
+    "passing_repos": 29,
+    "zero_warn_repos": 26,
+    "total_passing_skills": 119
+  },
+  "recommended": [
+    {
+      "full_name": "shiptiffin/tiffin",
+      "repo_id": 1404682173,
+      "owner_id": 337592378,
+      "owner_type": "Organization",
+      "stars": 19,
+      "license_spdx": "AGPL-3.0",
+      "sha": "b449ae1dcb47a731764d655e714cfafc191fc681",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "tiffin"
+      ]
+    },
+    {
+      "full_name": "yan-systems/yan",
+      "repo_id": 1378212047,
+      "owner_id": 368961899,
+      "owner_type": "Organization",
+      "stars": 19,
+      "license_spdx": "Apache-2.0",
+      "sha": "c2cfab604c85a3c0087ac79e6602fbfd5f338d04",
+      "total_skill_md": 6,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "caelison",
+        "code-review",
+        "learn"
+      ]
+    },
+    {
+      "full_name": "agno-agi/context",
+      "repo_id": 1268147774,
+      "owner_id": 104874993,
+      "owner_type": "Organization",
+      "stars": 19,
+      "license_spdx": "Apache-2.0",
+      "sha": "417be08fa78bbc12df0704a68c2ac51dca4b123a",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "daily-rundown",
+        "knowledge-review",
+        "prep-for",
+        "process-today",
+        "research",
+        "week-plan"
+      ]
+    },
+    {
+      "full_name": "ChatPush/mcp-chatpush",
+      "repo_id": 1408575877,
+      "owner_id": 84140313,
+      "owner_type": "Organization",
+      "stars": 19,
+      "license_spdx": "MIT",
+      "sha": "74e060ffb9a3d14c26fe42094d9483879bd3a480",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "chatpush"
+      ]
+    },
+    {
+      "full_name": "CoinFello/hermes-wallet",
+      "repo_id": 1454488470,
+      "owner_id": 259970080,
+      "owner_type": "Organization",
+      "stars": 19,
+      "license_spdx": "MIT",
+      "sha": "eaa43acb03d3ef7ddcf7a29c7a7b77e915176912",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "playbook"
+      ]
+    },
+    {
+      "full_name": "BoxLab-Ltd/yandex-metrica-mcp",
+      "repo_id": 1270951308,
+      "owner_id": 240929163,
+      "owner_type": "Organization",
+      "stars": 19,
+      "license_spdx": "MIT",
+      "sha": "f47189c286e6496f6a7b26116cdf53d9dc6b6e8c",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "metrica-hygiene"
+      ]
+    },
+    {
+      "full_name": "WaniWani-AI/sdk",
+      "repo_id": 1147701326,
+      "owner_id": 250647253,
+      "owner_type": "Organization",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "46d949dd1ae8fbc3ad40b70f55d927bb7ed92d0d",
+      "total_skill_md": 13,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "audit-tracking",
+        "instrument-tracking",
+        "migrate-waniwani-kit-1-to-2"
+      ]
+    },
+    {
+      "full_name": "usecastor/castor",
+      "repo_id": 1345032420,
+      "owner_id": 358722937,
+      "owner_type": "Organization",
+      "stars": 17,
+      "license_spdx": "AGPL-3.0",
+      "sha": "6e3a5c274301f5571565c6bb7fd27b116b588858",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "canary-test-staging",
+        "hypothesis-generation",
+        "traceback-condensing"
+      ]
+    },
+    {
+      "full_name": "use-novamira/novamira-hq",
+      "repo_id": 1321626432,
+      "owner_id": 263951731,
+      "owner_type": "Organization",
+      "stars": 17,
+      "license_spdx": "AGPL-3.0",
+      "sha": "d891b91ca0b563e2f6e4730991fa41dcf7b06f21",
+      "total_skill_md": 4,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "novamira-hq",
+        "novamira-site"
+      ]
+    },
+    {
+      "full_name": "DevopsArtFactory/unic",
+      "repo_id": 1147981867,
+      "owner_id": 66348706,
+      "owner_type": "Organization",
+      "stars": 17,
+      "license_spdx": "Apache-2.0",
+      "sha": "60d1f6abc4488dc5efcc52d0c83f07c9001d43e1",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "unic-aws"
+      ]
+    },
+    {
+      "full_name": "boy-offi9-inc/hexforge-gateway",
+      "repo_id": 1358694872,
+      "owner_id": 306787931,
+      "owner_type": "Organization",
+      "stars": 17,
+      "license_spdx": "MIT",
+      "sha": "d9d251568c8cdb5b1e0aa29b760021e3bfc39f7d",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "hexforge-apk-patch-rebuild",
+        "hexforge-apk-triage",
+        "hexforge-mcp-server"
+      ]
+    },
+    {
+      "full_name": "lovablelabs/mcp",
+      "repo_id": 1237832506,
+      "owner_id": 148472368,
+      "owner_type": "Organization",
+      "stars": 16,
+      "license_spdx": "Apache-2.0",
+      "sha": "d999d198eec64f4506edfa2f406dbe32ab9497cc",
+      "total_skill_md": 13,
+      "pass_count": 13,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "ask-my-app-data",
+        "build-from-this-conversation",
+        "claude-design-to-app",
+        "document-my-app",
+        "find-what-to-build",
+        "first-customers",
+        "fix-and-ship",
+        "hiring-tracker"
+      ]
+    },
+    {
+      "full_name": "qwegnai/qwegn",
+      "repo_id": 1451464718,
+      "owner_id": 352003506,
+      "owner_type": "Organization",
+      "stars": 16,
+      "license_spdx": "Apache-2.0",
+      "sha": "1b2e4c15c4fafba9d5ec15af63e21e65a03ce1d3",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "qwegn-bug-report",
+        "qwegn-compaction-and-episodic",
+        "qwegn-guard",
+        "qwegn-mcp-setup",
+        "qwegn-orchestrate",
+        "qwegn-vault"
+      ]
+    },
+    {
+      "full_name": "arcmira/arcmira",
+      "repo_id": 1416116168,
+      "owner_id": 182499056,
+      "owner_type": "Organization",
+      "stars": 16,
+      "license_spdx": "Apache-2.0",
+      "sha": "d676f94c31f0b0f953e0fa51ebc6589ece4bba2a",
+      "total_skill_md": 12,
+      "pass_count": 12,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "arcmira",
+        "brand-mention-monitoring",
+        "company-watch",
+        "compare-shows",
+        "find-quotes",
+        "person-research",
+        "podcast-transcript-search",
+        "sponsor-research"
+      ]
+    },
+    {
+      "full_name": "aidget-ai/aidget",
+      "repo_id": 1430900614,
+      "owner_id": 346405483,
+      "owner_type": "Organization",
+      "stars": 16,
+      "license_spdx": "MIT",
+      "sha": "809ee101f6f03e90a307c350876718fa2267f4b6",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "aidget"
+      ]
+    },
+    {
+      "full_name": "ZSeven-W/dsh-qa",
+      "repo_id": 1352490672,
+      "owner_id": 218180147,
+      "owner_type": "Organization",
+      "stars": 16,
+      "license_spdx": "MIT",
+      "sha": "36b819203717641e104e75cfcafd06e7ec92edc9",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "qa-explore"
+      ]
+    },
+    {
+      "full_name": "orgFinishUP/finishup",
+      "repo_id": 1299518864,
+      "owner_id": 351078410,
+      "owner_type": "Organization",
+      "stars": 15,
+      "license_spdx": "Apache-2.0",
+      "sha": "536e42b15a17d932a96e43f1d0504bb0d14de0fc",
+      "total_skill_md": 4,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "finishup",
+        "finishup",
+        "finishup"
+      ]
+    },
+    {
+      "full_name": "velloo-design/velloo",
+      "repo_id": 1366374261,
+      "owner_id": 320651877,
+      "owner_type": "Organization",
+      "stars": 15,
+      "license_spdx": "Apache-2.0",
+      "sha": "8ae63af1578350c7e60c1d7da4d2cfc2b438c56a",
+      "total_skill_md": 7,
+      "pass_count": 7,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "velloo-brand",
+        "velloo-design-system",
+        "velloo-design",
+        "velloo-implement",
+        "velloo-logo",
+        "velloo-setup",
+        "velloo-sketchbook"
+      ]
+    },
+    {
+      "full_name": "peterjohannmedina/heurchain",
+      "repo_id": 1188083146,
+      "owner_id": 243404480,
+      "owner_type": "Organization",
+      "stars": 15,
+      "license_spdx": "MIT",
+      "sha": "727da61ea65b05d58318bbbad2d9ceb79d25eda6",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "heurchain-memory"
+      ]
+    },
+    {
+      "full_name": "ZeroPointRepo/youtube-mcp",
+      "repo_id": 1104811310,
+      "owner_id": 246261736,
+      "owner_type": "Organization",
+      "stars": 15,
+      "license_spdx": "MIT",
+      "sha": "228eba56931c0127b015097b79ea6286e82d48b9",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "youtube"
+      ]
+    },
+    {
+      "full_name": "Moai-Team-LLC/agentic-product-standard",
+      "repo_id": 1254363469,
+      "owner_id": 289607259,
+      "owner_type": "Organization",
+      "stars": 15,
+      "license_spdx": "MIT",
+      "sha": "55e282317f953055b7cbc4ad06b00bb47cebdaaa",
+      "total_skill_md": 14,
+      "pass_count": 11,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "antipatterns-review",
+        "architecture-design",
+        "context-engineering",
+        "durable-execution",
+        "eval-driven-dev",
+        "framework-selection",
+        "harness-engineering",
+        "memory-architecture"
+      ]
+    },
+    {
+      "full_name": "hotcode-dev/zerofactory",
+      "repo_id": 1216231952,
+      "owner_id": 56796852,
+      "owner_type": "Organization",
+      "stars": 15,
+      "license_spdx": "Apache-2.0",
+      "sha": "80263e5932bbbc24dca111b8ab5f334265a7d0d6",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "openwiki",
+        "ponytail",
+        "zerofactory-orchestration",
+        "zf-builder-ponytail",
+        "zf-orchestrator-ponytail",
+        "zf-reviewer-ponytail"
+      ]
+    },
+    {
+      "full_name": "VeloceAI/agent-adapter",
+      "repo_id": 1442165548,
+      "owner_id": 322723067,
+      "owner_type": "Organization",
+      "stars": 14,
+      "license_spdx": "Apache-2.0",
+      "sha": "dfe7c7c5407da922e773fac8cf21f07ea02f9a7c",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "agent-adapter"
+      ]
+    },
+    {
+      "full_name": "lfg-gm/lfg-alarm-mcp",
+      "repo_id": 1428280841,
+      "owner_id": 338344114,
+      "owner_type": "Organization",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "4d3ecd742ca5f7de1b56a351df699fb01d68f069",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "lfg-alarm"
+      ]
+    },
+    {
+      "full_name": "tubealfred/youtube-mcp",
+      "repo_id": 1236644012,
+      "owner_id": 283935699,
+      "owner_type": "Organization",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "bf567f6fc08e54a28db30def662226d1c5cada4d",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "youtube-audience-research",
+        "youtube-discovery-research",
+        "youtube-video-research"
+      ]
+    },
+    {
+      "full_name": "querymt/querymt",
+      "repo_id": 974179453,
+      "owner_id": 209471921,
+      "owner_type": "Organization",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "7a9d97f4f677f00fecbc4fc1479c1d204d6cf561",
+      "total_skill_md": 4,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "querymt-dev",
+        "querymt"
+      ]
+    },
+    {
+      "full_name": "w2hq/agent-remote-control",
+      "repo_id": 1376935910,
+      "owner_id": 365373224,
+      "owner_type": "Organization",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "58fe81d735cd0a75fe082133e6790a63b12258bf",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "arc-local-code"
+      ]
+    },
+    {
+      "full_name": "neurawork-git/n8n-autopilot",
+      "repo_id": 1242283903,
+      "owner_id": 167189505,
+      "owner_type": "Organization",
+      "stars": 18,
+      "license_spdx": "MIT",
+      "sha": "83aec53151212e5493120cc9d1df17e625dd3406",
+      "total_skill_md": 25,
+      "pass_count": 13,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "build-workflow",
+        "check-mcps",
+        "deploy",
+        "n8n-code-javascript",
+        "n8n-code-python",
+        "n8n-mode",
+        "n8n-orchestration-patterns",
+        "n8n-structured-extraction"
+      ]
+    },
+    {
+      "full_name": "getpapi/papi",
+      "repo_id": 1267786584,
+      "owner_id": 291069127,
+      "owner_type": "Organization",
+      "stars": 14,
+      "license_spdx": "MIT",
+      "sha": "859edb7578d22a9fe523474dd7669044cc21230b",
+      "total_skill_md": 14,
+      "pass_count": 11,
+      "warn_or_block": 1,
+      "pass_sample": [
+        "check-mcp",
+        "deployment-completeness-audit",
+        "design",
+        "papi-advanced",
+        "papi-auto",
+        "papi-build",
+        "papi-idea",
+        "papi-integration-recipe"
+      ]
+    }
+  ]
+}

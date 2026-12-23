@@ -1,0 +1,96 @@
+{
+  "summary": {
+    "probed": 135,
+    "with_skills_dir": 9,
+    "passing_repos": 5,
+    "zero_warn_repos": 5,
+    "total_passing_skills": 15
+  },
+  "recommended": [
+    {
+      "full_name": "chrbailey/promptspeak-mcp-server",
+      "repo_id": 1126983144,
+      "owner_id": 196988885,
+      "owner_type": "User",
+      "stars": 1,
+      "license_spdx": "MIT",
+      "sha": "104ddc15077f11c5b5e57501e2945f8db7de9363",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "drift-review",
+        "governance-setup",
+        "hold-triage"
+      ]
+    },
+    {
+      "full_name": "FlintSH/tinderbox",
+      "repo_id": 1454748350,
+      "owner_id": 87043024,
+      "owner_type": "User",
+      "stars": 1,
+      "license_spdx": "MPL-2.0",
+      "sha": "35d75c9a9607e4ee97eeae2969fbf395b002c099",
+      "total_skill_md": 11,
+      "pass_count": 8,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "commit-style",
+        "council",
+        "flint-mode",
+        "learn",
+        "leaving-pr-comments",
+        "share-file",
+        "swarm",
+        "ui-content"
+      ]
+    },
+    {
+      "full_name": "sandraschi/docker-mcp",
+      "repo_id": 1037488123,
+      "owner_id": 34750307,
+      "owner_type": "User",
+      "stars": 1,
+      "license_spdx": "MIT",
+      "sha": "88b0c2537c468382d29c986c4ba97674e452cda6",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "docker-mcp"
+      ]
+    },
+    {
+      "full_name": "cloudguo123/atomlane",
+      "repo_id": 1347201102,
+      "owner_id": 271952976,
+      "owner_type": "User",
+      "stars": 1,
+      "license_spdx": "MPL-2.0",
+      "sha": "7bb687545ed08cf2dadfa3eeca960937f011d938",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "optimize-python-parallelism"
+      ]
+    },
+    {
+      "full_name": "NotAisu/allyward",
+      "repo_id": 1015551961,
+      "owner_id": 125300659,
+      "owner_type": "User",
+      "stars": 1,
+      "license_spdx": "MIT",
+      "sha": "c17f1ffe50259565a86634d08f8379abf73ddf9e",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "allyward-browser-audit",
+        "allyward"
+      ]
+    }
+  ]
+}
