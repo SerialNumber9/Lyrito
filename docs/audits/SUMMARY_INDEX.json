@@ -1,0 +1,89 @@
+{
+  "files_processed": 84,
+  "raw_records_scanned": 12016,
+  "unique_audited_repos": 11408,
+  "by_kind": {
+    "mcp": 5108,
+    "skill": 3223,
+    "plugin": 3077
+  },
+  "by_security_tier": {
+    "M0-REMOTE-HTTPS": 1280,
+    "M1-STDIO-PINNED": 3713,
+    "M3-WARN-REVIEW": 94,
+    "M4-BLOCK-REJECT": 21,
+    "P0-MANIFEST-DOCS-ONLY": 3062,
+    "P3-WARN-REVIEW": 6,
+    "P4-BLOCK-REJECT": 9,
+    "S0-VERIFIED-CLEAN": 2804,
+    "S3-WARN-REVIEW": 419
+  },
+  "by_provenance": {
+    "community": 11259,
+    "official-vendor": 149
+  },
+  "official_vendor_by_security_tier": {
+    "M0-REMOTE-HTTPS": 17,
+    "M1-STDIO-PINNED": 13,
+    "P0-MANIFEST-DOCS-ONLY": 38,
+    "S0-VERIFIED-CLEAN": 60,
+    "S3-WARN-REVIEW": 21
+  },
+  "community_by_security_tier": {
+    "M0-REMOTE-HTTPS": 1263,
+    "M1-STDIO-PINNED": 3700,
+    "M3-WARN-REVIEW": 94,
+    "M4-BLOCK-REJECT": 21,
+    "P0-MANIFEST-DOCS-ONLY": 3024,
+    "P3-WARN-REVIEW": 6,
+    "P4-BLOCK-REJECT": 9,
+    "S0-VERIFIED-CLEAN": 2744,
+    "S3-WARN-REVIEW": 398
+  },
+  "by_category": {
+    "dev-engineering": 5399,
+    "ai-agents-llm": 4872,
+    "frontend-design": 356,
+    "research-writing": 152,
+    "devops-cloud": 145,
+    "media-creative": 108,
+    "marketing-growth": 98,
+    "data-analytics": 95,
+    "security-audit": 90,
+    "business-ops": 45,
+    "productivity-files": 38,
+    "hardware-iot": 10
+  },
+  "top_official_vendors": {
+    "microsoft": 12,
+    "firecrawl": 8,
+    "google": 7,
+    "atlassian": 6,
+    "upstash": 5,
+    "timescale": 5,
+    "googlecloudplatform": 4,
+    "nvidia": 4,
+    "sap": 4,
+    "zapier": 3,
+    "salesforcelabs": 3,
+    "mobbin": 3,
+    "virustotal": 3,
+    "chromedevtools": 3,
+    "apify": 3,
+    "exa-labs": 3,
+    "bytebase": 3,
+    "meta-quest": 3,
+    "dynatrace": 3,
+    "litestar-org": 2,
+    "cesiumgs": 2,
+    "builderio": 2,
+    "astronomer": 2,
+    "alibaba": 2,
+    "getsentry": 2,
+    "mongodb": 2,
+    "uipath": 2,
+    "jpmorgan-payments": 1,
+    "wagtail": 1,
+    "box": 1
+  }
+}
