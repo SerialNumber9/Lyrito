@@ -2,60 +2,66 @@
 
 > **Orthogonality Guarantee**: `official-vendor` is strictly a provenance/confidence tag and never alters `S0–S4`, `M0–M4`, or `P0–P4` security tiers.
 
-- **Audit JSON files indexed**: `96`
-- **Raw audit records scanned**: `16704`
-- **Unique audited repositories (deduplicated by kind + repo)**: `15626`
+- **Audit JSON files indexed**: `98`
+- **Raw audit records scanned**: `23364`
+- **Unique audited repositories (deduplicated by kind + repo)**: `22286`
 
 ## 1. Breakdown by Kind
 | Kind | Unique Repos |
 |------|-------------:|
-| `mcp` | 6781 |
-| `plugin` | 4980 |
-| `skill` | 3865 |
+| `skill` | 8895 |
+| `mcp` | 6915 |
+| `plugin` | 6476 |
 
 ## 2. Breakdown by Security Tier (Orthogonal to Provenance)
 | Security Tier | Total | Official Vendor | Community |
 |---------------|------:|----------------:|----------:|
-| `M0-REMOTE-HTTPS` | 1606 | 22 | 1584 |
-| `M1-STDIO-PINNED` | 5027 | 18 | 5009 |
-| `M3-WARN-REVIEW` | 123 | 0 | 123 |
+| `M0-REMOTE-HTTPS` | 1691 | 22 | 1669 |
+| `M1-STDIO-PINNED` | 5075 | 19 | 5056 |
+| `M3-WARN-REVIEW` | 124 | 0 | 124 |
 | `M4-BLOCK-REJECT` | 25 | 0 | 25 |
-| `P0-MANIFEST-DOCS-ONLY` | 4043 | 40 | 4003 |
+| `P0-MANIFEST-DOCS-ONLY` | 5533 | 53 | 5480 |
 | `P1-PLUGIN-LOW-RUNTIME` | 912 | 1 | 911 |
-| `P3-WARN-REVIEW` | 9 | 0 | 9 |
-| `P4-BLOCK-REJECT` | 16 | 0 | 16 |
-| `S0-VERIFIED-CLEAN` | 3317 | 61 | 3256 |
-| `S3-WARN-REVIEW` | 477 | 21 | 456 |
-| `S4-BLOCK-REJECT` | 71 | 0 | 71 |
+| `P3-WARN-REVIEW` | 14 | 0 | 14 |
+| `P4-BLOCK-REJECT` | 17 | 0 | 17 |
+| `S0-VERIFIED-CLEAN` | 5469 | 67 | 5402 |
+| `S1-SCRIPT-LOW` | 365 | 3 | 362 |
+| `S2-SCRIPT-SENSITIVE` | 302 | 0 | 302 |
+| `S3-WARN-REVIEW` | 1528 | 31 | 1497 |
+| `S4-BLOCK-REJECT` | 1231 | 14 | 1217 |
 
 ## 3. Breakdown by 12-Category Taxonomy
 | Category | Unique Repos |
 |----------|-------------:|
-| `ai-agents-llm` | 8188 |
-| `dev-engineering` | 5493 |
-| `frontend-design` | 738 |
-| `devops-cloud` | 315 |
-| `data-analytics` | 246 |
-| `research-writing` | 201 |
-| `media-creative` | 124 |
-| `security-audit` | 104 |
-| `marketing-growth` | 103 |
-| `business-ops` | 55 |
-| `productivity-files` | 47 |
-| `hardware-iot` | 12 |
+| `ai-agents-llm` | 12274 |
+| `dev-engineering` | 6431 |
+| `frontend-design` | 1616 |
+| `devops-cloud` | 519 |
+| `data-analytics` | 398 |
+| `research-writing` | 390 |
+| `media-creative` | 174 |
+| `marketing-growth` | 162 |
+| `security-audit` | 161 |
+| `business-ops` | 75 |
+| `productivity-files` | 63 |
+| `hardware-iot` | 23 |
 
 ## 4. Top Official Vendors (Provenance Tag Only)
 | Organization | Unique Repos |
 |--------------|-------------:|
-| `microsoft` | 15 |
+| `microsoft` | 25 |
+| `aws-samples` | 16 |
+| `google` | 8 |
 | `firecrawl` | 8 |
-| `google` | 7 |
+| `sap` | 8 |
 | `atlassian` | 7 |
 | `upstash` | 6 |
-| `sap` | 6 |
+| `zapier` | 5 |
 | `timescale` | 5 |
-| `zapier` | 4 |
+| `elastic` | 5 |
+| `getsentry` | 5 |
 | `googlecloudplatform` | 4 |
+| `langchain-ai` | 4 |
 | `nvidia` | 4 |
 | `salesforcelabs` | 3 |
 | `mobbin` | 3 |
@@ -64,16 +70,12 @@
 | `apify` | 3 |
 | `exa-labs` | 3 |
 | `bytebase` | 3 |
+| `okx` | 3 |
+| `crowdstrike` | 3 |
 | `grafana` | 3 |
-| `getsentry` | 3 |
+| `cloudflare` | 3 |
 | `meta-quest` | 3 |
 | `dynatrace` | 3 |
+| `vercel-labs` | 3 |
 | `litestar-org` | 2 |
 | `cesiumgs` | 2 |
-| `builderio` | 2 |
-| `astronomer` | 2 |
-| `docker` | 2 |
-| `clickhouse` | 2 |
-| `cloudflare` | 2 |
-| `alibaba` | 2 |
-| `mongodb` | 2 |
