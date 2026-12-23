@@ -1,0 +1,16 @@
+{
+  "total_repos_graded": 100534,
+  "dispositions": {
+    "N0-NO-OSS-LICENSE": 26654,
+    "N1-NO-AGENT-MANIFEST": 19970,
+    "GRADED-EXTENSION": 18381,
+    "ALREADY-GRADED": 17275,
+    "N3-UNREACHABLE": 15053,
+    "N2-OVERSIZED-ARCHIVE": 3201
+  },
+  "new_extensions": {
+    "skills": 17121,
+    "mcps": 2424,
+    "plugins": 4529
+  }
+}
