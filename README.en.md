@@ -143,7 +143,19 @@ MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude
 
 [JFrog’s LeaderboardCoup investigation](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) found that attackers inflated popularity to push malicious Skills up the skills.sh Hot list. Install counts tell you little about bundled files or the commands a Skill asks your agent to run.
 
-Skills with scripts require [agent review for each version](docs/source-review.md#skill-脚本审核). Cards show a caution, script names, purpose and either “Reviewed · Low risk” or “Reviewed · Sensitive access”. Sensitive access must be disclosed in `SKILL.md`. Ingestion and installation both verify the source, commit, package digest and script list. Archives remain unsupported. Review cannot guarantee runtime safety.
+**Check the repository, the files and the permissions for the exact version you plan to install.** Two Skills can share a name. A verified source identifies the repository, and even official packages go through the same checks.
+
+### What does Lyrito check before installation?
+
+| Type | What the review covers | What to check before use |
+| --- | --- | --- |
+| Skill | Compare instructions in `SKILL.md` with bundled files and script behavior. Check for requests to read credentials, send data or bypass safeguards. | Which files can the script read? Where does it send data? |
+| Plugin | Check the manifest, startup hooks and requested permissions. Review bundled scripts and MCP connections under their respective rules. | What runs automatically when the plugin starts? |
+| MCP | For HTTPS, check the endpoint, headers and tool permissions. For local stdio, inspect the startup command, arguments and dependency versions. | “Configuration checked” covers the connection settings. The remote service can change independently. |
+
+**A script can pass [version-specific review](docs/source-review.md#skill-脚本审核).** Cards flag “Contains scripts. Use with caution.” and list the scripts and their purpose. “Reviewed · Low risk” can apply to a script that only processes files you select locally. “Reviewed · Sensitive access” requires explicit disclosure in `SKILL.md` and a review of necessity, data scope, destination and user consent. Undisclosed sensitive access fails review. Bundled archives remain unsupported.
+
+Lyrito checks the source, commit, package digest and script list at ingestion and again during managed installation. An upstream command may fetch a different version. Review grants no runtime permissions and cannot guarantee future behavior. See [Skill distribution risks](docs/skills-sh-audit.md) and [MCP security](docs/mcp-security.md).
 
 ### Repository checks
 
@@ -151,14 +163,18 @@ Skills with scripts require [agent review for each version](docs/source-review.m
 - **Official repository** additionally requires manual organization review and approval of the exact repository in both the client and registry. Current approvals cover [GitHub MCP Server](https://github.com/github/github-mcp-server), [Anthropic Skills](https://github.com/anthropics/skills) and [Microsoft Skills](https://github.com/microsoft/skills).
 - **Source unverified** means evidence is missing or inconsistent. These labels rely on the Lyrito catalog and cannot establish individual authorship or guarantee runtime safety. Signature requirements, withdrawals and scans apply independently.
 
-### Security Tiers & Provenance Tags (Orthogonal Model)
+### How to read the audit index
 
-Lyrito strictly separates **content/behavior security tiers** from **source provenance tags** (see [audit-taxonomy.md](docs/audit-taxonomy.md) and [SUMMARY_INDEX.md](docs/audits/SUMMARY_INDEX.md)):
+The [audit index](docs/audits/SUMMARY_INDEX.md) groups repositories by type and risk. It includes pending and rejected entries. The `official-vendor` tag identifies a verified source and has no effect on the [audit tier](docs/audit-taxonomy.md).
 
-- **`official-vendor` is provenance-only**: it indicates a verified official organization repository and is **completely orthogonal to security tiers**—official repos are graded by the exact same content and behavior rules.
-- **Skill tiers (`S0–S4`)**: `S0-VERIFIED-CLEAN` (docs-only, zero warnings) · `S1-SCRIPT-LOW` (reviewed low-risk scripts) · `S2-SCRIPT-SENSITIVE` (reviewed sensitive-access scripts) · `S3-WARN-REVIEW` (warnings pending review) · `S4-BLOCK-REJECT` (blocked).
-- **MCP tiers (`M0–M4`)**: `M0-REMOTE-HTTPS` (remote HTTPS, zero warnings) · `M1-STDIO-PINNED` (pinned local stdio) · `M2-STDIO-UNPINNED` (unpinned stdio) · `M3-WARN-REVIEW` (warnings) · `M4-BLOCK-REJECT` (blocked).
-- **Plugin tiers (`P0–P4`)**: `P0-MANIFEST-DOCS-ONLY` (manifest/docs only) · `P1-PLUGIN-LOW-RUNTIME` (low-risk runtime) · `P2-PLUGIN-SENSITIVE-RUNTIME` (sensitive runtime) · `P3-WARN-REVIEW` (warnings) · `P4-BLOCK-REJECT` (blocked).
+| Type | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| Skill | S0 · Docs only, no warnings | S1 · Reviewed low-risk scripts | S2 · Reviewed sensitive access | S3 · Needs review | S4 · Blocked |
+| Plugin | P0 · Manifest and docs only | P1 · Low-risk runtime | P2 · Sensitive runtime access | P3 · Needs review | P4 · Blocked |
+| MCP | M0 · Remote HTTPS, no warnings | M1 · Pinned local stdio | M2 · Unpinned local stdio | M3 · Needs review | M4 · Blocked |
+
+**Installation depends on the specific package version.** Lyrito requires `PASS`, no pending recheck and no withdrawal. The desktop app and CLI verify paths and recompute file digests before writing. Use `--digest` in the CLI to pin the version you inspected. A static scan cannot cover dependencies downloaded at runtime.
+
 - **Open-source license policy**: all mainstream OSI licenses (MIT, Apache-2.0, AGPL/GPL/LGPL, BSD, MPL-2.0, ISC, CC0) are supported; admission is gated by security and content compliance only.
 
 ### Feedback and security reports
