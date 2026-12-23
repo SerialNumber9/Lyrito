@@ -49,12 +49,22 @@
 
 ---
 
-## 4. 风险等级与发布流转映射
+## 4. 安全审计分级标签（`security_tier`）与官方大厂标签（`official-vendor`）
 
-| 审核结论 | 安全等级 | 目录/文件流向 |
-| --- | --- | --- |
-| **通过（纯文档）** | `PASS` (0 warn / 0 block) | 进入 `Lyrito-Registry` `PINS` + `packages.json`，经 `catalog.py` 与 `sign_sources.py` 签名发布 |
-| **通过（带脚本）** | `PASS` + `low` / `sensitive` | 登记 `Lyrito/registry/script_reviews.json`，客户端卡片强制提示含脚本与权限说明 |
-| **通过（MCP/Plugin）** | `PASS_REMOTE_HTTPS` / `PASS_LOCAL_STDIO` / `PASS` | 登记 `docs/audits/` 审计库，远程 HTTPS 端点按基线纳入 `mcp-baselines.json` 巡检 |
-| **暂缓** | 含 `WARN` / 超 32 KB / 缺许可 | 留存审计记录，不自动上架，等待上游修复或另案复核 |
-| **拒绝** | 命中 `BLOCK` / 恶意 / 仿冒 / 红队攻击 | 登记 `declined.json`，已上线版本走 `quarantine.json` / `withdrawals.json` 签名撤回 |
+### 4.1 安全分级标签（`S0` – `S4`）
+
+| 分级标签 (`security_tier`) | 含义 | 适用条件 | 发布流向 |
+| --- | --- | --- | --- |
+| `S0-VERIFIED-CLEAN` | 纯净纯文档 | 纯文本 Skill（`.md`/`.json`/`.yaml`/`.yml`/`.txt`），0 warn / 0 block，无脚本 | 直接进入 `PINS` + `packages.json` |
+| `S1-SCRIPT-LOW` | 低风险本地脚本 | 含允许扩展名文本脚本，静态扫描 `PASS`，仅操作用户指定本地文件，无联网 | 登记 `registry/script_reviews.json` (`risk: low`) |
+| `S2-SCRIPT-SENSITIVE` | 敏感权限脚本 | 含允许扩展名文本脚本，静态扫描 `PASS`，涉及联网/外部 CLI 且已在 `SKILL.md` 明示 | 登记 `registry/script_reviews.json` (`risk: sensitive`) |
+| `S2-REMOTE-MCP` | 远程 HTTPS MCP | 公网 HTTPS 端点（已过滤 `localhost`/`example.com`），静态扫描 `PASS` | 纳入 `mcp-baselines.json` 远程巡检 |
+| `S2-LOCAL-STDIO` | 本地命令 MCP | 本地 `stdio` 启动的 MCP 服务，静态扫描 `PASS` | 提示本地运行依赖 |
+| `S2-PLUGIN-PASS` | 通过扫描的 Plugin | 清单合法、`name` 非空、静态扫描 `PASS` | 叠加检查其附带脚本/MCP |
+| `S3-WARN-REVIEW` | 告警待复核 | 命中 `WARN`、超 32 KB 或存在未明示权限 | 暂缓上架，留存审计记录 |
+| `S4-BLOCK-REJECT` | 高危阻断拒绝 | 命中 `BLOCK`、凭据窃取、下载即执行、Prompt Injection、混淆或红队攻击类仓库 | 一票否决，登记 `declined.json` / `withdrawals.json` |
+
+### 4.2 官方大厂标签（`official-vendor`）
+
+- 凡由已核验官方大厂/知名开源组织（`owner_type == "Organization"` 且所有者登录名在 `registry/audit_tags.py` 的 `OFFICIAL_VENDOR_ORGS` 名单内，如 `google`、`microsoft`、`github`、`anthropics`、`NVIDIA`、`cloudflare`、`aws-samples`、`huggingface`、`docker`、`elastic`、`ClickHouse`、`mongodb`、`atlassian`、`getsentry`、`upstash`、`vercel-labs`、`supabase`、`expo`、`langchain-ai`、`alibaba`、`baidu-netdisk`、`volcengine`、`zai-org`、`MiniMax-AI`、`amd`、`EpicGames`、`ChromeDevTools`、`SAP`、`CrowdStrike` 等）发布的项目，统一打上 **`official-vendor`** 标签，便于二审优先筛选与 Tool Hub 展示。
+- **边界说明**：`official-vendor` 为审计与分类标签，**不自动授予** `Lyrito-Registry` `PINS` 中的 `official=True` 徽章（后者仍须按 `source-review.md` 另附官网证据并由维护者批准）。
