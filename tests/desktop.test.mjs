@@ -59,15 +59,22 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
       version_digest:"a".repeat(64), security_status:"PASS",
       script_review:{risk:"low", scripts:["photo.py"], permissions:"选中的照片 <img>"}};
     el.innerHTML = renderCard(item);
+    const missing = el.querySelector(".badge").textContent;
+    item.security_tier = "S1-SCRIPT-LOW";
+    el.innerHTML = renderCard(item);
     const low = el.querySelector(".badge").textContent;
     item.script_review.risk = "sensitive";
+    const mismatch = cardBadge(item, {}).label;
+    item.security_tier = "S2-SCRIPT-SENSITIVE";
     el.innerHTML = renderCard(item);
-    return {low, sensitive:el.querySelector(".badge").textContent,
+    return {missing, mismatch, low, sensitive:el.querySelector(".badge").textContent,
       notice:el.querySelector(".scriptNotice").textContent, revoked:cardBadge(item,{revoked:true}).code,
       pending:cardBadge({...item,needs_reverify:true}).label};
   });
-  assert.match(scriptCards.low, /已审核 · 低风险/);
-  assert.match(scriptCards.sensitive, /已审核 · 敏感权限/);
+  assert.equal(scriptCards.missing, "S3 · 待复核");
+  assert.equal(scriptCards.mismatch, "S3 · 待复核");
+  assert.equal(scriptCards.low, "S1 · 已审核 · 低风险脚本");
+  assert.equal(scriptCards.sensitive, "S2 · 已审核 · 敏感权限");
   assert.match(scriptCards.notice, /含脚本，谨慎使用.*photo.py.*选中的照片 <img>/);
   assert.equal(scriptCards.revoked, "BLOCK");
   assert.doesNotMatch(scriptCards.pending, /已审核/);
