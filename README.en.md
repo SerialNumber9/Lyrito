@@ -41,7 +41,7 @@ Installation writes local files. Plugins may need activation, and MCP servers ma
 
 [Submit your extension](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [Recommend a tool](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20)
 
-Submit a Skill, Plugin or MCP server directly on GitHub. Add the project name to the prefilled title, paste the public repository URL in the first field and describe what the tool does in the second. For a monorepo, include the extension's path. Submissions are public and subject to maintainer review.
+Submit a Skill, Plugin or MCP server directly on GitHub. Add the project name to the prefilled title, paste the public repository URL in the first field and describe what the tool does in the second. For a monorepo, include the extension's path. Submissions are public. An agent reviews each version before inclusion.
 
 Building a niche tool? Hidden Gems get 30% of daily picks. Projects with as few as 5 GitHub stars can qualify. Submission does not guarantee a listing or a featured spot.
 
@@ -79,9 +79,10 @@ Sign in to comment, rate or submit extensions in the app. Sign in with a GitHub 
 ## Architecture Overview
 
 ```text
-GitHub Actions (22:00 UTC+0)
-  └─ Lyrito-Registry → sources.json + upstream.json + cards.json
-       └─ GitHub → Lyrito desktop / CLI / third-party apps
+Agent review → approved versions (packages.json)
+  └─ Daily build → candidates/ (unpublished)
+       └─ Isolated signing → sources.json + upstream.json + cards.json
+            └─ GitHub → Lyrito desktop / CLI / third-party apps
 
 Local Shared StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > OS default)
   ├─ core.meta.json · config/settings.json · profiles/<name>/skill-lock.json
@@ -125,6 +126,14 @@ The desktop app and Rust CLI detect the following Agents. All support Skills. Th
 MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude Code, install the corresponding CLI and make it available on `PATH`. We tested plugin installation, registration and removal with both CLIs in isolated directories. For Cursor and Gemini CLI, tests cover the generated files only. Loading in the clients still needs verification.
 
 ## Safety checks
+
+### What happens when an extension changes?
+
+**Approval covers one version.** If an author adds a script to a previously approved Skill, the new commit needs a fresh [review](docs/source-review.md). Even an official repository gets the same checks.
+
+1. **Review the package.** An agent checks the source, license, requested permissions and full diff without running upstream scripts or accessing the signing key. It records the commit, package path and SHA-256 digests of the main file and attachments in `packages.json`.
+2. **Sign in isolation.** An agent can sign and publish routine updates in a separate environment. An unresolved user report of a potentially malicious extension pauses publication for human review.
+3. **Recheck published versions.** Every hour, the registry scans all entries and samples one pinned version for comparison with upstream. A failed fetch leaves the check incomplete. A suspended version stays suspended. A fix needs a new digest, review and signature.
 
 ### What the skills.sh leaderboard poisoning campaign teaches us
 
@@ -196,7 +205,9 @@ Every desktop release build fetches a fresh offline snapshot. A failed download 
 
 ### 3. Scheduled catalog
 
-[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) scans approved repositories daily. The client verifies the Ed25519 signature of sources.json, repository and owner IDs, catalog digest, expiration and version before accepting updates. Only complete text packages with permitted licenses and passing static checks are published. Each source is pinned to a commit. The desktop checks for updates on launch at most once every six hours. Offline mode uses the last local snapshot. Static checks cannot guarantee remote service behavior.
+[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) builds a candidate catalog from approved versions daily at 22:00 UTC. This scheduled job cannot publish updates. The signing step binds the catalog digest to `sources.json`. The publisher commits `sources.json`, `upstream.json` and `cards.json` together, then downloads all three at that commit to verify the release.
+
+Before accepting an update, the client uses its built-in public key to verify the Ed25519 signature on `sources.json`. It checks expiry, repository and owner IDs, and the catalog digest, and rejects version rollbacks. The desktop checks on startup, skips further checks for six hours after success, and uses the local snapshot offline.
 
 ```powershell
 python -m pip install cryptography
@@ -253,7 +264,7 @@ Stable exit codes:
 - `0` — Success (including cached incremental sync)
 - `2` — Invalid arguments or profile validation error (does not trip breaker)
 - `10` — `BLOCK` security circuit breaker or shard SHA-256 mismatch (**hard stop**)
-- `11` — `WARN` or `needs_reverify` (**requires human diff review in `lyrito-ui`**)
+- `11` — `WARN` or `needs_reverify` (installation paused pending re-review)
 - `20` — Lock conflict or unwritable storage dir (reports holder PID/lock; does not trip breaker)
 - `30` — Upstream rate-limit / timeout circuit breaker `OPEN` (fast-fail until cooldown expires)
 

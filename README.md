@@ -41,7 +41,7 @@
 
 [开发者自荐](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BDeveloper%20submission%5D%20) · [推荐好工具](https://github.com/SerialNumber9/Lyrito-Registry/issues/new?template=tool.yml&title=%5BCommunity%20recommendation%5D%20)
 
-可以直接在 GitHub 提交 Skill、Plugin 或 MCP。请在预填的标题后补上项目名，第一栏填写公开仓库地址，第二栏说明它能解决什么问题。如果仓库包含多个扩展，请注明对应目录。提交内容公开，维护者审核后决定是否收录。
+可以直接在 GitHub 提交 Skill、Plugin 或 MCP。请在预填的标题后补上项目名，第一栏填写公开仓库地址，第二栏说明它能解决什么问题。如果仓库包含多个扩展，请注明对应目录。提交内容公开，收录前由 Agent 逐版本审核。
 
 做了一个小众工具？每日推荐有 30% 的位置留给冷门宝藏。只有 5 颗 Star 的项目也有机会入选，提交不保证收录或上首页。
 
@@ -82,9 +82,10 @@
 ## 架构一览
 
 ```text
-GitHub Actions (22:00 UTC+0)
-  └─ Lyrito-Registry → sources.json + upstream.json + cards.json
-       └─ GitHub → Lyrito 桌面端 / CLI / 第三方应用
+Agent 逐包审核 → 已批准版本（packages.json）
+  └─ 每日构建 → candidates/（未发布）
+       └─ 隔离签名 → sources.json + upstream.json + cards.json
+            └─ GitHub → Lyrito 桌面端 / CLI / 第三方应用
 
 本机共享 StorageRoot (--data-dir > LYRITO_DATA_DIR > <exe_dir>/data/ > 系统目录)
   ├─ core.meta.json · config/settings.json · profiles/<name>/skill-lock.json
@@ -129,6 +130,14 @@ MCP 和 `agent_plugin_v1` 仅支持用户级安装。使用 Codex 或 Claude Cod
 
 ## 安全检查
 
+### 扩展更新后，原来的审核结果还有效吗？
+
+**审核结论只对已检查的版本有效。** 例如，一个已通过审核的 Skill 新增了脚本，新提交就要[重新审核](docs/source-review.md)。官方仓库也一样。
+
+1. **逐包审核。** Agent 在没有签名密钥的环境中核对来源、许可、权限和完整变更，不运行上游脚本。`packages.json` 记录提交、包路径以及正文和每个附件的 SHA-256 摘要。
+2. **隔离签名。** 常规更新由 Agent 在独立环境中签名并发布。如果用户举报扩展涉嫌恶意行为，发布流程会暂停，等待人工裁定。
+3. **上架后复查。** Registry 每小时扫描全部条目，并随机抽取一个固定版本与上游比对。抓取失败记为未完成。已停用的版本不会自动恢复，修复版须以新摘要重新审核、签名。
+
 ### skills.sh 热榜投毒事件之后，装 Skill 前该看什么？
 
 [JFrog 对 LeaderboardCoup 的调查](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)发现，攻击者伪造热度，把恶意 Skill 推上了 skills.sh 热榜。下载量再高，也不能告诉你安装包里带了哪些文件、说明里让 AI 执行什么命令。
@@ -148,7 +157,7 @@ MCP 和 `agent_plugin_v1` 仅支持用户级安装。使用 Codex 或 Claude Cod
 Lyrito 采用**内容/行为安全分级**与**来源置信度标签**严格解耦的双维体系（详见 [audit-taxonomy.md](docs/audit-taxonomy.md) 与全量索引 [SUMMARY_INDEX.md](docs/audits/SUMMARY_INDEX.md)）：
 
 - **`official-vendor` 仅代表来源置信度**：用于标识经核验的官方组织发布仓库，**独立于安全评级**，绝不因厂商背景跳过或放宽任何安全检查。
-- **Skill 安全分级（`S0–S4`）**：`S0-VERIFIED-CLEAN`（纯文档零告警）· `S1-SCRIPT-LOW`（低风险脚本已审）· `S2-SCRIPT-SENSITIVE`（敏感权限脚本已审）· `S3-WARN-REVIEW`（命中告警待Agent 复核）· `S4-BLOCK-REJECT`（高危拦截）。
+- **Skill 安全分级（`S0–S4`）**：`S0-VERIFIED-CLEAN`（纯文档零告警）· `S1-SCRIPT-LOW`（低风险脚本已审）· `S2-SCRIPT-SENSITIVE`（敏感权限脚本已审）· `S3-WARN-REVIEW`（命中告警待 Agent 复核）· `S4-BLOCK-REJECT`（高危拦截）。
 - **MCP 安全分级（`M0–M4`）**：`M0-REMOTE-HTTPS`（纯远程 HTTPS 零告警）· `M1-STDIO-PINNED`（固定版本本地 Stdio）· `M2-STDIO-UNPINNED`（未锁版本 Stdio）· `M3-WARN-REVIEW`（命中告警）· `M4-BLOCK-REJECT`（高危拦截）。
 - **Plugin 安全分级（`P0–P4`）**：`P0-MANIFEST-DOCS-ONLY`（仅清单与文档）· `P1-PLUGIN-LOW-RUNTIME`（低风险运行态）· `P2-PLUGIN-SENSITIVE-RUNTIME`（敏感权限运行态）· `P3-WARN-REVIEW`（命中告警）· `P4-BLOCK-REJECT`（高危拦截）。
 - **开源许可策略**：收录与审计全面兼容主流 OSI 开源协议（MIT、Apache-2.0、AGPL/GPL/LGPL、BSD、MPL-2.0、ISC、CC0），仅以安全性与内容合规作为准入标准。
@@ -199,7 +208,9 @@ lyrito agents --only-detected --json
 
 ### 3. 工具目录自动更新
 
-[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) 每天 22:00（UTC+0） 从已批准的仓库采集真实工具，固定到具体提交。只收录带许可、文件完整且静态检查通过的文本包。按名称、内容摘要和相似度去重，MCP 仅允许指定远程服务。客户端用内置公钥验证 sources.json 的 Ed25519 签名、有效期、版本、仓库与所有者 ID 及目录摘要，拒绝回退。桌面端启动时在后台检查更新，成功后 6 小时内不重复请求，离线时沿用本地目录。静态检查无法保证远程服务的运行行为。
+[Lyrito-Registry](https://github.com/SerialNumber9/Lyrito-Registry) 每天 22:00 UTC 根据已批准的版本生成候选目录。定时任务没有发布权限。签名时，发布端将正式目录的摘要写入 `sources.json`，签名后将它与 `upstream.json`、`cards.json` 一起提交，再按本次提交的 SHA 下载三个文件并复验。
+
+客户端用内置公钥验证 `sources.json` 的 Ed25519 签名，检查有效期、仓库与所有者 ID 及目录摘要，并拒绝版本回退。桌面端启动时在后台检查更新，成功后 6 小时内不重复请求，离线时沿用本地目录。
 
 ```powershell
 python -m pip install cryptography
