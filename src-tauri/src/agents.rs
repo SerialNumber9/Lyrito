@@ -154,13 +154,13 @@ const AGENT_SPECS: &[AgentSpec] = &[
     AgentSpec {
         id: "opencode",
         name: "OpenCode",
-        binaries: &["opencode"],
+        binaries: &["opencode", "opencode-cli"],
         config_rel: ".config/opencode",
         skills_rel: ".config/opencode/skills",
         mcp_config_rel: None,
-        supported_formats: &["skill_md"],
+        supported_formats: &["skill_md", "agent_plugin_v1"],
         project_skills_rel: ".opencode/skills",
-        home_env_var: None,
+        home_env_var: Some("OPENCODE_CONFIG_DIR"),
         dsh_default_profile: None,
     },
     AgentSpec {
@@ -345,6 +345,14 @@ fn resolve_agent_root(spec: &AgentSpec, home: &Path) -> PathBuf {
             }
         }
     }
+    if spec.id == "opencode" {
+        if let Some(base) = std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+        {
+            return base.join("opencode");
+        }
+    }
     home.join(spec.config_rel)
 }
 
@@ -355,6 +363,9 @@ fn resolve_skills_dir(spec: &AgentSpec, home: &Path) -> PathBuf {
                 return resolve_agent_root(spec, home).join("skills");
             }
         }
+    }
+    if spec.id == "opencode" {
+        return resolve_agent_root(spec, home).join("skills");
     }
     home.join(spec.skills_rel)
 }
@@ -372,6 +383,15 @@ pub fn detect_local_agents(only_detected: bool) -> LocalAgentsResponse {
             }
         }
 
+        #[cfg(windows)]
+        if spec.id == "opencode" && binary_path.is_none() {
+            binary_path = std::env::var_os("LOCALAPPDATA")
+                .map(|root| {
+                    PathBuf::from(root).join("Programs/ai.opencode.desktop/opencode-cli.exe")
+                })
+                .filter(|p| p.is_file())
+                .map(|p| p.display().to_string());
+        }
         let config_dir = resolve_agent_root(spec, &home);
         let skills_dir = resolve_skills_dir(spec, &home);
         let mcp_path = native::config(spec, &home);
@@ -956,6 +976,9 @@ pub fn uninstall_package_for_agent(
         && scope == "user"
         && native_dir.join(".lyrito-native").is_file()
         && expected.is_none_or(|t| Path::new(&t.installed_dir) == native_dir);
+    if agent_id == "opencode" && format_type == "agent_plugin_v1" && !is_native {
+        return Err("OpenCode plugin path or Lyrito marker mismatch".into());
+    }
     let (target_dir, is_dsh_bundle) = if is_native {
         (native_dir, false)
     } else if spec.id == "deepseek_harness" && format_type == "dsh_bundle" {

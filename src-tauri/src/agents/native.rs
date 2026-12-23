@@ -16,6 +16,9 @@ pub(crate) fn adapt(agent: &str, raw: &str) -> Result<Value, String> {
         .ok_or("Missing servers")?;
     for entry in servers.values_mut() {
         if entry["type"] != "streamable-http" {
+            if agent == "opencode" {
+                return Err("MCP_UNSUPPORTED".into());
+            }
             continue;
         }
         let map = entry.as_object_mut().ok_or("Invalid server")?;
@@ -29,6 +32,9 @@ pub(crate) fn adapt(agent: &str, raw: &str) -> Result<Value, String> {
                 if let Some(h) = map.remove("headers") {
                     map.insert("http_headers".into(), h);
                 }
+            }
+            "opencode" => {
+                map.insert("type".into(), json!("remote"));
             }
             "cursor" | "windsurf" => (),
             _ => {
@@ -73,6 +79,7 @@ pub(super) fn codex_config(path: &Path, servers: Value) -> Result<Vec<String>, S
 pub(super) fn location(spec: &AgentSpec, home: &Path, slug: &Path) -> PathBuf {
     let base = resolve_agent_root(spec, home);
     match spec.id {
+        "opencode" => base.join("plugins"),
         "cursor" => base.join("plugins/local"),
         "gemini_cli" => base.join("extensions"),
         _ => home.join(".lyrito/native").join(spec.id),
@@ -96,6 +103,25 @@ fn layout(agent: &str, pkg: &ResolvedPackage) -> Result<BTreeMap<String, String>
     let version = format!("0.0.0-lyrito.{}", &pkg.version_digest[..12]);
     let info = json!({"name":name,"description":manifest["description"],"version":version});
     match agent {
+        "opencode" => {
+            // OpenCode discovers directory plugins at startup. Keep user configuration intact.
+            let entry = format!(
+                r#"import {{ Plugin }} from "@opencode/plugin";
+
+export default Plugin.define({{
+  id: "{market}",
+  async setup(ctx) {{
+    await ctx.mcp.transform((editor) => {{
+      for (const [name, config] of Object.entries({servers})) {{
+        if (editor.get(name) === undefined) editor.set(name, config)
+      }}
+    }})
+  }}
+}})
+"#
+            );
+            files.insert("index.js".into(), entry);
+        }
         "codex" => {
             files.insert(".agents/plugins/marketplace.json".into(),json!({"name":market,"plugins":[{"name":name,"source":{"source":"local","path":"./plugin"},"category":"Productivity","policy":{"installation":"AVAILABLE","authentication":"ON_INSTALL"}}]}).to_string());
             for (k, v) in &pkg.files {
@@ -250,6 +276,71 @@ mod tests {
             needs_reverify: false,
         }
     }
+    #[test]
+    fn opencode_roundtrip() {
+        // Isolate the config override from other tests and the user's real plugins.
+        const CHILD: &str = "LYRITO_OPENCODE_TEST_ROOT";
+        if std::env::var_os(CHILD).is_none() {
+            let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+            fs::create_dir(&root).unwrap();
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["opencode_roundtrip", "--nocapture"])
+                .env(CHILD, &root)
+                .env("OPENCODE_CONFIG_DIR", &root)
+                .status()
+                .unwrap();
+            fs::remove_dir_all(root).unwrap();
+            assert!(status.success());
+            return;
+        }
+        let root = PathBuf::from(std::env::var_os(CHILD).unwrap());
+        assert_eq!(
+            resolve_agent_root(
+                AGENT_SPECS.iter().find(|s| s.id == "opencode").unwrap(),
+                Path::new(".")
+            ),
+            root
+        );
+        let plugin = root.join("plugins/github");
+        let mut pkg = fixture();
+        pkg.files.insert(
+            "LICENSE-upstream.txt".into(),
+            include_str!("../../tests/fixtures/github-LICENSE.txt").replace("\r\n", "\n"),
+        );
+        let install_once = || install_package_for_agent(&pkg, "opencode", "user", "", false);
+        let remove = || {
+            uninstall_package_for_agent("github", "opencode", "user", "", "agent_plugin_v1", None)
+        };
+        assert!(install_once().unwrap().restart_required);
+        assert!(plugin.join("index.js").is_file());
+        assert!(install_once().is_err());
+        assert!(!root.join("opencode.json").exists());
+        remove().unwrap();
+        assert!(!plugin.exists());
+        let skill = root.join("skills/github");
+        fs::create_dir_all(&skill).unwrap();
+        assert!(remove().is_err());
+        assert!(skill.exists());
+    }
+
+    #[test]
+    fn opencode_plugin() {
+        let spec = AGENT_SPECS.iter().find(|s| s.id == "opencode").unwrap();
+        assert!(spec.supported_formats.contains(&"agent_plugin_v1"));
+        let mut pkg = fixture();
+        let files = layout("opencode", &pkg).unwrap();
+        let js = &files["index.js"];
+        assert!(js.contains("lyrito-github"));
+        assert!(js.contains(r#""type":"remote""#));
+        assert!(js.contains("https://api.githubcopilot.com/mcp/"));
+        assert_eq!(files[".lyrito-native"], "github");
+        pkg.files.insert(
+            "mcp.json".into(),
+            r#"{"mcpServers":{"test":{"command":"node"}}}"#.into(),
+        );
+        assert!(layout("opencode", &pkg).is_err());
+    }
+
     #[test]
     fn host_layouts() {
         let p = fixture();

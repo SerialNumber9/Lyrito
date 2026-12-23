@@ -120,8 +120,12 @@ The desktop app and Rust CLI detect the following Agents. All support Skills. Th
 | DeepSeek Harness (DSH) | — | DSH bundles only |
 | Grok Build | — | — |
 | Devin Desktop | — | — |
-| OpenCode | — | — |
+| OpenCode | — | `~/.config/opencode/plugins/<slug>/index.js` |
 | Hermes | — | — |
+
+**Try the GitHub plugin in OpenCode.** In Lyrito, select OpenCode and user scope, find the GitHub **Plugin**, click Install and confirm the remote connection. Restart OpenCode and authorize GitHub if prompted. We verified plugin loading on OpenCode 2.6.7. Lyrito leaves `opencode.json` untouched and preserves existing servers with the same name. Restart after uninstalling.
+
+This integration supports reviewed plugins that expose MCP services over Streamable HTTP. Standalone MCP configurations, local commands and arbitrary npm plugins are currently unsupported. For custom config locations, Lyrito checks `OPENCODE_CONFIG_DIR` first, then `$XDG_CONFIG_HOME/opencode`.
 
 MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude Code, install the corresponding CLI and make it available on `PATH`. We tested plugin installation, registration and removal with both CLIs in isolated directories. For Cursor and Gemini CLI, tests cover the generated files only. Loading in the clients still needs verification.
 

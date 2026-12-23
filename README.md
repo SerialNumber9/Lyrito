@@ -123,8 +123,12 @@ Agent 逐包审核 → 已批准版本（packages.json）
 | DeepSeek Harness (DSH) | — | 仅支持 DSH 专用包 |
 | Grok Build | — | — |
 | Devin Desktop | — | — |
-| OpenCode | — | — |
+| OpenCode | — | `~/.config/opencode/plugins/<slug>/index.js` |
 | Hermes | — | — |
+
+**在 OpenCode 中使用 GitHub 插件**　打开 Lyrito 工具广场，选择 OpenCode 和用户范围，找到 GitHub **Plugin**，点击安装并确认远程连接。重启 OpenCode 后按提示授权。已在 OpenCode 2.6.7 验证插件加载。Lyrito 不改写 `opencode.json`，同名服务沿用已有配置。卸载后重启生效。
+
+目前支持通过 Streamable HTTP 提供 MCP 服务的已审核 Plugin，暂不支持独立 MCP 配置、本地命令或任意 npm 插件。自定义配置目录优先使用 `OPENCODE_CONFIG_DIR`，其次为 `$XDG_CONFIG_HOME/opencode`。
 
 MCP 和 `agent_plugin_v1` 仅支持用户级安装。使用 Codex 或 Claude Code 注册插件前，请确保能在终端运行对应的 CLI。两者均已在隔离目录实测插件安装、注册和卸载。Cursor 和 Gemini CLI 已测试生成的插件文件，仍待验证客户端实际加载效果。
 
