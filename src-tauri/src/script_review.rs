@@ -8,11 +8,11 @@ pub struct Review {
     version_digest: String,
     scripts: Vec<String>,
     permissions: String,
-    risk: String,
+    pub(crate) risk: String,
     reviewer: String,
 }
 
-fn reviews() -> &'static [Review] {
+pub(crate) fn reviews() -> &'static [Review] {
     static REVIEWS: OnceLock<Vec<Review>> = OnceLock::new();
     REVIEWS.get_or_init(|| {
         serde_json::from_str(include_str!("../../registry/script_reviews.json"))
@@ -20,7 +20,7 @@ fn reviews() -> &'static [Review] {
     })
 }
 
-fn find<'a>(entries: &'a [Review], url: &str, digest: &str) -> Option<&'a Review> {
+pub(crate) fn find<'a>(entries: &'a [Review], url: &str, digest: &str) -> Option<&'a Review> {
     let mut hits = entries
         .iter()
         .filter(|r| r.repo_url == url && r.version_digest == digest);
@@ -56,7 +56,7 @@ pub fn check(
     validate(reviews(), url, digest, manifest, extras)
 }
 
-fn validate(
+pub(crate) fn validate(
     entries: &[Review],
     url: &str,
     digest: &str,

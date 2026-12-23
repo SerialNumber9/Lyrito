@@ -13,35 +13,32 @@
 | `mcp` | 6915 |
 | `plugin` | 6476 |
 
+Each repo/format uses the most restrictive historical grade. See [all observations](history/tiers.jsonl) by source file and extraction order (1-based). Historical grades are not version approvals.
+
 ## 2. Breakdown by Security Tier (Orthogonal to Provenance)
 | Security Tier | Total | Official Vendor | Community |
 |---------------|------:|----------------:|----------:|
-| `M0-REMOTE-HTTPS` | 1691 | 22 | 1669 |
-| `M1-STDIO-PINNED` | 5075 | 19 | 5056 |
-| `M3-WARN-REVIEW` | 124 | 0 | 124 |
+| `M0-REMOTE-HTTPS` | 1567 | 13 | 1554 |
+| `M3-WARN-REVIEW` | 5323 | 28 | 5295 |
 | `M4-BLOCK-REJECT` | 25 | 0 | 25 |
-| `P0-MANIFEST-DOCS-ONLY` | 5533 | 53 | 5480 |
-| `P1-PLUGIN-LOW-RUNTIME` | 912 | 1 | 911 |
-| `P3-WARN-REVIEW` | 14 | 0 | 14 |
+| `P3-WARN-REVIEW` | 6459 | 54 | 6405 |
 | `P4-BLOCK-REJECT` | 17 | 0 | 17 |
-| `S0-VERIFIED-CLEAN` | 5469 | 67 | 5402 |
-| `S1-SCRIPT-LOW` | 365 | 3 | 362 |
-| `S2-SCRIPT-SENSITIVE` | 302 | 0 | 302 |
-| `S3-WARN-REVIEW` | 1528 | 31 | 1497 |
+| `S0-VERIFIED-CLEAN` | 4655 | 24 | 4631 |
+| `S3-WARN-REVIEW` | 3009 | 77 | 2932 |
 | `S4-BLOCK-REJECT` | 1231 | 14 | 1217 |
 
 ## 3. Breakdown by 12-Category Taxonomy
 | Category | Unique Repos |
 |----------|-------------:|
-| `ai-agents-llm` | 12274 |
-| `dev-engineering` | 6431 |
-| `frontend-design` | 1616 |
+| `ai-agents-llm` | 12268 |
+| `dev-engineering` | 6437 |
+| `frontend-design` | 1614 |
 | `devops-cloud` | 519 |
 | `data-analytics` | 398 |
 | `research-writing` | 390 |
 | `media-creative` | 174 |
-| `marketing-growth` | 162 |
-| `security-audit` | 161 |
+| `marketing-growth` | 163 |
+| `security-audit` | 162 |
 | `business-ops` | 75 |
 | `productivity-files` | 63 |
 | `hardware-iot` | 23 |

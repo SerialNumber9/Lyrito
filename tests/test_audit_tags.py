@@ -17,12 +17,12 @@ class AuditTagsTests(unittest.TestCase):
         self.assertEqual(assign_security_tier("skill_doc", scan_status="BLOCK")[0], "S4-BLOCK-REJECT")
 
         self.assertEqual(assign_security_tier("mcp", verdict="PASS_REMOTE_HTTPS")[0], "M0-REMOTE-HTTPS")
-        self.assertEqual(assign_security_tier("mcp", verdict="PASS_LOCAL_STDIO")[0], "M1-STDIO-PINNED")
+        self.assertEqual(assign_security_tier("mcp", verdict="PASS_LOCAL_STDIO", unpinned_stdio=False)[0], "M1-STDIO-PINNED")
         self.assertEqual(assign_security_tier("mcp", verdict="PASS_LOCAL_STDIO", unpinned_stdio=True)[0], "M2-STDIO-UNPINNED")
         self.assertEqual(assign_security_tier("mcp", scan_status="WARN")[0], "M3-WARN-REVIEW")
         self.assertEqual(assign_security_tier("mcp", scan_status="BLOCK")[0], "M4-BLOCK-REJECT")
 
-        self.assertEqual(assign_security_tier("plugin")[0], "P0-MANIFEST-DOCS-ONLY")
+        self.assertEqual(assign_security_tier("plugin", runtime_level="docs")[0], "P0-MANIFEST-DOCS-ONLY")
         self.assertEqual(assign_security_tier("plugin", runtime_level="low")[0], "P1-PLUGIN-LOW-RUNTIME")
         self.assertEqual(assign_security_tier("plugin", runtime_level="sensitive")[0], "P2-PLUGIN-SENSITIVE-RUNTIME")
         self.assertEqual(assign_security_tier("plugin", scan_status="WARN")[0], "P3-WARN-REVIEW")
@@ -51,7 +51,7 @@ class AuditTagsTests(unittest.TestCase):
 
     def test_tag_audit_record_end_to_end(self):
         rec = tag_audit_record(
-            {"full_name": "cloudflare/skills", "owner_type": "Organization", "warn_or_block": 0, "pass_sample": ["workers"]},
+            {"full_name": "cloudflare/skills", "owner_type": "Organization", "scan_status":"PASS", "warn_or_block": 0, "pass_sample": ["workers"]},
             "skill_doc",
         )
         self.assertEqual(rec["security_tier"], "S0-VERIFIED-CLEAN")

@@ -7,6 +7,16 @@ from registry.audit_index import build_audit_index, render_summary_markdown
 
 
 class AuditIndexTest(unittest.TestCase):
+    def test_history_retains_duplicates_and_missing_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = [{"full_name":"a/b", **r} for r in (
+                {}, {"scan_status":"BLOCK"}, {"scan_status":"PASS","pass_skills":8})]
+            (Path(tmp) / "wave.json").write_text(json.dumps({"recommended": rows}))
+            ledger = []
+            summary = build_audit_index(tmp, ledger=ledger)
+            self.assertEqual([r["security_tier"][:2] for r in ledger], ["S3","S4","S0"])
+            self.assertEqual(summary["by_security_tier"], {"S4-BLOCK-REJECT":1})
+
     def test_build_audit_index_deduplicates_and_preserves_orthogonality(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
@@ -40,7 +50,7 @@ class AuditIndexTest(unittest.TestCase):
             self.assertEqual(summary["official_vendor_by_security_tier"]["S3-WARN-REVIEW"], 1)
             self.assertEqual(summary["by_security_tier"]["M0-REMOTE-HTTPS"], 1)
             self.assertEqual(summary["by_security_tier"]["M4-BLOCK-REJECT"], 1)
-            self.assertEqual(summary["by_security_tier"]["P0-MANIFEST-DOCS-ONLY"], 1)
+            self.assertEqual(summary["by_security_tier"]["P3-WARN-REVIEW"], 1)
 
             md = render_summary_markdown(summary)
             self.assertIn("Orthogonality Guarantee", md)

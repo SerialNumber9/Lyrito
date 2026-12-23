@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from registry.tiers import row_tier
 from registry.script_review import notice
 import math
 import sqlite3
@@ -68,7 +69,7 @@ def _load_candidates(conn: sqlite3.Connection) -> list[dict[str, Any]]:
                p.stars_delta_30d, p.last_commit_at, p.has_license,
                p.doc_completeness, p.created_at,
                v.id AS version_id, v.version_digest, v.security_status,
-               v.needs_reverify, v.scanned_at
+               v.needs_reverify, v.raw_content, v.manifest_json, v.scanned_at
         FROM plugins p
         JOIN plugin_versions v ON v.id = (
             SELECT id FROM plugin_versions
@@ -83,6 +84,9 @@ def _load_candidates(conn: sqlite3.Connection) -> list[dict[str, Any]]:
 
     candidates: list[dict[str, Any]] = []
     for row in rows:
+        tier = row_tier(row)
+        if tier[1:2] in ("3", "4"):
+            continue
         fb = aggregate_version_feedback(conn, row["version_id"])
         item = dict(row)
         item["wilson_lower_bound"] = fb["wilson_lower_bound"]
@@ -259,7 +263,7 @@ def get_featured_for_date(
         SELECT df.slot_type, df.score,
                p.id, p.slug, p.repo_url, p.name, p.description, p.category,
                p.format_type, p.github_stars, p.stars_delta_30d, p.last_commit_at,
-               v.version_digest, v.security_status, v.needs_reverify, v.id AS version_id, json_extract(v.manifest_json,'$._source') AS provenance
+               v.version_digest, v.security_status, v.needs_reverify, v.id AS version_id, v.raw_content, v.manifest_json, json_extract(v.manifest_json,'$._source') AS provenance
         FROM daily_featured df
         JOIN plugins p ON p.id = df.plugin_id
         JOIN plugin_versions v ON v.id = (
@@ -281,6 +285,9 @@ def get_featured_for_date(
         "fresh_verified": [],
     }
     for row in rows:
+        tier = row_tier(row)
+        if tier[1:2] in ("3", "4"):
+            continue
         fb = aggregate_version_feedback(conn, row["version_id"])
         entry = {
             "id": row["id"],
@@ -295,6 +302,7 @@ def get_featured_for_date(
             "last_commit_at": row["last_commit_at"],
             "version_digest": row["version_digest"],
             "provenance": json.loads(row["provenance"] or "null"),
+            "security_tier": tier,
             "script_review": notice(row["repo_url"], row["version_digest"]),
             "security_status": row["security_status"],
             "needs_reverify": bool(row["needs_reverify"]),

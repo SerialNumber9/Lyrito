@@ -9,6 +9,7 @@ pub mod rotator;
 pub mod sample_data;
 pub mod scanner;
 mod script_review;
+mod tiers;
 pub mod storage;
 mod github;
 pub mod sync;

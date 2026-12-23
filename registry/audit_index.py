@@ -76,7 +76,7 @@ def extract_records_from_payload(payload: Any, filename: str) -> list[tuple[str,
     return out
 
 
-def build_audit_index(audits_dir: str | Path) -> dict[str, Any]:
+def build_audit_index(audits_dir: str | Path, *, ledger=None) -> dict[str, Any]:
     """Scan all audit JSON files, tag orthogonally, deduplicate, and aggregate metrics."""
     audits_path = Path(audits_dir)
     files = sorted(
@@ -94,7 +94,7 @@ def build_audit_index(audits_dir: str | Path) -> dict[str, Any]:
             payload = json.load(fh)
         files_processed += 1
         extracted = extract_records_from_payload(payload, fname)
-        for kind, rec in extracted:
+        for ordinal, (kind, rec) in enumerate(extracted, 1):
             raw_records += 1
             norm_rec = dict(rec)
             full_name = _infer_owner_full_name(norm_rec)
@@ -103,10 +103,14 @@ def build_audit_index(audits_dir: str | Path) -> dict[str, Any]:
             tagged["kind"] = kind
             tagged["source_file"] = fname
 
+            if ledger is not None:
+                ledger.append({"file": fname, "ordinal": ordinal, "kind": kind,
+                               "repo": full_name, "security_tier": tagged["security_tier"],
+                               **{k: rec[k] for k in ("sha", "version_digest", "manifest") if rec.get(k)}})
             kind_group = "skill" if kind.startswith("skill") else kind
             key = (kind_group, full_name.lower())
             prev = dedup.get(key)
-            if prev is None or (tagged.get("pass_skills", 0) > prev.get("pass_skills", 0)):
+            if prev is None or tagged["security_tier"][1] > prev["security_tier"][1]:
                 dedup[key] = tagged
 
     by_kind: Counter[str] = Counter()
@@ -167,6 +171,8 @@ def render_summary_markdown(summary: dict[str, Any]) -> str:
 
     lines.extend([
         "",
+        "Each repo/format uses the most restrictive historical grade. See [all observations](history/tiers.jsonl) by source file and extraction order (1-based). Historical grades are not version approvals.",
+        "",
         "## 2. Breakdown by Security Tier (Orthogonal to Provenance)",
         "| Security Tier | Total | Official Vendor | Community |",
         "|---------------|------:|----------------:|----------:|",
@@ -200,7 +206,13 @@ def render_summary_markdown(summary: dict[str, Any]) -> str:
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent / "docs" / "audits"
-    summary = build_audit_index(root)
+    ledger = []
+    summary = build_audit_index(root, ledger=ledger)
+    history = root / "history"
+    history.mkdir(exist_ok=True)
+    with (history / "tiers.jsonl").open("w", encoding="utf-8", newline="\n") as out:
+        for row in ledger:
+            out.write(json.dumps(row, ensure_ascii=False) + "\n")
     (root / "SUMMARY_INDEX.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (root / "SUMMARY_INDEX.md").write_text(render_summary_markdown(summary), encoding="utf-8")
     print(f"Indexed {summary['files_processed']} files -> {summary['unique_audited_repos']} unique repos.")

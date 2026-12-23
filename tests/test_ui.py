@@ -1097,6 +1097,7 @@ class StoreUI(unittest.TestCase):
         p.check('#proMode')
         p.click('#settingsSaveBtn')
         p.wait_for_selector('#topics svg')
+        self.assertRegex(p.locator('#featuredSlots').inner_text(), r'[SPM][012] · ')
         self.assertEqual(p.locator('#browseModes button').evaluate_all(
             'els=>new Set(els.map(el=>el.offsetTop)).size'), 1)
         for button in p.locator('#topics button').all():

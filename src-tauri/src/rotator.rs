@@ -22,6 +22,7 @@ pub const DEFAULT_MAX_PER_CATEGORY: usize = 3;
 pub struct PluginCard {
     pub id: String,
     pub slug: String,
+    pub security_tier: String,
     #[serde(default)]
     pub script_review: Option<crate::script_review::Review>,
     pub repo_url: String,
@@ -149,7 +150,7 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
             "SELECT p.id, p.slug, p.repo_url, p.name, COALESCE(p.description, ''), COALESCE(p.category, 'automation'),
                     p.format_type, p.is_fork, p.github_stars, p.stars_delta_30d, p.last_commit_at,
                     p.has_license, p.doc_completeness,
-                    v.id, v.version_digest, v.security_status, v.needs_reverify, v.scanned_at, json_extract(v.manifest_json,'$._source')
+                    v.id, v.version_digest, v.security_status, v.needs_reverify, v.scanned_at, json_extract(v.manifest_json,'$._source'), v.raw_content, v.manifest_json
              FROM plugins p
              JOIN plugin_versions v ON v.id = (
                  SELECT id FROM plugin_versions WHERE plugin_id = p.id ORDER BY scanned_at DESC, rowid DESC LIMIT 1
@@ -181,6 +182,8 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
                 row.get::<_, i64>(16)? != 0,
                 row.get::<_, String>(17)?,
                 read_source(row, 18)?,
+                row.get::<_, String>(19)?,
+                row.get::<_, String>(20)?,
             ))
         })
         .map_err(|e| format!("candidate map failed: {e}"))?;
@@ -190,10 +193,15 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
             continue;
         }
         let fb = aggregate_version_feedback(conn, &r.13);
+        let tier = crate::tiers::classify(&r.6, &r.2, &r.14, &r.19, &r.20, &r.15, r.16);
+        if matches!(tier.as_bytes().get(1), Some(b'3' | b'4')) {
+            continue;
+        }
         candidates.push(Candidate {
             card: PluginCard {
                 id: r.0,
                 slug: r.1,
+                security_tier: tier.into(),
                 script_review: crate::script_review::notice(&r.2, &r.14),
                 repo_url: r.2,
                 name: r.3,
@@ -313,7 +321,7 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
             "SELECT df.slot_type, df.score,
                     p.id, p.slug, p.repo_url, p.name, COALESCE(p.description, ''), COALESCE(p.category, 'automation'),
                     p.format_type, p.github_stars, p.stars_delta_30d, p.last_commit_at,
-                    v.version_digest, v.security_status, v.needs_reverify, v.id, json_extract(v.manifest_json,'$._source')
+                    v.version_digest, v.security_status, v.needs_reverify, v.id, json_extract(v.manifest_json,'$._source'), v.raw_content, v.manifest_json
              FROM daily_featured df
              JOIN plugins p ON p.id = df.plugin_id
              JOIN plugin_versions v ON v.id = (
@@ -349,15 +357,22 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
                 row.get::<_, i64>(14)? != 0,
                 row.get::<_, String>(15)?,
                 read_source(row, 16)?,
+                row.get::<_, String>(17)?,
+                row.get::<_, String>(18)?,
             ))
         })
         .map_err(|e| format!("featured map failed: {e}"))?;
 
     for r in rows.flatten() {
         let fb = aggregate_version_feedback(conn, &r.15);
+        let tier = crate::tiers::classify(&r.8, &r.4, &r.12, &r.17, &r.18, &r.13, r.14);
+        if matches!(tier.as_bytes().get(1), Some(b'3' | b'4')) {
+            continue;
+        }
         let card = PluginCard {
             id: r.2,
             slug: r.3,
+            security_tier: tier.into(),
             script_review: crate::script_review::notice(&r.4, &r.12),
             repo_url: r.4,
             name: r.5,

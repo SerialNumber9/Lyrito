@@ -48,15 +48,17 @@ def classify_category(text: str) -> str:
 
 def assign_security_tier(kind: str, *, scan_status: str = "PASS", warn_count: int = 0,
                          script_risk: str | None = None, verdict: str | None = None,
-                         unpinned_stdio: bool = False, runtime_level: str | None = None) -> tuple[str, list[str]]:
+                         unpinned_stdio: bool | None = None, runtime_level: str | None = None) -> tuple[str, list[str]]:
     """Assign security tier strictly based on content and behavior, completely independent of source/vendor."""
     if kind == "mcp":
         if scan_status == "BLOCK" or (verdict and "BLOCK" in verdict):
             return "M4-BLOCK-REJECT", ["security:block", "format:mcp"]
-        if scan_status == "WARN" or warn_count > 0 or (verdict and "WARN" in verdict):
+        if scan_status != "PASS" or warn_count > 0 or (verdict and "WARN" in verdict):
             return "M3-WARN-REVIEW", ["security:warn", "format:mcp"]
         if verdict == "PASS_REMOTE_HTTPS":
             return "M0-REMOTE-HTTPS", ["security:remote-https", "format:mcp"]
+        if verdict != "PASS_LOCAL_STDIO" or type(unpinned_stdio) is not bool:
+            return "M3-WARN-REVIEW", ["security:warn", "format:mcp"]
         if unpinned_stdio:
             return "M2-STDIO-UNPINNED", ["security:stdio-unpinned", "format:mcp"]
         return "M1-STDIO-PINNED", ["security:stdio-pinned", "format:mcp"]
@@ -64,24 +66,28 @@ def assign_security_tier(kind: str, *, scan_status: str = "PASS", warn_count: in
     if kind == "plugin":
         if scan_status == "BLOCK" or (verdict and "BLOCK" in verdict):
             return "P4-BLOCK-REJECT", ["security:block", "format:plugin"]
-        if scan_status == "WARN" or warn_count > 0 or (verdict and "WARN" in verdict) or verdict == "REVIEW_PASS":
+        if scan_status != "PASS" or warn_count > 0 or (verdict and "WARN" in verdict) or verdict == "REVIEW_PASS":
             return "P3-WARN-REVIEW", ["security:warn", "format:plugin"]
         if runtime_level == "sensitive":
             return "P2-PLUGIN-SENSITIVE-RUNTIME", ["security:plugin-sensitive", "format:plugin"]
         if runtime_level == "low":
             return "P1-PLUGIN-LOW-RUNTIME", ["security:plugin-low", "format:plugin"]
+        if runtime_level != "docs":
+            return "P3-WARN-REVIEW", ["security:warn", "format:plugin"]
         return "P0-MANIFEST-DOCS-ONLY", ["security:plugin-clean", "format:plugin"]
 
     # Skill (skill_doc / skill_script)
     if scan_status == "BLOCK" or (verdict and "BLOCK" in verdict):
         return "S4-BLOCK-REJECT", ["security:block"]
-    if scan_status == "WARN" or warn_count > 0 or (verdict and "WARN" in verdict):
+    if scan_status != "PASS" or warn_count > 0 or (verdict and "WARN" in verdict):
         return "S3-WARN-REVIEW", ["security:warn"]
     if kind == "skill_doc":
         return "S0-VERIFIED-CLEAN", ["security:clean", "format:skill-doc"]
     if kind == "skill_script":
         if script_risk == "sensitive":
             return "S2-SCRIPT-SENSITIVE", ["security:script-sensitive", "format:skill-script"]
+        if script_risk != "low":
+            return "S3-WARN-REVIEW", ["security:warn"]
         return "S1-SCRIPT-LOW", ["security:script-low", "format:skill-script"]
     return "S3-WARN-REVIEW", ["security:unknown"]
 
@@ -91,16 +97,25 @@ def tag_audit_record(record: dict, kind: str) -> dict:
     owner = full_name.split("/")[0] if "/" in full_name else record.get("owner_login", "")
     owner_type = record.get("owner_type", "Organization" if owner.lower() in OFFICIAL_VENDOR_ORGS else "User")
     official = is_official_vendor(owner, owner_type)
-    runtime_level = None
+    runtime_level = record.get("runtime_level")
     if record.get("risk") == "sensitive":
         runtime_level = "sensitive"
-    elif record.get("scripts") or record.get("https_remotes"):
-        runtime_level = "low"
+    from registry.script_review import notice
+    review = notice(record.get("repo_url"), record.get("version_digest")) if kind == "skill_script" else None
+    clean_batch = (kind == "skill_doc" and record.get("pass_count", 0)
+                   and record.get("pass_count") == record.get("total_skill_md")
+                   and record.get("warn_or_block") == 0)
+    status = record.get("scan_status", "PASS" if clean_batch or str(record.get("verdict")).startswith("PASS") else "WARN")
+    if record.get("needs_reverify") and status != "BLOCK":
+        status = "WARN"
+    if record.get("block_count"):
+        status = "BLOCK"
     tier, tags = assign_security_tier(
         kind,
-        scan_status=record.get("scan_status", "PASS"),
-        warn_count=record.get("warn_or_block", 0),
-        script_risk=record.get("risk"),
+        scan_status=status,
+        unpinned_stdio=record.get("unpinned_stdio"),
+        warn_count=record.get("warn_or_block") or record.get("warn_count") or 0,
+        script_risk=review["risk"] if review else None,
         verdict=record.get("verdict"),
         runtime_level=runtime_level,
     )

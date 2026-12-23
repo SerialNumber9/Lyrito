@@ -1,0 +1,172 @@
+[
+  {
+    "format_type": "mcp_json",
+    "raw": "{\"mcpServers\": {\"a\": {\"url\": \"https://example.com\"}}}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "M0-REMOTE-HTTPS"
+  },
+  {
+    "format_type": "mcp_json",
+    "raw": "{\"mcpServers\": {\"a\": {\"command\": \"npx\", \"args\": [\"pkg@1.0.0\"]}}}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "M1-STDIO-PINNED"
+  },
+  {
+    "format_type": "mcp_json",
+    "raw": "{\"mcpServers\": {\"a\": {\"command\": \"npx\", \"args\": [\"pkg@latest\"]}}}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "M2-STDIO-UNPINNED"
+  },
+  {
+    "format_type": "mcp_json",
+    "raw": "{}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "M3-WARN-REVIEW"
+  },
+  {
+    "format_type": "mcp_json",
+    "raw": "{\"mcpServers\": {\"a\": {\"url\": \"https://example.com\"}}}",
+    "extras": {},
+    "risk": null,
+    "security_status": "BLOCK",
+    "needs_reverify": false,
+    "security_tier": "M4-BLOCK-REJECT"
+  },
+  {
+    "format_type": "agent_plugin_v1",
+    "raw": "{\"name\":\"demo\"}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "P0-MANIFEST-DOCS-ONLY"
+  },
+  {
+    "format_type": "agent_plugin_v1",
+    "raw": "{\"name\":\"demo\"}",
+    "extras": {
+      "mcp.json": "{\"mcpServers\": {\"a\": {\"url\": \"https://example.com\"}}}"
+    },
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "P1-PLUGIN-LOW-RUNTIME"
+  },
+  {
+    "format_type": "agent_plugin_v1",
+    "raw": "{\"name\":\"demo\",\"hooks\":{}}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "P2-PLUGIN-SENSITIVE-RUNTIME"
+  },
+  {
+    "format_type": "agent_plugin_v1",
+    "raw": "{\"unknown\":1}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "P3-WARN-REVIEW"
+  },
+  {
+    "format_type": "agent_plugin_v1",
+    "raw": "{\"name\":\"demo\"}",
+    "extras": {},
+    "risk": null,
+    "security_status": "BLOCK",
+    "needs_reverify": false,
+    "security_tier": "P4-BLOCK-REJECT"
+  },
+  {
+    "format_type": "skill_md",
+    "raw": "read data",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "S0-VERIFIED-CLEAN"
+  },
+  {
+    "format_type": "skill_md",
+    "raw": "read data",
+    "extras": {
+      "check.py": "pass"
+    },
+    "risk": "low",
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "S1-SCRIPT-LOW"
+  },
+  {
+    "format_type": "skill_md",
+    "raw": "read data",
+    "extras": {
+      "check.py": "pass"
+    },
+    "risk": "sensitive",
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "S2-SCRIPT-SENSITIVE"
+  },
+  {
+    "format_type": "skill_md",
+    "raw": "read data",
+    "extras": {
+      "check.py": "pass"
+    },
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": false,
+    "security_tier": "S3-WARN-REVIEW"
+  },
+  {
+    "format_type": "skill_md",
+    "raw": "read data",
+    "extras": {},
+    "risk": null,
+    "security_status": "BLOCK",
+    "needs_reverify": false,
+    "security_tier": "S4-BLOCK-REJECT"
+  },
+  {
+    "format_type": "skill_md",
+    "raw": "read data",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": true,
+    "security_tier": "S3-WARN-REVIEW"
+  },
+  {
+    "format_type": "agent_plugin_v1",
+    "raw": "{\"name\":\"demo\"}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": true,
+    "security_tier": "P3-WARN-REVIEW"
+  },
+  {
+    "format_type": "mcp_json",
+    "raw": "{\"mcpServers\": {\"a\": {\"url\": \"https://example.com\"}}}",
+    "extras": {},
+    "risk": null,
+    "security_status": "PASS",
+    "needs_reverify": true,
+    "security_tier": "M3-WARN-REVIEW"
+  }
+]

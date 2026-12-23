@@ -454,7 +454,7 @@ pub fn query_plugins(
     let mut sql = String::from(
         "SELECT p.id, p.slug, p.repo_url, p.name, COALESCE(p.description, ''), COALESCE(p.category, 'automation'),
                 p.format_type, p.github_stars, p.stars_delta_30d, p.last_commit_at,
-                v.id, v.version_digest, v.security_status, v.needs_reverify, json_extract(v.manifest_json,'$._source')
+                v.id, v.version_digest, v.security_status, v.needs_reverify, json_extract(v.manifest_json,'$._source'), v.raw_content, v.manifest_json
          FROM plugins p
          JOIN plugin_versions v ON v.id = (
              SELECT id FROM plugin_versions WHERE plugin_id = p.id ORDER BY scanned_at DESC, rowid DESC LIMIT 1
@@ -510,6 +510,8 @@ pub fn query_plugins(
                 row.get::<_, String>(12)?,
                 row.get::<_, i64>(13)? != 0,
                 crate::rotator::read_source(row, 14)?,
+                row.get::<_, String>(15)?,
+                row.get::<_, String>(16)?,
             ))
         })
         .map_err(|e| format!("query plugins map failed: {e}"))?;
@@ -520,6 +522,8 @@ pub fn query_plugins(
         items.push(PluginCard {
             id: r.0,
             slug: r.1,
+            security_tier: crate::tiers::classify(&r.6, &r.2, &r.11, &r.15, &r.16, &r.12, r.13)
+                .into(),
             script_review: crate::script_review::notice(&r.2, &r.11),
             repo_url: r.2,
             name: r.3,

@@ -44,7 +44,7 @@ globalThis.Storefront = (() => {
     const groups = new Map();
     const reasons = new Map();
     const current = new Map(items.map(i => [i.slug,i]));
-    const eligible = i => i.security_status === "PASS" && !i.needs_reverify &&
+    const eligible = i => recommendable(i) &&
       (!formats || formats.includes(i.format_type));
 
     for (const key of ["hidden_gem","trending","fresh_verified"]) {
@@ -169,5 +169,42 @@ globalThis.Storefront = (() => {
     if (next.length > 1 && next[0] === items[0]) next.push(next.shift());
     return next;
   }
-  return {setRatings, sourceLevel, reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
+  const tierLabels = {
+    "M0-REMOTE-HTTPS": ["远程 HTTPS", "Remote HTTPS"],
+    "M1-STDIO-PINNED": ["本地运行 · 已锁版", "Pinned stdio"],
+    "M2-STDIO-UNPINNED": ["本地运行 · 未锁版", "Unpinned stdio"],
+    "M3-WARN-REVIEW": ["待复核", "Review required"],
+    "M4-BLOCK-REJECT": ["已阻止", "Blocked"],
+    "P0-MANIFEST-DOCS-ONLY": ["仅清单和文档", "Manifest and docs"],
+    "P1-PLUGIN-LOW-RUNTIME": ["低风险运行时", "Low-risk runtime"],
+    "P2-PLUGIN-SENSITIVE-RUNTIME": ["敏感运行时", "Sensitive runtime"],
+    "P3-WARN-REVIEW": ["待复核", "Review required"],
+    "P4-BLOCK-REJECT": ["已阻止", "Blocked"],
+    "S0-VERIFIED-CLEAN": ["纯文档", "Docs only"],
+    "S1-SCRIPT-LOW": ["已审核 · 低风险脚本", "Reviewed low-risk scripts"],
+    "S2-SCRIPT-SENSITIVE": ["已审核 · 敏感权限", "Reviewed sensitive access"],
+    "S3-WARN-REVIEW": ["待复核", "Review required"],
+    "S4-BLOCK-REJECT": ["已阻止", "Blocked"],
+  };
+  function tierBadge(item,audit,en=false) {
+    const family = {skill_md:"S",agent_plugin_v1:"P",mcp_json:"M"}[item.format_type];
+    if (!family) return {code:"WARN",label:en?"Unknown format":"未知格式"};
+    let tier = item.security_tier;
+    const risk = item.script_review?.risk;
+    if (audit?.denied || audit?.revoked || item.security_status === "BLOCK")
+      tier = family+"4-BLOCK-REJECT";
+    else if (tier !== family+"4-BLOCK-REJECT" && (
+      item.needs_reverify || item.security_status !== "PASS" ||
+      !Object.hasOwn(tierLabels,tier) || tier[0] !== family ||
+      (family === "S" && (tier[1] === "1" ? risk !== "low" :
+        tier[1] === "2" ? risk !== "sensitive" : !!item.script_review))))
+      tier = family+"3-WARN-REVIEW";
+    return {tier,code:tier[1]==="4"?"BLOCK":tier[1]>="2"?"WARN":"PASS",
+      label:tier.slice(0,2)+" · "+tierLabels[tier][en?1:0]};
+  }
+  function recommendable(item,audit) {
+    return item.security_status === "PASS" && !item.needs_reverify && !audit?.denied && !audit?.revoked &&
+      (item.format_type === "dsh_bundle" || /^[SMP][012]-/.test(tierBadge(item,audit).tier));
+  }
+  return {recommendable,tierBadge,setRatings, sourceLevel, reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
 })();

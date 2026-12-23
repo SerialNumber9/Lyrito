@@ -2909,6 +2909,12 @@
       selectedProfile = nextProfile;
       document.getElementById("manifestUrl").value = nextManifest;
       applyLanguage(nextLang);
+      if (professional && !retainTasks) {
+        // Retire stale filters before agent discovery starts reloading the catalog.
+        shop("topics").replaceChildren();
+        shop("browseModes").replaceChildren();
+        showCatalogLoading();
+      }
       closeSettings();
       showToast(t(temporary ? "sessionSettings" : "savedToast"));
       if (retainTasks) movePicks(0);
@@ -3284,12 +3290,12 @@
         [say("类型","Type"),formatName(item.format_type)],
         [say("综合评分","Overall rating"),info.rating],
         [say("评分置信度","Rating confidence"),confidence + (n ? say(" · "+info.count+" 人评分"," · "+info.count+" ratings") : "")],
+        [say("安全等级","Security tier"),cardBadge(item,audit).label],
         [say("安全检查","Safety checks"),audit ? auditSummary(audit) : displayCode(item.security_status)],
         ...(remoteServices[item.version_digest]?[ [say("接收方","Destination"),remoteServices[item.version_digest].url||unknown],[say("公开检查","Public check"),remoteStatus(remoteServices[item.version_digest])+" · "+(remoteServices[item.version_digest].checked?new Date(remoteServices[item.version_digest].checked).toLocaleString():unknown)] ]:[]),
         ...(item.script_review ? [
           [scriptCaution(),item.script_review.scripts.join(", ")],
-          [say("权限与用途","Permissions and purpose"),item.script_review.permissions],
-          [say("脚本审核","Script review"),cardBadge(item,audit).label]
+          [say("权限与用途","Permissions and purpose"),item.script_review.permissions]
         ] : []),
         [say("版本指纹","Version digest"),item.version_digest || unknown]
       ];
@@ -3309,17 +3315,7 @@
       return say("含脚本，谨慎使用","Contains scripts. Use with caution.");
     }
     function cardBadge(item,audit) {
-      if (audit?.denied || audit?.revoked || item.security_status === "BLOCK")
-        return {code:"BLOCK",label:displayCode("BLOCK")};
-      if (item.needs_reverify) return {code:"WARN",label:t("reverify")};
-      if (item.security_status === "PASS") {
-        if (item.script_review) return item.script_review.risk === "low"
-          ? {code:"PASS",label:say("已审核 · 低风险","Reviewed · Low risk")}
-          : {code:"WARN",label:say("已审核 · 敏感权限","Reviewed · Sensitive access")};
-        if (remoteServices[item.version_digest])
-          return {code:"PASS",label:say("配置已检查","Configuration checked")};
-      }
-      return {code:item.security_status,label:displayCode(item.security_status)};
+      return Storefront.tierBadge(item,audit,activeLang === "en");
     }
     function renderCard(item, why = "") {
       const passText = item.pass_rate === null || item.pass_rate === undefined
@@ -3338,7 +3334,7 @@
       const installed = agent && pin?.install_target?.agent_id === agent.id && pin.pinned_digest?.replace(/^sha256:/,"") === item.version_digest && pin.enabled !== false;
       const alternative = incompatible && localAgents.find(a => a.detected && a.supported_formats?.includes(item.format_type));
       const reason = isBlocked ? t("blockedInstallTip") : incompatible ? (alternative ? (zh ? "请切换到 " : "Switch to ") + alternative.name : t("incompatibleAgent")) :
-        item.needs_reverify || item.security_status !== "PASS" ? (zh ? "需重新审核" : "Review required") :
+        !Storefront.recommendable(item,audit) ? (zh ? "需重新审核" : "Review required") :
         filePreview ? (zh ? "请在桌面版安装" : "Install in desktop app") : installed ? (zh ? "已安装" : "Installed") : "";
       const kind = ({skill_md:"Skill",agent_plugin_v1:"Plugin",mcp_json:"MCP"})[item.format_type] || formatName(item.format_type);
       const canCopy = !reason && [item.slug,currentProfile()].every(v => v && /^[a-zA-Z0-9_][a-zA-Z0-9._-]*$/.test(v));
@@ -3806,7 +3802,8 @@ ${saveButton(item)}
       if (!professional) return renderTasks();
       const agent = localAgents.find(a => a.id === shop("targetAgent").value);
       const supported = i => !agent?.supported_formats || agent.supported_formats.includes(i.format_type);
-      const ranked = Storefront.rank(items.filter(i => !safetyState?.reports?.[i.slug+":"+i.version_digest]?.denied), {
+      const candidates = items.filter(i => Storefront.recommendable(i,safetyState?.reports?.[i.slug+":"+i.version_digest]));
+      const ranked = Storefront.rank(candidates, {
         saved:bookmarks, formats:agent?.supported_formats, slots:daily.slots,
         seed:mode === "shuffle" ? seed : daily.date || new Date().toISOString().slice(0,10),
         shuffle:mode === "shuffle"
@@ -3821,7 +3818,7 @@ ${saveButton(item)}
         .filter(([key]) => !ranked.groups.has(key) || ranked.groups.get(key).length)
         .map(([key,label]) => `<button data-mode="${key}" aria-pressed="${!filtering && key === mode}">${SVG_ICONS[modeIcons[key] || key]}${t(label)}</button>`).join("");
       const discovering = !filtering && mode === "discover";
-      const otherTools = items.filter(i => !supported(i) && i.security_status === "PASS" && !i.needs_reverify);
+      const otherTools = candidates.filter(i => !supported(i));
       const eligible = [...ranked.picks,...ranked.rest,...otherTools];
       const topics = discovering ? Storefront.topics.filter(k => eligible.some(i => Storefront.matches(i,k))) : [];
       if (!topics.includes(topic)) topic = "";

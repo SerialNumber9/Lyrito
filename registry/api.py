@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from registry.tiers import row_tier
 from registry.script_review import notice
 import pathlib
 import re
@@ -37,7 +38,7 @@ def query_plugins(
                p.format_type, p.is_fork, p.canonical_id, p.github_stars,
                p.stars_delta_30d, p.last_commit_at, p.has_license,
                v.id AS version_id, v.version_digest, v.security_status,
-               v.needs_reverify, v.scanned_at, json_extract(v.manifest_json,'$._source') AS provenance
+               v.needs_reverify, v.scanned_at, v.raw_content, v.manifest_json, json_extract(v.manifest_json,'$._source') AS provenance
         FROM plugins p
         JOIN plugin_versions v ON v.id = (
             SELECT id FROM plugin_versions
@@ -86,6 +87,7 @@ def query_plugins(
                 "has_license": bool(row["has_license"]),
                 "version_digest": row["version_digest"],
                 "provenance": json.loads(row["provenance"] or "null"),
+                "security_tier": row_tier(row),
                 "script_review": notice(row["repo_url"], row["version_digest"]),
                 "security_status": row["security_status"],
                 "needs_reverify": bool(row["needs_reverify"]),
@@ -131,6 +133,7 @@ def get_plugin_detail(conn: sqlite3.Connection, plugin_id_or_slug: str) -> Optio
         "stars_delta_30d": row["stars_delta_30d"],
         "last_commit_at": row["last_commit_at"],
         "has_license": bool(row["has_license"]),
+        "security_tier": row_tier(row, version),
         "script_review": notice(row["repo_url"], version["version_digest"]),
         "latest_version": {
             "id": version["id"],

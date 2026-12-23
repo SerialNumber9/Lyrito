@@ -1,5 +1,6 @@
 """Download the public registry. Keep the last verified snapshot outside Git."""
 import json
+from registry.tiers import tool_tier
 from registry.script_review import check_skill, notice
 import os
 from pathlib import Path
@@ -100,6 +101,7 @@ def cards():
         body = tool["manifest_content"]
         combined = body + "".join(f"\n--- FILE: {k} ---\n{v}" for k,v in sorted(tool["extra_files"].items()))
         card = {k:v for k,v in tool.items() if k not in ("manifest_content","extra_files","script_review")}
+        card["security_tier"] = tool_tier(tool)
         if review := notice(tool["repo_url"], hashlib.sha256(combined.encode()).hexdigest()):
             card["script_review"] = review
         yield dict(card, slug=tool["repo_url"].split("/")[-1], publisher=tool["repo_url"].split("/")[3],

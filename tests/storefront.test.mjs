@@ -16,7 +16,7 @@ test('ratings use only valid version feedback and soften small samples', () => {
 });
 
 const item = (slug, category = slug, extra = {}) => ({
-  slug, category, security_status: 'PASS', version_digest: 'v1', format_type: 'skill_md', ...extra
+  slug, category, security_status: 'PASS', version_digest: 'v1', format_type: 'skill_md', security_tier:'S0-VERIFIED-CLEAN', ...extra
 });
 const rank = (items, options = {}) => Storefront.rank(items, {
   saved: new Set(), formats: ['skill_md'], seed: 'today', ...options
@@ -32,6 +32,16 @@ test('recommendations check the current version, review status and target', () =
   assert.equal(result.rest.length,0);
   assert.equal(result.interests.size,0);
   assert.equal(result.reasons.get('ok'),'trending');
+});
+
+test('recommendations require a matching cleared tier and current authorization', () => {
+  for (const security_tier of [undefined,'P0-MANIFEST-DOCS-ONLY','S3-WARN-REVIEW','S4-BLOCK-REJECT','S1-SCRIPT-LOW']) {
+    const entry = item('bad','misc',{security_tier});
+    assert.equal(rank([entry],{slots:{trending:[entry]}}).picks.length,0);
+    assert.equal(Storefront.recommendable(entry),false);
+  }
+  assert.equal(Storefront.recommendable(item('ok'),{revoked:true}),false);
+  assert.equal(Storefront.recommendable(item('ok'),{denied:true}),false);
 });
 
 test('daily picks are stable, varied and separate from the feed', () => {
@@ -180,4 +190,14 @@ test('public reviews are version specific and bounded', () => {
   Storefront.setRatings({'x:a':{score:6,count:1,weight:1}});
   assert.equal(Storefront.rating(item).score,null);
   Storefront.setRatings({});
+});
+
+import { readFileSync } from 'node:fs';
+test('all security tiers have localized card labels', () => {
+  const cases = JSON.parse(readFileSync(new URL('./security_tiers.json', import.meta.url)));
+  for (const item of cases) for (const en of [false, true]) {
+    const badge = Storefront.tierBadge({...item, script_review:item.risk ? {risk:item.risk} : null}, undefined, en);
+    assert.equal(badge.tier, item.security_tier);
+    assert.ok(badge.label.startsWith(item.security_tier.slice(0,2)));
+  }
 });
