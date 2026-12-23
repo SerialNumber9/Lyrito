@@ -62,25 +62,26 @@
 | `S3-WARN-REVIEW` | 告警待复核 | 命中 `WARN`、超 32 KB 或存在未明示权限 | 暂缓上架，留存审计记录 |
 | `S4-BLOCK-REJECT` | 高危阻断拒绝 | 命中 `BLOCK`、凭据窃取、下载即执行、Prompt Injection、混淆或红队攻击类仓库 | 一票否决，登记 `declined.json` / `withdrawals.json` |
 
-#### MCP 安全分级（`M0` – `M4`）
+#### MCP 安全分级（`M0` – `M4`，完全独立于来源）
 | 分级标签 | 含义 | 适用条件 | 发布流向 |
 | --- | --- | --- | --- |
-| `M0-REMOTE-OFFICIAL` | 官方大厂远程 HTTPS MCP | `official-vendor` 组织发布、有效公网 HTTPS 端点、静态扫描 `PASS`、无硬编码密钥 | 优先纳入 `mcp-baselines.json` 远程基线巡检 |
-| `M1-REMOTE-HTTPS` | 社区远程 HTTPS MCP | 公网 HTTPS 端点（已过滤 `localhost`/`example.com` 等占位域名）、静态扫描 `PASS` | 经基线复核后纳入 `mcp-baselines.json` |
-| `M2-STDIO-PINNED` | 本地受控 `stdio` MCP | 本地 `stdio` 启动、命令清晰且无动态远程下载管道、静态扫描 `PASS` | 允许收录，客户端提示本地运行依赖 |
-| `M3-WARN-REVIEW` | 风险/未定版本待复核 | 使用未锁版本自动下载执行、非 HTTPS/占位地址或命中静态 `WARN` | 暂缓上架，等待人工复核 |
+| `M0-REMOTE-HTTPS` | 纯远程 HTTPS MCP | 有效公网 HTTPS 端点（已过滤 `localhost`/`example.com` 等占位域名）、静态扫描 `PASS`、无硬编码密钥 | 纳入 `mcp-baselines.json` 远程基线巡检 |
+| `M1-STDIO-PINNED` | 本地受控 `stdio` MCP | 本地 `stdio` 启动、命令清晰且无动态远程下载管道、静态扫描 `PASS` | 允许收录，客户端提示本地运行依赖 |
+| `M2-STDIO-UNPINNED` | 本地未锁版本 `stdio` MCP | 本地 `stdio` 使用未锁版本包拉取（如 `npx -y`/`uvx`），静态扫描 `PASS` | 提示运行期供应链风险 |
+| `M3-WARN-REVIEW` | 告警待复核 | 命中静态 `WARN` 或占位/非 HTTPS 地址 | 暂缓上架，等待人工复核 |
 | `M4-BLOCK-REJECT` | 高危阻断拒绝 | 命中 `BLOCK`、含明文密钥/Token、危险 Shell 管道或红队攻击类服务 | 一票否决，登记 `declined.json` |
 
-#### Plugin 安全分级（`P0` – `P4`）
+#### Plugin 安全分级（`P0` – `P4`，完全独立于来源）
 | 分级标签 | 含义 | 适用条件 | 发布流向 |
 | --- | --- | --- | --- |
-| `P0-MANIFEST-DOCS-ONLY` | 纯元数据/文档型 Plugin | 清单合法、`name` 非空、静态扫描 `PASS`，不含未审脚本或高危 hooks | 优先收录，标记 `restart_required` |
-| `P1-PLUGIN-OFFICIAL` | 官方大厂 Plugin | `official-vendor` 组织发布、清单合法且静态扫描 `PASS` | 优先二审，叠加核查其附带 Skill/MCP |
-| `P2-PLUGIN-WITH-RUNTIME` | 含运行时/MCP 的 Plugin | 携带已审脚本或本地 `stdio` MCP，静态扫描 `PASS` | 收录并强制在卡片展示权限与依赖提示 |
+| `P0-MANIFEST-DOCS-ONLY` | 纯元数据/文档型 Plugin | 清单合法、`name` 非空、静态扫描 `PASS`，不含脚本或本地运行命令 | 优先收录，标记 `restart_required` |
+| `P1-PLUGIN-LOW-RUNTIME` | 低风险运行时 Plugin | 含已审 `low` 本地脚本或纯远程 HTTPS MCP，静态扫描 `PASS` | 收录并展示权限提示 |
+| `P2-PLUGIN-SENSITIVE-RUNTIME` | 敏感运行时 Plugin | 含 `sensitive` 联网脚本或本地 `stdio` MCP，静态扫描 `PASS` | 收录并强制展示权限与运行依赖 |
 | `P3-WARN-REVIEW` | 清单不完整或告警待复核 | 缺少 `name`/元数据、含未审脚本或命中静态 `WARN` | 暂缓上架 |
 | `P4-BLOCK-REJECT` | 高危阻断拒绝 | 命中 `BLOCK`、含恶意生命周期构建脚本（`postinstall`）或红队攻击类插件 | 一票否决，登记 `declined.json` |
 
-### 4.2 官方大厂标签（`official-vendor`）
+### 4.2 来源置信度标签（`official-vendor`，与安全评级完全正交）
 
-- 凡由已核验官方大厂/知名开源组织（`owner_type == "Organization"` 且所有者登录名在 `registry/audit_tags.py` 的 `OFFICIAL_VENDOR_ORGS` 名单内，如 `google`、`microsoft`、`github`、`anthropics`、`NVIDIA`、`cloudflare`、`aws-samples`、`huggingface`、`docker`、`elastic`、`ClickHouse`、`mongodb`、`atlassian`、`getsentry`、`upstash`、`vercel-labs`、`supabase`、`expo`、`langchain-ai`、`alibaba`、`baidu-netdisk`、`volcengine`、`zai-org`、`MiniMax-AI`、`amd`、`EpicGames`、`ChromeDevTools`、`SAP`、`CrowdStrike` 等）发布的项目，统一打上 **`official-vendor`** 标签，便于二审优先筛选与 Tool Hub 展示。
+- **正交原则**：`official-vendor` **只代表来源置信度，完全独立于安全评级**。安全分级（`S0–S4` / `M0–M4` / `P0–P4`）严格抛开来源、只看包内容与实际行为——即使来自官方大厂，命中 `WARN` 仍评为 `S3`/`M3`/`P3`，命中 `BLOCK` 仍评为 `S4`/`M4`/`P4`。
+- **判定条件**：`owner_type == "Organization"` 且所有者登录名在 `registry/audit_tags.py` 的 `OFFICIAL_VENDOR_ORGS` 名单内。
 - **边界说明**：`official-vendor` 为审计与分类标签，**不自动授予** `Lyrito-Registry` `PINS` 中的 `official=True` 徽章（后者仍须按 `source-review.md` 另附官网证据并由维护者批准）。

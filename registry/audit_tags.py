@@ -48,27 +48,28 @@ def classify_category(text: str) -> str:
 
 def assign_security_tier(kind: str, *, scan_status: str = "PASS", warn_count: int = 0,
                          script_risk: str | None = None, verdict: str | None = None,
-                         official_vendor: bool = False, has_runtime: bool = False) -> tuple[str, list[str]]:
+                         unpinned_stdio: bool = False, runtime_level: str | None = None) -> tuple[str, list[str]]:
+    """Assign security tier strictly based on content and behavior, completely independent of source/vendor."""
     if kind == "mcp":
         if scan_status == "BLOCK" or (verdict and "BLOCK" in verdict):
             return "M4-BLOCK-REJECT", ["security:block", "format:mcp"]
         if scan_status == "WARN" or warn_count > 0 or (verdict and "WARN" in verdict):
             return "M3-WARN-REVIEW", ["security:warn", "format:mcp"]
         if verdict == "PASS_REMOTE_HTTPS":
-            if official_vendor:
-                return "M0-REMOTE-OFFICIAL", ["security:remote-official", "format:mcp"]
-            return "M1-REMOTE-HTTPS", ["security:remote-https", "format:mcp"]
-        return "M2-STDIO-PINNED", ["security:local-stdio", "format:mcp"]
+            return "M0-REMOTE-HTTPS", ["security:remote-https", "format:mcp"]
+        if unpinned_stdio:
+            return "M2-STDIO-UNPINNED", ["security:stdio-unpinned", "format:mcp"]
+        return "M1-STDIO-PINNED", ["security:stdio-pinned", "format:mcp"]
 
     if kind == "plugin":
         if scan_status == "BLOCK" or (verdict and "BLOCK" in verdict):
             return "P4-BLOCK-REJECT", ["security:block", "format:plugin"]
         if scan_status == "WARN" or warn_count > 0 or (verdict and "WARN" in verdict) or verdict == "REVIEW_PASS":
             return "P3-WARN-REVIEW", ["security:warn", "format:plugin"]
-        if official_vendor:
-            return "P1-PLUGIN-OFFICIAL", ["security:plugin-official", "format:plugin"]
-        if has_runtime:
-            return "P2-PLUGIN-WITH-RUNTIME", ["security:plugin-runtime", "format:plugin"]
+        if runtime_level == "sensitive":
+            return "P2-PLUGIN-SENSITIVE-RUNTIME", ["security:plugin-sensitive", "format:plugin"]
+        if runtime_level == "low":
+            return "P1-PLUGIN-LOW-RUNTIME", ["security:plugin-low", "format:plugin"]
         return "P0-MANIFEST-DOCS-ONLY", ["security:plugin-clean", "format:plugin"]
 
     # Skill (skill_doc / skill_script)
@@ -90,14 +91,18 @@ def tag_audit_record(record: dict, kind: str) -> dict:
     owner = full_name.split("/")[0] if "/" in full_name else record.get("owner_login", "")
     owner_type = record.get("owner_type", "Organization" if owner.lower() in OFFICIAL_VENDOR_ORGS else "User")
     official = is_official_vendor(owner, owner_type)
+    runtime_level = None
+    if record.get("risk") == "sensitive":
+        runtime_level = "sensitive"
+    elif record.get("scripts") or record.get("https_remotes"):
+        runtime_level = "low"
     tier, tags = assign_security_tier(
         kind,
         scan_status=record.get("scan_status", "PASS"),
         warn_count=record.get("warn_or_block", 0),
         script_risk=record.get("risk"),
         verdict=record.get("verdict"),
-        official_vendor=official,
-        has_runtime=bool(record.get("scripts") or record.get("https_remotes")),
+        runtime_level=runtime_level,
     )
     if official:
         tags.append("official-vendor")
