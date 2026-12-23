@@ -16,9 +16,9 @@ Third-party apps can [use Lyrito Registry](#integrate-lyrito-registry) as their 
 
 ![Tauri 2](https://img.shields.io/badge/Tauri%202-24C8DB?logo=tauri&logoColor=black&style=flat) ![Rust](https://img.shields.io/badge/Rust-242428?logo=rust&logoColor=white&style=flat) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat) ![SQLite](https://img.shields.io/badge/SQLite-07405E?logo=sqlite&logoColor=white&style=flat) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white&style=flat)
 
-<img src="docs/storefront.gif" width="900" alt="Offline preview of daily picks, search for expo-overview and review of its source and scan results">
+<img src="docs/storefront.en.gif" width="900" alt="Lyrito opens thinking-pre-mortem from daily picks, shows its source and security checks, then displays hidden gems">
 
-<sub>Hub preview · Browse picks → Search → Check the source and scan results</sub>
+<sub>Hub preview · Browse daily picks → Check the source and scan results → Explore hidden gems</sub>
 
 </div>
 
