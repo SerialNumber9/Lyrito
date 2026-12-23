@@ -104,5 +104,401 @@
     "risk": "sensitive",
     "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
     "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/google/skills/tree/50f46fa074ee77168d1d3ea8b01bc859b33a95be/skills/cloud/earth-engine-basics",
+    "version_digest": "d49d3f323fa8489df8c1d444eb9fa1701adee61c40c2471d802d68efb9007f60",
+    "scripts": [
+      "scripts/initialize_ee.py"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/google/skills/tree/50f46fa074ee77168d1d3ea8b01bc859b33a95be/skills/cloud/gke-ai-troubleshooting-jobset-interruption",
+    "version_digest": "8cd4c7a3fdb0034c6c11acd438bc254bc21f71901f2ce72620b43550ddc32bb5",
+    "scripts": [
+      "scripts/validate_queries.sh"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/google/skills/tree/50f46fa074ee77168d1d3ea8b01bc859b33a95be/skills/cloud/gke-ai-troubleshooting-tpu-dynamic-slices-monitoring",
+    "version_digest": "5363b6048b7b124e01f107b69fd02830d97fe281a1979c4b018e12c8ad020f45",
+    "scripts": [
+      "scripts/validate_queries.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/google/skills/tree/50f46fa074ee77168d1d3ea8b01bc859b33a95be/skills/cloud/gke-ai-troubleshooting-tpu-metrics-monitoring",
+    "version_digest": "1766d3e94d542ec1f4ffa22e67ca86bc6b20f0b34f28e8dcd2d1675b278ce2e3",
+    "scripts": [
+      "scripts/validate_queries.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/google/skills/tree/50f46fa074ee77168d1d3ea8b01bc859b33a95be/skills/cloud/gke-ai-troubleshooting-tpu-vbar-oom",
+    "version_digest": "2ff04b10e19530f208536b433c4160d1696a0cba9deb752656bdaa2719a37d37",
+    "scripts": [
+      "scripts/validate_queries.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/google/skills/tree/50f46fa074ee77168d1d3ea8b01bc859b33a95be/skills/cloud/gke-workload-security",
+    "version_digest": "dab8022ac09b1d28ea9270b3f63d2833ee246b6866ba62d67ecdc34c2a5545c1",
+    "scripts": [
+      "scripts/audit_cluster.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/google/skills/tree/50f46fa074ee77168d1d3ea8b01bc859b33a95be/skills/cloud/iam-helper-for-policy-simulator",
+    "version_digest": "d6d90664028bb4c728821a4b40b0782a27171570da3f4db4e3269ab55f015bcc",
+    "scripts": [
+      "scripts/analyze_simulation.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/google/skills/tree/50f46fa074ee77168d1d3ea8b01bc859b33a95be/skills/cloud/iam-helper-for-privileged-access-management",
+    "version_digest": "23892ffbf70afc04d2153651eb9e3b86da68c33ba389550e2043192fbc731821",
+    "scripts": [
+      "scripts/list_entitlements_hierarchy.sh",
+      "scripts/search_eligible_entitlements.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/2edd54a2af7234030770e862b155057df79988be/skills/genres/tower-defense",
+    "version_digest": "4fe05492f2ff47f1c7a27e7c7cb26f31165d44f4154587e030e8e3f2ce83a1eb",
+    "scripts": [
+      "scripts/td_curve_check.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/huggingface/skills/tree/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cloud-python-env-setup",
+    "version_digest": "f005573801436a0d0af1ea391def893e76ad8f6f24a4d14e943181d1f36fbdcb",
+    "scripts": [
+      "scripts/check_versions.py",
+      "scripts/setup_env.py"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/huggingface/skills/tree/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cloud-sagemaker-iam-preflight",
+    "version_digest": "46ad9410de231e29012cc0662784012d8a75c614357843a877016fed75b3c239",
+    "scripts": [
+      "scripts/check_role.py",
+      "scripts/create_role.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/getsentry/skills/tree/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/gh-review-requests",
+    "version_digest": "bdc7352c53b6580ecab8583ff77e3b26f09ca9b77b7065540ef7e21535f45321",
+    "scripts": [
+      "scripts/fetch_review_requests.py"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/getsentry/skills/tree/c6bfe453920f579a497019f3b03e8adbf182c32d/skills/review-loop",
+    "version_digest": "515a237ff58e65d9c87db6aae46ef92e929c23d512733a44b737ea3633485e62",
+    "scripts": [
+      "scripts/chat_transcript.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/atlassian/atlassian-mcp-server/tree/1b4f2d5304589c9a562753850150843bb4fea2a5/skills/generate-status-report",
+    "version_digest": "215a717d8b0218600b8a38f01f3b533d828a2c6d4ccb563e56547293870e5a7a",
+    "scripts": [
+      "scripts/jql_builder.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/atlassian/atlassian-mcp-server/tree/1b4f2d5304589c9a562753850150843bb4fea2a5/skills/v1/generate-status-report",
+    "version_digest": "bd4e99c35853a7b1c2aae21e6caeeb23c3aaffa9506a3c6b1d3d8e573743d311",
+    "scripts": [
+      "scripts/jql_builder.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/Kotlin/kotlin-agent-skills/tree/698af2dc51df8052a29284f14e6494805c23989d/skills/kotlin-tooling-native-build-performance",
+    "version_digest": "28c2c4a719eb03b61fb9c816d22645661d189117c464c16332b0ed33fc6ad05e",
+    "scripts": [
+      "scripts/audit-native-build.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/taracodlabs/aiden/tree/bfb5c6a205acfb84180975d89e9cb4405e39046e/skills/haveibeenpwned",
+    "version_digest": "e15a60664b6eb60f0fd86894087168fed72757032b460458a110d8f087cc8141",
+    "scripts": [
+      "index.ts"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/taracodlabs/aiden/tree/bfb5c6a205acfb84180975d89e9cb4405e39046e/skills/shodan",
+    "version_digest": "87ff9e05216fd23f0a4459ae15c0e319a34010ddc84000d43e288c577d99cb79",
+    "scripts": [
+      "index.ts"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/taracodlabs/aiden/tree/bfb5c6a205acfb84180975d89e9cb4405e39046e/skills/ssllabs",
+    "version_digest": "19497f5c4b3b84344b227099c9cb3bfcdc837098c8aa1f2a79d6db5e70edb75a",
+    "scripts": [
+      "index.ts"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/taracodlabs/aiden/tree/bfb5c6a205acfb84180975d89e9cb4405e39046e/skills/urlscan",
+    "version_digest": "b0301a8ac9997e65d1052132857dc6abc49f048b93eda1608bbf71a8a8e25f98",
+    "scripts": [
+      "index.ts"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/taracodlabs/aiden/tree/bfb5c6a205acfb84180975d89e9cb4405e39046e/skills/virustotal",
+    "version_digest": "07f87f2a55c7444b0a1e15b007148be0fca181c2203c5bdb5b17216ad912b26a",
+    "scripts": [
+      "index.ts"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/instavm/coderunner/tree/881f3147683655f5ad7f249e50165a12a8241ade/skills/public/image-crop-rotate",
+    "version_digest": "706c9b175f0f43048ca153e7b347af747ca9195237c7c6d0c42c028c9bf6d5fb",
+    "scripts": [
+      "scripts/crop_and_rotate.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/instavm/coderunner/tree/881f3147683655f5ad7f249e50165a12a8241ade/skills/public/pdf-text-replace",
+    "version_digest": "2f1ebd435a85204157a85ad737e068211d5986eda70a2c04cff935178cd3ff48",
+    "scripts": [
+      "scripts/replace_text_in_pdf.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/J-peer-review-and-audit/e2e/skills/e2e-environment-preflight",
+    "version_digest": "88eb92e5d35fb6671fad28cfceaea13ab13d688e202557f997ce13d292c2bd47",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/J-peer-review-and-audit/e2e/skills/e2e-red-triage",
+    "version_digest": "34e63b132d91e6735f725548e83e5f7c6ba8ba50d36c8d228e99704b1f747799",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/T-delegation-and-work-orders/cos/skills/cos-evolve",
+    "version_digest": "dc4965dfcb7bb111b9bcbf58e4c01614e30c8d8e11b7150e1886cf17852cd1ba",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh",
+      "scripts/selftest/text-check.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/T-delegation-and-work-orders/cos/skills/cos-review",
+    "version_digest": "dcb3811a21a64bd96518b8fde116fb1e13294b8ba751a6ed6f16c7b75e821de3",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh",
+      "scripts/selftest/text-check.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/T-delegation-and-work-orders/cos/skills/cos-watch",
+    "version_digest": "4ddeaed48a3b558c1968bbb79c0c590e3776f375ad159c6fd3deb5175e1fad2b",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh",
+      "scripts/selftest/text-check.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/T-delegation-and-work-orders/pl/skills/pl-analyze",
+    "version_digest": "2458562d23cd4855e8e43c2c3195c822e50b1e8c27097a7c9c979ebe8167d734",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/T-delegation-and-work-orders/pl/skills/pl-audit",
+    "version_digest": "ad2827a9cae5ca3cf747d8d14a821562ae9e9e26ae36de97b203da6280dcaec5",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/T-delegation-and-work-orders/pl/skills/pl-env",
+    "version_digest": "26833a78289708294fe504471d3648d0d111095e2bbcdc703573eee8b667db4d",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/sno-ai/agent-skills/tree/7c92d40240ba90ca1105fc082711bc90459da686/skills/T-delegation-and-work-orders/pl/skills/pl-watch",
+    "version_digest": "854a8febdaf0ed19a9218323f42650e03e7e237dc76a30549edb587cc4f03bd3",
+    "scripts": [
+      "scripts/selftest/run-selftest.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/dbt-labs/dbt-agent-skills/tree/b8facde20b7a92c40ce3e6b86b71c4b92aa44040/skills/dbt/skills/fetching-dbt-docs",
+    "version_digest": "03a0d34231f1f7de663f5c9e3c0f307595b3ecb0203461af143ec280353d1901",
+    "scripts": [
+      "scripts/search-dbt-docs.sh"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/dbt-labs/dbt-agent-skills/tree/b8facde20b7a92c40ce3e6b86b71c4b92aa44040/skills/dbt/skills/maintaining-dbt-documentation",
+    "version_digest": "fbf6ddf5eb9049d86300572957ee12626bc6ba5cca9fe8d2f4e5793d5f40dfe1",
+    "scripts": [
+      "audit_coverage.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/docker/skills/tree/8dda0341f9789928a2bc94d76b5fa822500ad830/skills/docker-compose-patterns",
+    "version_digest": "a337f13a2ec894167a9937f0e6b9a41ded9e11e83983e0f04020d499c7477ec0",
+    "scripts": [
+      "scripts/verify-compose.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/astronomer/agents/tree/30333d303393aa08f6b251c71998374ad5c61576/skills/airflow",
+    "version_digest": "efc3ceed71354048949ffd6fe44f53cda3b2b30b8feb2321e220ed5b114083af",
+    "scripts": [
+      "hooks/warm-uvx-cache.sh"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/instavm/open-skills/tree/526eab8063e1b9eefab082a14cd6f2a558fdaf03/skills/public/image-crop-rotate",
+    "version_digest": "688ff93425fb46e68d83dda9548144c00c596ba59ad874bc048c953e72ef5265",
+    "scripts": [
+      "scripts/crop_and_rotate.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/instavm/open-skills/tree/526eab8063e1b9eefab082a14cd6f2a558fdaf03/skills/public/pdf-text-replace",
+    "version_digest": "39a899f6953bab9b036dc4a79f3eeb0624f02f3bb7d9ec21969912d39a7f8b21",
+    "scripts": [
+      "scripts/replace_text_in_pdf.py"
+    ],
+    "risk": "low",
+    "permissions": "Executes local helper scripts operating only on user-specified files without network calls.",
+    "reviewer": "Antigravity-Automated-Audit"
+  },
+  {
+    "repo_url": "https://github.com/SakuraByteCore/codexmate/tree/90230162f7f792fd356421fe566b8187ff465f89/skills/context-recovery",
+    "version_digest": "4a6491888e3588b98b92a619326ec7c93270a9169c1f9fd9885bc527c96acc37",
+    "scripts": [
+      "scripts/search_sessions.py"
+    ],
+    "risk": "sensitive",
+    "permissions": "Executes local helper scripts with network or external CLI access as documented in SKILL.md.",
+    "reviewer": "Antigravity-Automated-Audit"
   }
 ]
