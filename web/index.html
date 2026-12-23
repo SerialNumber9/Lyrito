@@ -3314,7 +3314,7 @@
       if (item.needs_reverify) return {code:"WARN",label:t("reverify")};
       if (item.security_status === "PASS") {
         if (item.script_review) return item.script_review.risk === "low"
-          ? {code:"PASS",label:say("已人工审核 · 低风险","Reviewed · Low risk")}
+          ? {code:"PASS",label:say("已审核 · 低风险","Reviewed · Low risk")}
           : {code:"WARN",label:say("已审核 · 敏感权限","Reviewed · Sensitive access")};
         if (remoteServices[item.version_digest])
           return {code:"PASS",label:say("配置已检查","Configuration checked")};

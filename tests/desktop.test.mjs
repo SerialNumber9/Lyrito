@@ -66,7 +66,7 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
       notice:el.querySelector(".scriptNotice").textContent, revoked:cardBadge(item,{revoked:true}).code,
       pending:cardBadge({...item,needs_reverify:true}).label};
   });
-  assert.match(scriptCards.low, /已人工审核 · 低风险/);
+  assert.match(scriptCards.low, /已审核 · 低风险/);
   assert.match(scriptCards.sensitive, /已审核 · 敏感权限/);
   assert.match(scriptCards.notice, /含脚本，谨慎使用.*photo.py.*选中的照片 <img>/);
   assert.equal(scriptCards.revoked, "BLOCK");

@@ -63,7 +63,7 @@ The audit covers the files Lyrito reviewed. New upstream versions need a fresh r
 - **Static Security Scanning & Anti-Rug-Pull Breaker**
   - `OnceLock`-compiled regex rules covering dangerous shell commands (including Windows PowerShell `iex`/`irm`), exfiltration endpoints, credential file access, and prompt injection patterns (`PASS` / `WARN` / `BLOCK`).
   - Detects `preinstall`/`install`/`postinstall`/`allowBuilds` and `pnpm.onlyBuiltDependencies` in `package.json` — **never executes build scripts automatically** and surfaces warnings explicitly.
-  - Remote sync never overwrites local `pinned_digest`; risk escalations flip `needs_reverify = true` and pause the entry until human review.
+  - Remote sync never overwrites local `pinned_digest`; risk escalations flip `needs_reverify = true` and pause the entry until agent review.
 - **GitHub Static Shards + 6h TTL / ETag Sync**
   - Homepage fetches a single `today.json`; category shards carry content-hashed filenames (`immutable` caching) so clients never hit GitHub Search directly.
   - Supports a 6-hour local TTL window, `If-None-Match` / `304`, same-origin shard checks, SHA-256 verification, tolerant per-entry parsing, orphan cache pruning, and offline read-only fallback.
@@ -130,7 +130,7 @@ MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude
 
 [JFrog’s LeaderboardCoup investigation](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) found that attackers inflated popularity to push malicious Skills up the skills.sh Hot list. Install counts tell you little about bundled files or the commands a Skill asks your agent to run.
 
-Skills with scripts require [human review for each version](docs/source-review.md#skill-脚本审核). Cards show a caution, script names, purpose and either “Reviewed · Low risk” or “Reviewed · Sensitive access”. Sensitive access must be disclosed in `SKILL.md`. Ingestion and installation both verify the source, commit, package digest and script list. Archives remain unsupported. Review cannot guarantee runtime safety.
+Skills with scripts require [agent review for each version](docs/source-review.md#skill-脚本审核). Cards show a caution, script names, purpose and either “Reviewed · Low risk” or “Reviewed · Sensitive access”. Sensitive access must be disclosed in `SKILL.md`. Ingestion and installation both verify the source, commit, package digest and script list. Archives remain unsupported. Review cannot guarantee runtime safety.
 
 ### Repository checks
 

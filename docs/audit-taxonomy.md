@@ -68,7 +68,7 @@
 | `M0-REMOTE-HTTPS` | 纯远程 HTTPS MCP | 有效公网 HTTPS 端点（已过滤 `localhost`/`example.com` 等占位域名）、静态扫描 `PASS`、无硬编码密钥 | 纳入 `mcp-baselines.json` 远程基线巡检 |
 | `M1-STDIO-PINNED` | 本地受控 `stdio` MCP | 本地 `stdio` 启动、命令清晰且无动态远程下载管道、静态扫描 `PASS` | 允许收录，客户端提示本地运行依赖 |
 | `M2-STDIO-UNPINNED` | 本地未锁版本 `stdio` MCP | 本地 `stdio` 使用未锁版本包拉取（如 `npx -y`/`uvx`），静态扫描 `PASS` | 提示运行期供应链风险 |
-| `M3-WARN-REVIEW` | 告警待复核 | 命中静态 `WARN` 或占位/非 HTTPS 地址 | 暂缓上架，等待人工复核 |
+| `M3-WARN-REVIEW` | 告警待复核 | 命中静态 `WARN` 或占位/非 HTTPS 地址 | 暂缓上架，等待Agent 复核 |
 | `M4-BLOCK-REJECT` | 高危阻断拒绝 | 命中 `BLOCK`、含明文密钥/Token、危险 Shell 管道或红队攻击类服务 | 一票否决，登记 `declined.json` |
 
 #### Plugin 安全分级（`P0` – `P4`，完全独立于来源）

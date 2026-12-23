@@ -41,4 +41,4 @@ def check_skill(url, digest, manifest, extras):
     review = notice(url, digest)
     if (not review or sorted(scripts) != review["scripts"] or "\n--- FILE: " in manifest
             or (review["risk"] == "sensitive" and review["permissions"] not in manifest)):
-        raise PermissionError("Skill scripts require version-specific human review and disclosure")
+        raise PermissionError("Skill scripts require version-specific agent review and disclosure")

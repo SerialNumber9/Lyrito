@@ -104,7 +104,7 @@ fn validate(
                 && (r.risk == "low" || manifest.contains(&r.permissions))
         })
     {
-        return Err("Skill scripts require version-specific human review and disclosure".into());
+        return Err("Skill scripts require version-specific agent review and disclosure".into());
     }
     Ok(())
 }

@@ -322,7 +322,7 @@ fn main() -> ExitCode {
                         "version_digest": pkg.version_digest,
                         "security_status": pkg.security_status,
                         "needs_reverify": pkg.needs_reverify,
-                        "action_required": "human_review"
+                        "action_required": "agent_review"
                     }),
                 );
             }

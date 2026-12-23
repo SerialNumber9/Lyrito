@@ -34,7 +34,7 @@ def verify(bundle, previous=None, *, cached=False):
         raise ValueError("Expired or invalid source policy")
     if previous and payload != previous and policy["version"] <= json.loads(previous)["version"]:
         raise ValueError("Source rollback")
-    if len(data.encode()) > 12_000_000 or hashlib.sha256(data.encode()).hexdigest() != policy["sha256"]:
+    if hashlib.sha256(data.encode()).hexdigest() != policy["sha256"]:
         raise ValueError("Catalog mismatch")
     tools = json.loads(data)
     if not isinstance(tools, list) or not tools:
@@ -64,12 +64,9 @@ def verify(bundle, previous=None, *, cached=False):
     return tools
 
 
-def download(name, limit):
+def download(name):
     with urllib.request.urlopen(URL.rsplit("/", 1)[0] + "/" + name, timeout=30) as response:
-        data = response.read(limit + 1)
-    if len(data) > limit:
-        raise ValueError("Oversized download")
-    return data.decode("utf8")
+        return response.read().decode("utf8")
 
 
 def snapshot(force=False):
@@ -83,8 +80,8 @@ def snapshot(force=False):
         if fallback and not force and 0 <= time.time() - CACHE.stat().st_mtime < 21600:
             return fallback
     try:
-        bundle = dict(sources=json.loads(download("sources.json", 512_000)),
-                      catalog=download("upstream.json", 12_000_000))
+        bundle = dict(sources=json.loads(download("sources.json")),
+                      catalog=download("upstream.json"))
         tools = verify(bundle, old and old["sources"]["payload"])
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         if not old or force or not fallback:

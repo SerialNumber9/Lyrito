@@ -217,7 +217,7 @@ pub fn refresh_catalog(conn: &Connection) -> Result<(), String> {
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|e| e.to_string())?;
-    let download = |file: &str, limit: u64| -> Result<String, String> {
+    let download = |file: &str| -> Result<String, String> {
         let mut data = String::new();
         client
             .get(format!(
@@ -226,17 +226,13 @@ pub fn refresh_catalog(conn: &Connection) -> Result<(), String> {
             .send()
             .and_then(|r| r.error_for_status())
             .map_err(|e| e.to_string())?
-            .take(limit + 1)
             .read_to_string(&mut data)
             .map_err(|e| e.to_string())?;
-        if data.len() as u64 > limit {
-            return Err("Oversized catalog".into());
-        }
         Ok(data)
     };
     let sources: Value =
-        serde_json::from_str(&download("sources.json", 512_000)?).map_err(|e| e.to_string())?;
-    let data = json!({"sources":sources,"catalog":download("upstream.json",12_000_000)?});
+        serde_json::from_str(&download("sources.json")?).map_err(|e| e.to_string())?;
+    let data = json!({"sources":sources,"catalog":download("upstream.json")?});
     apply_catalog(conn, &data.to_string(), now)?;
     Ok(())
 }

@@ -18,6 +18,12 @@ class CatalogTest(unittest.TestCase):
         self.assertIsNone(resolve_cli_package(db, tools[0]["repo_url"].split("/")[-1]))
         db.close()
 
+    def test_large_catalog_download(self):
+        from io import BytesIO
+        data = b"[" + b" " * 12_000_000 + b"]"
+        with patch("urllib.request.urlopen", return_value=BytesIO(data)):
+            self.assertEqual(catalog.download("upstream.json").encode(), data)
+
     def test_bad_download_does_not_replace_cache(self):
         import tempfile
         from pathlib import Path
