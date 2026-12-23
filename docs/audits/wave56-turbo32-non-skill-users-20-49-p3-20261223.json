@@ -1,0 +1,131 @@
+{
+  "summary": {
+    "probed": 76,
+    "with_skills_dir": 14,
+    "passing_repos": 7,
+    "zero_warn_repos": 6,
+    "total_passing_skills": 37
+  },
+  "recommended": [
+    {
+      "full_name": "AJSMonty/adobe-mcp",
+      "repo_id": 1300355483,
+      "owner_id": 71641562,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "ccd3494f5fab0c99fbff55a96c5018ff9fa9fac3",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "adobe-mcp"
+      ]
+    },
+    {
+      "full_name": "nguyentrunghieutcu/ctxora-engine",
+      "repo_id": 1243109314,
+      "owner_id": 24294935,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "63531285db661a25f8a244e30e103b9b9542aa96",
+      "total_skill_md": 6,
+      "pass_count": 6,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "ctxora-context-health",
+        "ctxora-continuous-learning",
+        "ctxora-navigation",
+        "ctxora-repository-context",
+        "ctxora-setup",
+        "ctxora-workflow-profiles"
+      ]
+    },
+    {
+      "full_name": "timorunge/lore",
+      "repo_id": 1229754911,
+      "owner_id": 1560363,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "6b176841a68965bf1cd91926ce4a8218d36b69da",
+      "total_skill_md": 1,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "lore"
+      ]
+    },
+    {
+      "full_name": "aka-kika/kika-obsidian-mcp",
+      "repo_id": 1243524942,
+      "owner_id": 200694703,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "5fee9d19d69fa12fd75afd201d68861832bf7ce8",
+      "total_skill_md": 2,
+      "pass_count": 1,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "release-note-captain"
+      ]
+    },
+    {
+      "full_name": "salitaba/maven-decoder-mcp",
+      "repo_id": 1043186464,
+      "owner_id": 40876876,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "931d5be9dc8a81f243171c343c7e2505c0a27064",
+      "total_skill_md": 2,
+      "pass_count": 2,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "maven-code-search",
+        "project-release"
+      ]
+    },
+    {
+      "full_name": "rmzlb/notifyd",
+      "repo_id": 1191839181,
+      "owner_id": 25151724,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "d019cfd237a5c36c74dd3797e7cbd8987dc609ed",
+      "total_skill_md": 3,
+      "pass_count": 3,
+      "warn_or_block": 0,
+      "pass_sample": [
+        "notifyd-deploy",
+        "notifyd-integrate",
+        "notifyd-operate"
+      ]
+    },
+    {
+      "full_name": "neverinfamous/memory-journal-mcp",
+      "repo_id": 1056222460,
+      "owner_id": 187553399,
+      "owner_type": "User",
+      "stars": 20,
+      "license_spdx": "MIT",
+      "sha": "9bafbcbbd4009f7b76d7415d532a13d12c7c9d0f",
+      "total_skill_md": 39,
+      "pass_count": 23,
+      "warn_or_block": 5,
+      "pass_sample": [
+        "agent-observability-experiment-analyzer",
+        "agent-install",
+        "enable-ssi",
+        "onboarding-summary",
+        "troubleshoot-ssi",
+        "verify-ssi",
+        "service-remapping",
+        "ai-activity-audit"
+      ]
+    }
+  ]
+}
