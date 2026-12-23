@@ -51,18 +51,34 @@
 
 ## 4. 安全审计分级标签（`security_tier`）与官方大厂标签（`official-vendor`）
 
-### 4.1 安全分级标签（`S0` – `S4`）
+### 4.1 安全分级标签（Skill `S0–S4` · MCP `M0–M4` · Plugin `P0–P4`）
 
-| 分级标签 (`security_tier`) | 含义 | 适用条件 | 发布流向 |
+#### Skill 安全分级（`S0` – `S4`）
+| 分级标签 | 含义 | 适用条件 | 发布流向 |
 | --- | --- | --- | --- |
 | `S0-VERIFIED-CLEAN` | 纯净纯文档 | 纯文本 Skill（`.md`/`.json`/`.yaml`/`.yml`/`.txt`），0 warn / 0 block，无脚本 | 直接进入 `PINS` + `packages.json` |
 | `S1-SCRIPT-LOW` | 低风险本地脚本 | 含允许扩展名文本脚本，静态扫描 `PASS`，仅操作用户指定本地文件，无联网 | 登记 `registry/script_reviews.json` (`risk: low`) |
 | `S2-SCRIPT-SENSITIVE` | 敏感权限脚本 | 含允许扩展名文本脚本，静态扫描 `PASS`，涉及联网/外部 CLI 且已在 `SKILL.md` 明示 | 登记 `registry/script_reviews.json` (`risk: sensitive`) |
-| `S2-REMOTE-MCP` | 远程 HTTPS MCP | 公网 HTTPS 端点（已过滤 `localhost`/`example.com`），静态扫描 `PASS` | 纳入 `mcp-baselines.json` 远程巡检 |
-| `S2-LOCAL-STDIO` | 本地命令 MCP | 本地 `stdio` 启动的 MCP 服务，静态扫描 `PASS` | 提示本地运行依赖 |
-| `S2-PLUGIN-PASS` | 通过扫描的 Plugin | 清单合法、`name` 非空、静态扫描 `PASS` | 叠加检查其附带脚本/MCP |
 | `S3-WARN-REVIEW` | 告警待复核 | 命中 `WARN`、超 32 KB 或存在未明示权限 | 暂缓上架，留存审计记录 |
 | `S4-BLOCK-REJECT` | 高危阻断拒绝 | 命中 `BLOCK`、凭据窃取、下载即执行、Prompt Injection、混淆或红队攻击类仓库 | 一票否决，登记 `declined.json` / `withdrawals.json` |
+
+#### MCP 安全分级（`M0` – `M4`）
+| 分级标签 | 含义 | 适用条件 | 发布流向 |
+| --- | --- | --- | --- |
+| `M0-REMOTE-OFFICIAL` | 官方大厂远程 HTTPS MCP | `official-vendor` 组织发布、有效公网 HTTPS 端点、静态扫描 `PASS`、无硬编码密钥 | 优先纳入 `mcp-baselines.json` 远程基线巡检 |
+| `M1-REMOTE-HTTPS` | 社区远程 HTTPS MCP | 公网 HTTPS 端点（已过滤 `localhost`/`example.com` 等占位域名）、静态扫描 `PASS` | 经基线复核后纳入 `mcp-baselines.json` |
+| `M2-STDIO-PINNED` | 本地受控 `stdio` MCP | 本地 `stdio` 启动、命令清晰且无动态远程下载管道、静态扫描 `PASS` | 允许收录，客户端提示本地运行依赖 |
+| `M3-WARN-REVIEW` | 风险/未定版本待复核 | 使用未锁版本自动下载执行、非 HTTPS/占位地址或命中静态 `WARN` | 暂缓上架，等待人工复核 |
+| `M4-BLOCK-REJECT` | 高危阻断拒绝 | 命中 `BLOCK`、含明文密钥/Token、危险 Shell 管道或红队攻击类服务 | 一票否决，登记 `declined.json` |
+
+#### Plugin 安全分级（`P0` – `P4`）
+| 分级标签 | 含义 | 适用条件 | 发布流向 |
+| --- | --- | --- | --- |
+| `P0-MANIFEST-DOCS-ONLY` | 纯元数据/文档型 Plugin | 清单合法、`name` 非空、静态扫描 `PASS`，不含未审脚本或高危 hooks | 优先收录，标记 `restart_required` |
+| `P1-PLUGIN-OFFICIAL` | 官方大厂 Plugin | `official-vendor` 组织发布、清单合法且静态扫描 `PASS` | 优先二审，叠加核查其附带 Skill/MCP |
+| `P2-PLUGIN-WITH-RUNTIME` | 含运行时/MCP 的 Plugin | 携带已审脚本或本地 `stdio` MCP，静态扫描 `PASS` | 收录并强制在卡片展示权限与依赖提示 |
+| `P3-WARN-REVIEW` | 清单不完整或告警待复核 | 缺少 `name`/元数据、含未审脚本或命中静态 `WARN` | 暂缓上架 |
+| `P4-BLOCK-REJECT` | 高危阻断拒绝 | 命中 `BLOCK`、含恶意生命周期构建脚本（`postinstall`）或红队攻击类插件 | 一票否决，登记 `declined.json` |
 
 ### 4.2 官方大厂标签（`official-vendor`）
 
