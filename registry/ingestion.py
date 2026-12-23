@@ -188,6 +188,9 @@ def ingest_payload(
 
     combined_content = _bundle_text_for_hash_and_scan(payload)
     version_digest = compute_digest(combined_content)
+    if payload.format_type == "skill_md":
+        from .script_review import check_skill
+        check_skill(payload.repo_url, version_digest, payload.manifest_content, payload.extra_files or {})
     simhash = compute_simhash(combined_content)
     doc_completeness = compute_doc_completeness(description, manifest, combined_content)
 

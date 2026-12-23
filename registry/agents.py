@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from registry.scanner import scan_content, skill_document
+from registry.script_review import check_skill
 import os
 import pathlib
 import re
@@ -371,19 +372,21 @@ def audit_contents(pkg, *, expected_slug=None, expected_digest=None):
                 or any(not part or part.endswith((" ", ".")) or re.fullmatch(r"(?i)(con|aux|prn|nul|com[1-9]|lpt[1-9])(\..*)?", part)
                        for part in name.split("/")) or re.search(r'[\\:\x00-\x1f]', name)):
             raise ValueError("Unsafe package file")
-        if main == "SKILL.md" and not skill_document(name):
-            raise PermissionError("Unsupported Skill attachment")
         seen.add(name.casefold())
         if scan_content(content).status != "PASS":
             raise PermissionError("Local security scan rejected package")
     # Older Python catalogs inserted a second newline before each file.
     digests = set()
-    for sep in ("\n", "\n\n"):
+    # Script approvals bind exact bytes, including trailing newlines.
+    has_scripts = main == "SKILL.md" and any(not skill_document(n) for n in files if n != main)
+    for sep in (("\n",) if has_scripts else ("\n", "\n\n")):
         combined = files[main] + "".join(f"{sep}--- FILE: {n} ---\n{files[n]}" for n in sorted(files) if n != main)
         digests.add(hashlib.sha256(combined.encode()).hexdigest())
     digest = pkg.get("version_digest")
     if not isinstance(digest, str) or digest not in digests or (expected_digest is not None and expected_digest != digest):
         raise PermissionError("Package digest mismatch")
+    if main == "SKILL.md":
+        check_skill(pkg.get("repo_url"), digest, files[main], {k: v for k, v in files.items() if k != main})
     return digests
 
 

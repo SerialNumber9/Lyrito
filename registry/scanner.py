@@ -156,7 +156,7 @@ DEFAULT_RULES: tuple[SecurityRule, ...] = (
 
 
 def skill_document(name: str) -> bool:
-    """Only ship documents and the supported agent metadata file in Skills."""
+    """Recognize non-script Skill documents and the supported agent metadata file."""
     return name in ("LICENSE", "agents/openai.yaml") or (
         name.endswith((".md", ".txt")) and not any(part.startswith(".") for part in name.split("/"))
     )

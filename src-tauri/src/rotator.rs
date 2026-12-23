@@ -22,6 +22,8 @@ pub const DEFAULT_MAX_PER_CATEGORY: usize = 3;
 pub struct PluginCard {
     pub id: String,
     pub slug: String,
+    #[serde(default)]
+    pub script_review: Option<crate::script_review::Review>,
     pub repo_url: String,
     pub name: String,
     pub description: String,
@@ -192,6 +194,7 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
             card: PluginCard {
                 id: r.0,
                 slug: r.1,
+                script_review: crate::script_review::notice(&r.2, &r.14),
                 repo_url: r.2,
                 name: r.3,
                 description: r.4,
@@ -316,7 +319,7 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
              JOIN plugin_versions v ON v.id = (
                  SELECT id FROM plugin_versions WHERE plugin_id = p.id ORDER BY scanned_at DESC, rowid DESC LIMIT 1
              )
-             WHERE df.featured_date = ?1
+             WHERE df.featured_date = ?1 AND p.canonical_id IS NULL
                AND v.security_status = 'PASS' AND v.needs_reverify = 0
              ORDER BY df.score DESC",
         )
@@ -355,6 +358,7 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
         let card = PluginCard {
             id: r.2,
             slug: r.3,
+            script_review: crate::script_review::notice(&r.4, &r.12),
             repo_url: r.4,
             name: r.5,
             description: r.6,

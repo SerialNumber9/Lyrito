@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from registry.script_review import notice
 import math
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
@@ -267,7 +268,7 @@ def get_featured_for_date(
             ORDER BY scanned_at DESC, rowid DESC
             LIMIT 1
         )
-        WHERE df.featured_date = ?
+        WHERE df.featured_date = ? AND p.canonical_id IS NULL
           AND v.security_status = 'PASS' AND v.needs_reverify = 0
         ORDER BY df.score DESC
         """,
@@ -294,6 +295,7 @@ def get_featured_for_date(
             "last_commit_at": row["last_commit_at"],
             "version_digest": row["version_digest"],
             "provenance": json.loads(row["provenance"] or "null"),
+            "script_review": notice(row["repo_url"], row["version_digest"]),
             "security_status": row["security_status"],
             "needs_reverify": bool(row["needs_reverify"]),
             "score": round(float(row["score"]), 4),

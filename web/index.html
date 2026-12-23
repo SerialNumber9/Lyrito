@@ -1094,6 +1094,8 @@
     #pluginFacts dd {margin:0}
     #safetyDialog header,.auditRow { display:flex; gap:12px; justify-content:space-between; align-items:center }
     .auditRow { border-top:1px solid var(--border); padding:12px 0; overflow-wrap:anywhere }
+    .scriptNotice { padding:8px 12px; margin:6px 0; color:var(--warn); background:var(--warn-soft); border-radius:9px; font-size:.85rem; line-height:1.55; overflow-wrap:anywhere }
+    .scriptNotice strong { display:block }
     .auditNote,#safetyDialog p { font-size:.83rem; color:var(--muted); line-height:1.6; margin:6px 0 }
     #safetyDialog details { margin:16px 0; font-size:.875rem }
     #safetyDialog textarea { box-sizing:border-box; width:100%; background:transparent; color:inherit; border:1px solid var(--border); border-radius:10px; padding:10px }
@@ -3284,6 +3286,11 @@
         [say("评分置信度","Rating confidence"),confidence + (n ? say(" · "+info.count+" 人评分"," · "+info.count+" ratings") : "")],
         [say("安全检查","Safety checks"),audit ? auditSummary(audit) : displayCode(item.security_status)],
         ...(remoteServices[item.version_digest]?[ [say("接收方","Destination"),remoteServices[item.version_digest].url||unknown],[say("公开检查","Public check"),remoteStatus(remoteServices[item.version_digest])+" · "+(remoteServices[item.version_digest].checked?new Date(remoteServices[item.version_digest].checked).toLocaleString():unknown)] ]:[]),
+        ...(item.script_review ? [
+          [scriptCaution(),item.script_review.scripts.join(", ")],
+          [say("权限与用途","Permissions and purpose"),item.script_review.permissions],
+          [say("脚本审核","Script review"),cardBadge(item,audit).label]
+        ] : []),
         [say("版本指纹","Version digest"),item.version_digest || unknown]
       ];
       shop("pluginTitle").textContent = view.name;
@@ -3298,13 +3305,30 @@
     });
     shop("pluginDialog").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 
+    function scriptCaution() {
+      return say("含脚本，谨慎使用","Contains scripts. Use with caution.");
+    }
+    function cardBadge(item,audit) {
+      if (audit?.denied || audit?.revoked || item.security_status === "BLOCK")
+        return {code:"BLOCK",label:displayCode("BLOCK")};
+      if (item.needs_reverify) return {code:"WARN",label:t("reverify")};
+      if (item.security_status === "PASS") {
+        if (item.script_review) return item.script_review.risk === "low"
+          ? {code:"PASS",label:say("已人工审核 · 低风险","Reviewed · Low risk")}
+          : {code:"WARN",label:say("已审核 · 敏感权限","Reviewed · Sensitive access")};
+        if (remoteServices[item.version_digest])
+          return {code:"PASS",label:say("配置已检查","Configuration checked")};
+      }
+      return {code:item.security_status,label:displayCode(item.security_status)};
+    }
     function renderCard(item, why = "") {
       const passText = item.pass_rate === null || item.pass_rate === undefined
         ? t("noSamples")
         : t("passRate", { pct: (item.pass_rate * 100).toFixed(0), count: item.feedback_events });
       const digestShort = (item.version_digest || "").slice(0, 10);
       const audit = safetyState?.reports?.[item.slug + ":" + item.version_digest];
-      const isBlocked = audit?.denied || item.security_status === "BLOCK";
+      const badge = cardBadge(item,audit);
+      const isBlocked = badge.code === "BLOCK";
       const info = pluginInfo(item,audit);
       const agent = localAgents.find(a => a.id === document.getElementById("targetAgent").value);
       const incompatible = agent?.supported_formats && !agent.supported_formats.includes(item.format_type);
@@ -3322,10 +3346,11 @@
         <article class="card" data-plugin="${escapeHtml(item.slug)}" data-digest="${escapeHtml(item.version_digest)}">
           <div class="card-head">
             <div class="card-title"><button class="pluginTitle" aria-haspopup="dialog">${escapeHtml(view.name)}</button>${why ? `<span class="why">${escapeHtml(why)}</span>` : ""}</div>
-            <span class="badge ${escapeHtml(item.security_status)}">${securityIcon(item.security_status)}${escapeHtml(remoteServices[item.version_digest] && item.security_status==="PASS"?say("配置已检查","Configuration checked"):displayCode(item.security_status))}</span>
+            <span class="badge ${escapeHtml(badge.code)}">${securityIcon(badge.code)}${escapeHtml(badge.label)}</span>
 ${saveButton(item)}
           </div>
           <p class="desc">${escapeHtml(view.description)}</p>
+          ${item.script_review ? `<div class="scriptNotice"><strong>${scriptCaution()} · ${escapeHtml(item.script_review.scripts.join(", "))}</strong>${escapeHtml(item.script_review.permissions)}</div>` : ""}
           <div class="auditNote">
             ${escapeHtml(audit?auditSummary(audit,item):sourceLabel(item))}
             ${remoteServices[item.version_digest]?'<div>'+say("远程服务","Remote service")+" · "+(remoteServices[item.version_digest].url?escapeHtml(new URL(remoteServices[item.version_digest].url).hostname)+" · ":"")+remoteStatus(remoteServices[item.version_digest])+'</div>':""}

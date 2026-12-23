@@ -35,6 +35,9 @@ fn ingest_with_source(conn: &Connection, p: &RawPlugin, source: &Value) -> Resul
         combined.push_str(&format!("\n--- FILE: {rel} ---\n{body}"));
     }
     let digest = sha256_hex(&combined);
+    if p.format_type == "skill_md" {
+        crate::script_review::check(&p.repo_url, &digest, &p.manifest_content, &p.extra_files)?;
+    }
     if !source.is_null() && (source["url"] != p.repo_url || source["sha256"] != digest) {
         return Err("Catalog source or content mismatch".into());
     }
@@ -521,6 +524,7 @@ pub fn query_plugins(
         items.push(PluginCard {
             id: r.0,
             slug: r.1,
+            script_review: crate::script_review::notice(&r.2, &r.11),
             repo_url: r.2,
             name: r.3,
             description: r.4,

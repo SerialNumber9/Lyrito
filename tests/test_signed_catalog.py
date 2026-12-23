@@ -32,6 +32,17 @@ class SignedCatalog(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "rollback"):
                 catalog.verify(self.bundle, json.dumps({"version": version}))
 
+    def test_withdrawn_script_approval_requires_clean_refresh(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            catalog, "CACHE", Path(tmp) / "cache"
+        ), patch.object(catalog, "verify", side_effect=[PermissionError(), PermissionError(), ["clean"]]):
+            catalog.CACHE.write_text(json.dumps(self.bundle))
+            with patch.object(catalog, "download", side_effect=OSError):
+                with self.assertRaises(OSError):
+                    catalog.snapshot()
+            with patch.object(catalog, "download", side_effect=[json.dumps(self.bundle["sources"]), self.bundle["catalog"]]):
+                self.assertEqual(catalog.snapshot(), ["clean"])
+
     def test_offline_fallback(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(
             catalog, "CACHE", Path(tmp) / "cache"

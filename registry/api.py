@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from registry.script_review import notice
 import pathlib
 import re
 import sqlite3
@@ -85,6 +86,7 @@ def query_plugins(
                 "has_license": bool(row["has_license"]),
                 "version_digest": row["version_digest"],
                 "provenance": json.loads(row["provenance"] or "null"),
+                "script_review": notice(row["repo_url"], row["version_digest"]),
                 "security_status": row["security_status"],
                 "needs_reverify": bool(row["needs_reverify"]),
                 "pass_rate": fb["pass_rate"],
@@ -129,6 +131,7 @@ def get_plugin_detail(conn: sqlite3.Connection, plugin_id_or_slug: str) -> Optio
         "stars_delta_30d": row["stars_delta_30d"],
         "last_commit_at": row["last_commit_at"],
         "has_license": bool(row["has_license"]),
+        "script_review": notice(row["repo_url"], version["version_digest"]),
         "latest_version": {
             "id": version["id"],
             "version_digest": version["version_digest"],

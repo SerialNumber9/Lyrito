@@ -133,7 +133,7 @@ MCP 和 `agent_plugin_v1` 仅支持用户级安装。使用 Codex 或 Claude Cod
 
 [JFrog 对 LeaderboardCoup 的调查](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)发现，攻击者伪造热度，把恶意 Skill 推上了 skills.sh 热榜。下载量再高，也不能告诉你安装包里带了哪些文件、说明里让 AI 执行什么命令。
 
-Lyrito 在采集和安装时都检查 Skill 的文件清单。比如，一个写作 Skill 夹带了脚本或压缩包，Lyrito 会拒绝整个包。这也会挡住部分依赖脚本的正常 Skill。静态扫描仍可能漏掉文字诱导和运行时下载的风险。
+带脚本的 Skill 必须通过[逐版本人工审核](docs/source-review.md#skill-脚本审核)。推荐卡片会提示「含脚本，谨慎使用」，列出脚本和用途，并区分「已人工审核 · 低风险」与「已审核 · 敏感权限」。敏感权限须在 `SKILL.md` 中明确说明。收录和安装都会核对来源、提交、整包摘要和脚本清单。压缩包仍不支持。审核不能保证运行时安全。
 
 来源认证只说明工具来自哪个仓库。即使来源已核实，安装时仍会复查内容。详见 [Skills 分发风险与防护边界](docs/skills-sh-audit.md)。
 
@@ -142,6 +142,16 @@ Lyrito 在采集和安装时都检查 Skill 的文件清单。比如，一个写
 - **来源已核对** 表示采集时核对了 GitHub 仓库和所有者的数字 ID。目录记录具体提交、目录路径和文件指纹。仓库转移或同名重建会暂停本次发布，等待复核。
 - **官方仓库** 还需 Lyrito 人工确认组织归属，并在 Registry 中逐仓库批准。目前包括 [GitHub MCP Server](https://github.com/github/github-mcp-server)、[Anthropic Skills](https://github.com/anthropics/skills) 和 [Microsoft Skills](https://github.com/microsoft/skills)。
 - **来源未核实** 表示核验信息缺失或不匹配。来源标记依赖 Lyrito 目录，不能证明个人作者身份或保证运行安全。发布者签名、版本撤回和安全扫描独立生效。
+
+### 安全分级与来源标签（正交体系）
+
+Lyrito 采用**内容/行为安全分级**与**来源置信度标签**严格解耦的双维体系（详见 [audit-taxonomy.md](docs/audit-taxonomy.md) 与全量索引 [SUMMARY_INDEX.md](docs/audits/SUMMARY_INDEX.md)）：
+
+- **`official-vendor` 仅代表来源置信度**：用于标识经核验的官方组织发布仓库，**独立于安全评级**，绝不因厂商背景跳过或放宽任何安全检查。
+- **Skill 安全分级（`S0–S4`）**：`S0-VERIFIED-CLEAN`（纯文档零告警）· `S1-SCRIPT-LOW`（低风险脚本已审）· `S2-SCRIPT-SENSITIVE`（敏感权限脚本已审）· `S3-WARN-REVIEW`（命中告警待人工复核）· `S4-BLOCK-REJECT`（高危拦截）。
+- **MCP 安全分级（`M0–M4`）**：`M0-REMOTE-HTTPS`（纯远程 HTTPS 零告警）· `M1-STDIO-PINNED`（固定版本本地 Stdio）· `M2-STDIO-UNPINNED`（未锁版本 Stdio）· `M3-WARN-REVIEW`（命中告警）· `M4-BLOCK-REJECT`（高危拦截）。
+- **Plugin 安全分级（`P0–P4`）**：`P0-MANIFEST-DOCS-ONLY`（仅清单与文档）· `P1-PLUGIN-LOW-RUNTIME`（低风险运行态）· `P2-PLUGIN-SENSITIVE-RUNTIME`（敏感权限运行态）· `P3-WARN-REVIEW`（命中告警）· `P4-BLOCK-REJECT`（高危拦截）。
+- **开源许可策略**：收录与审计全面兼容主流 OSI 开源协议（MIT、Apache-2.0、AGPL/GPL/LGPL、BSD、MPL-2.0、ISC、CC0），仅以安全性与内容合规作为准入标准。
 
 ### 问题反馈与漏洞报告
 

@@ -8,6 +8,7 @@ pub mod feedback;
 pub mod rotator;
 pub mod sample_data;
 pub mod scanner;
+mod script_review;
 pub mod storage;
 mod github;
 pub mod sync;

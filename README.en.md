@@ -130,13 +130,23 @@ MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude
 
 [JFrog’s LeaderboardCoup investigation](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) found that attackers inflated popularity to push malicious Skills up the skills.sh Hot list. Install counts tell you little about bundled files or the commands a Skill asks your agent to run.
 
-Lyrito checks the Skill file list during ingestion and again at installation. A bundled script or archive causes the entire Skill to be rejected. This can exclude legitimate script-based Skills too. Static checks can still miss deceptive instructions and runtime downloads.
+Skills with scripts require [human review for each version](docs/source-review.md#skill-脚本审核). Cards show a caution, script names, purpose and either “Reviewed · Low risk” or “Reviewed · Sensitive access”. Sensitive access must be disclosed in `SKILL.md`. Ingestion and installation both verify the source, commit, package digest and script list. Archives remain unsupported. Review cannot guarantee runtime safety.
 
 ### Repository checks
 
 - **Source checked** means the collector matched GitHub repository and owner IDs. Each entry records a commit, path and content digest. A transfer or replacement stops publication pending review.
 - **Official repository** additionally requires manual organization review and approval of the exact repository in both the client and registry. Current approvals cover [GitHub MCP Server](https://github.com/github/github-mcp-server), [Anthropic Skills](https://github.com/anthropics/skills) and [Microsoft Skills](https://github.com/microsoft/skills).
 - **Source unverified** means evidence is missing or inconsistent. These labels rely on the Lyrito catalog and cannot establish individual authorship or guarantee runtime safety. Signature requirements, withdrawals and scans apply independently.
+
+### Security Tiers & Provenance Tags (Orthogonal Model)
+
+Lyrito strictly separates **content/behavior security tiers** from **source provenance tags** (see [audit-taxonomy.md](docs/audit-taxonomy.md) and [SUMMARY_INDEX.md](docs/audits/SUMMARY_INDEX.md)):
+
+- **`official-vendor` is provenance-only**: it indicates a verified official organization repository and is **completely orthogonal to security tiers**—official repos are graded by the exact same content and behavior rules.
+- **Skill tiers (`S0–S4`)**: `S0-VERIFIED-CLEAN` (docs-only, zero warnings) · `S1-SCRIPT-LOW` (reviewed low-risk scripts) · `S2-SCRIPT-SENSITIVE` (reviewed sensitive-access scripts) · `S3-WARN-REVIEW` (warnings pending review) · `S4-BLOCK-REJECT` (blocked).
+- **MCP tiers (`M0–M4`)**: `M0-REMOTE-HTTPS` (remote HTTPS, zero warnings) · `M1-STDIO-PINNED` (pinned local stdio) · `M2-STDIO-UNPINNED` (unpinned stdio) · `M3-WARN-REVIEW` (warnings) · `M4-BLOCK-REJECT` (blocked).
+- **Plugin tiers (`P0–P4`)**: `P0-MANIFEST-DOCS-ONLY` (manifest/docs only) · `P1-PLUGIN-LOW-RUNTIME` (low-risk runtime) · `P2-PLUGIN-SENSITIVE-RUNTIME` (sensitive runtime) · `P3-WARN-REVIEW` (warnings) · `P4-BLOCK-REJECT` (blocked).
+- **Open-source license policy**: all mainstream OSI licenses (MIT, Apache-2.0, AGPL/GPL/LGPL, BSD, MPL-2.0, ISC, CC0) are supported; admission is gated by security and content compliance only.
 
 ### Feedback and security reports
 

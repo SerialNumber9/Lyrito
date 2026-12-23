@@ -53,6 +53,24 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   await page.waitForFunction(() => document.querySelector("#agentSummary").textContent.includes("0/0"));
   assert.equal(await page.locator("#profileSelect").count(), 0);
   assert.equal(await page.evaluate(() => currentProfile()), "default");
+  const scriptCards = await page.evaluate(() => {
+    const el = document.createElement("div");
+    const item = {slug:"demo", format_type:"skill_md", name:"Demo", description:"demo",
+      version_digest:"a".repeat(64), security_status:"PASS",
+      script_review:{risk:"low", scripts:["photo.py"], permissions:"选中的照片 <img>"}};
+    el.innerHTML = renderCard(item);
+    const low = el.querySelector(".badge").textContent;
+    item.script_review.risk = "sensitive";
+    el.innerHTML = renderCard(item);
+    return {low, sensitive:el.querySelector(".badge").textContent,
+      notice:el.querySelector(".scriptNotice").textContent, revoked:cardBadge(item,{revoked:true}).code,
+      pending:cardBadge({...item,needs_reverify:true}).label};
+  });
+  assert.match(scriptCards.low, /已人工审核 · 低风险/);
+  assert.match(scriptCards.sensitive, /已审核 · 敏感权限/);
+  assert.match(scriptCards.notice, /含脚本，谨慎使用.*photo.py.*选中的照片 <img>/);
+  assert.equal(scriptCards.revoked, "BLOCK");
+  assert.doesNotMatch(scriptCards.pending, /已审核/);
   await page.evaluate(async () => {
     window.testAgents = [{id:"codex", name:"Codex", detected:true, skills_dir:"/test"}];
     await loadLocalAgents();

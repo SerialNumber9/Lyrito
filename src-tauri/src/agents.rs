@@ -480,13 +480,6 @@ pub(crate) fn audit_contents(pkg: &ResolvedPackage) -> Result<(), String> {
     let mut seen = std::collections::HashSet::new();
     for (name, content) in &pkg.files {
         ensure_safe_relative(name)?;
-        if main == "SKILL.md"
-            && !matches!(name.as_str(), "LICENSE" | "agents/openai.yaml")
-            && (!(name.ends_with(".md") || name.ends_with(".txt"))
-                || name.split('/').any(|part| part.starts_with('.')))
-        {
-            return Err("Unsupported Skill attachment".into());
-        }
         if content.contains("\n--- FILE: ")
             || !seen.insert(name.to_lowercase())
             || crate::scanner::scan_content(content, None, None).status != "PASS"
@@ -499,6 +492,11 @@ pub(crate) fn audit_contents(pkg: &ResolvedPackage) -> Result<(), String> {
     }
     if crate::db::sha256_hex(&combined) != pkg.version_digest {
         return Err("Package digest mismatch".into());
+    }
+    if main == "SKILL.md" {
+        let mut extras = pkg.files.clone();
+        let manifest = extras.remove(main).ok_or("Missing manifest")?;
+        crate::script_review::check(&pkg.repo_url, &pkg.version_digest, &manifest, &extras)?;
     }
     Ok(())
 }

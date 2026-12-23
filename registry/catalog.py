@@ -1,5 +1,6 @@
 """Download the public registry. Keep the last verified snapshot outside Git."""
 import json
+from registry.script_review import check_skill, notice
 import os
 from pathlib import Path
 import tempfile
@@ -51,6 +52,8 @@ def verify(bundle, previous=None, *, cached=False):
         digest = hashlib.sha256(combined.encode()).hexdigest()
         if digest != p["sha256"] or packages[t["repo_url"]] != digest:
             raise ValueError("Unapproved package version")
+        if t["format_type"] == "skill_md":
+            check_skill(t["repo_url"], digest, t["manifest_content"], t["extra_files"])
         pin = policy["repositories"].get(m[1]) if m else None
         if (not pin or ".." in t["repo_url"] or p["url"] != t["repo_url"] or
                 pin != [p["repository_id"], p["owner_id"], p["official"]]):
@@ -74,7 +77,8 @@ def snapshot(force=False):
     if old:
         try:
             fallback = verify(old, cached=True)
-        except MissingPackagePolicy:
+        except (MissingPackagePolicy, PermissionError):
+            # A withdrawn script approval must force a refresh, even for fresh caches.
             fallback = None
         if fallback and not force and 0 <= time.time() - CACHE.stat().st_mtime < 21600:
             return fallback
@@ -98,7 +102,9 @@ def cards():
     for tool in snapshot():
         body = tool["manifest_content"]
         combined = body + "".join(f"\n--- FILE: {k} ---\n{v}" for k,v in sorted(tool["extra_files"].items()))
-        card = {k:v for k,v in tool.items() if k not in ("manifest_content","extra_files")}
+        card = {k:v for k,v in tool.items() if k not in ("manifest_content","extra_files","script_review")}
+        if review := notice(tool["repo_url"], hashlib.sha256(combined.encode()).hexdigest()):
+            card["script_review"] = review
         yield dict(card, slug=tool["repo_url"].split("/")[-1], publisher=tool["repo_url"].split("/")[3],
                    author=json.loads(body)["author"]["name"] if tool["format_type"] == "agent_plugin_v1" else None,
                    security_status="PASS", version_digest=hashlib.sha256(combined.encode()).hexdigest())

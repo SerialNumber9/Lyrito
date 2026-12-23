@@ -16,3 +16,6 @@ lyrito-registry = "registry.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["registry*"]
+
+[tool.setuptools.package-data]
+registry = ["script_reviews.json"]
