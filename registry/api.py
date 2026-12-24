@@ -413,12 +413,24 @@ def recheck_history(db):
 
 
 def load_catalog(db):
-    from registry.ingestion import RawPluginPayload, ingest_payload
-    import pathlib
-    root = pathlib.Path(__file__).parent
-    db.execute((root / "retire_examples.sql").read_text(encoding="utf8"))
+    """Replace a verified catalog atomically, including its provenance records."""
     from registry.catalog import snapshot
+
     tools = snapshot()
+    db.execute("SAVEPOINT lyrito_catalog")
+    try:
+        _apply_catalog(db, tools)
+        db.execute("RELEASE lyrito_catalog")
+    except BaseException:
+        db.execute("ROLLBACK TO lyrito_catalog")
+        db.execute("RELEASE lyrito_catalog")
+        raise
+
+
+def _apply_catalog(db, tools):
+    from registry.ingestion import RawPluginPayload, ingest_payload
+
+    db.execute(pathlib.Path(__file__).with_name("retire_examples.sql").read_text(encoding="utf8"))
     db.execute("UPDATE plugins SET canonical_id=id WHERE repo_url GLOB 'https://github.com/*/*/tree/*'")
     for tool in tools:
         url = tool["repo_url"]
@@ -431,11 +443,9 @@ def load_catalog(db):
                    (url, base + "/tree/" + "?" * 40 + "/" + path))
         tool = tool.copy()
         source = tool.pop("provenance", None)
-        result = ingest_payload(db, RawPluginPayload(**tool))
+        result = ingest_payload(db, RawPluginPayload(**tool), _catalog_batch=True)
         db.execute("UPDATE plugin_versions SET manifest_json=json_set(manifest_json,'$._source',json(?)) WHERE id=?",
                    (json.dumps(source), result["version_id"]))
-        # The catalog compares manifests without shared license boilerplate.
-        db.execute("UPDATE plugins SET canonical_id=NULL WHERE repo_url=?", (url,))
 
 
 def create_server(

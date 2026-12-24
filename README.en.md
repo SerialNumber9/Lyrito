@@ -49,8 +49,26 @@ Building a niche tool? Hidden Gems get 30% of daily picks. Projects with as few 
 
 Building an AI client, IDE or agent platform? Use [Lyrito Registry](https://github.com/SerialNumber9/Lyrito-Registry) to power your extension browser. Users can search for skills, plugins and MCP servers and see the source, version digest and static security audit results without installing Lyrito.
 
-- **For browsing and search**, start with [cards.json](https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/cards.json). Use `repo_url` to distinguish extensions with the same name. Display `version_digest` alongside `security_status` so users can see which version Lyrito reviewed.
-- **If you offer installation**, [verify the signed manifest and package contents](registry/catalog.py) and [check for quarantines and withdrawals](src-tauri/src/safety.rs). Show “Passed Lyrito’s static security audit” only when the source and contents match the reviewed version and the version is neither quarantined nor withdrawn.
+Install the Python SDK from this trusted checkout with Python 3.10+. Live queries use your authenticated GitHub CLI. One query verifies the signed catalog, withdrawal feed and quarantine list for the whole batch.
+
+```sh
+python -m pip install .
+lyrito-lookup --search github --format agent_plugin_v1 --state ../lyrito-state.json
+```
+
+```python
+from pathlib import Path
+from registry.sdk import search, lookup
+
+state = Path("../lyrito-state.json")
+rows = search("github", state=state)
+if rows:
+    print(rows[0]["security_tier"])
+```
+
+For an exact check, call `lookup(items, state=state)` with a list of objects containing `repo_url` (pinned to a commit), `version_digest` and `format_type`. Results preserve order. Clear previous labels for `None`, and treat exceptions as verification failures. Pass `snapshot=Path("path/to/snapshot")` to either function for offline use. Create a snapshot with `lyrito-snapshot ../snapshot --signed-catalog`.
+
+Keep the checkpoint in a private writable directory outside the snapshot and reuse it across refreshes. The SDK returns metadata only. Display script permissions and risk from `script_review` when present. Never authorize an installation from unsigned preview cards or a tier alone. Check the actual files and apply your own runtime policy. [Integration examples](https://github.com/SerialNumber9/Lyrito-Registry/tree/main/Integrations)
 
 The audit covers the files Lyrito reviewed. New upstream versions need a fresh review, and remote MCP servers can change their behavior at runtime.
 

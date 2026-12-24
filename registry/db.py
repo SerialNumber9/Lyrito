@@ -7,7 +7,9 @@ import sqlite3
 from typing import Optional
 
 DEFAULT_DB_PATH = pathlib.Path("lyrito.db")
-SCHEMA_PATH = pathlib.Path(__file__).resolve().parent.parent / "schema.sql"
+SCHEMA_PATH = pathlib.Path(__file__).resolve().with_name("schema.sql")
+if not SCHEMA_PATH.exists():  # Source checkout shares the root schema with Tauri.
+    SCHEMA_PATH = SCHEMA_PATH.parent.parent / "schema.sql"
 
 
 def connect(db_path: str | pathlib.Path = DEFAULT_DB_PATH) -> sqlite3.Connection:

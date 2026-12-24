@@ -49,8 +49,26 @@
 
 如果你正在开发 AI 客户端、IDE 或 Agent 平台，可以直接用 [Lyrito Registry](https://github.com/SerialNumber9/Lyrito-Registry) 搭建应用内的扩展中心。用户无需安装 Lyrito，就能在你的界面里搜索 Skill、Plugin 和 MCP 服务，查看来源、版本指纹和静态安全审计结果。
 
-- **浏览和搜索**可以从 [cards.json](https://raw.githubusercontent.com/SerialNumber9/Lyrito-Registry/main/cards.json) 开始。用 `repo_url` 区分同名扩展，用 `version_digest` 和 `security_status` 展示对应版本的指纹和审计状态。
-- **提供安装**时，请先[验证签名清单和扩展内容](registry/catalog.py)，并检查[隔离与撤回状态](src-tauri/src/safety.rs)。只有来源和内容都与已审计版本一致、且未被隔离或撤回时，才展示「此版本已通过 Lyrito 静态安全审计」。
+在可信的 Lyrito 源码根目录用 Python 3.10+ 安装 SDK。在线查询使用已登录的 GitHub CLI，每批只需核验一次签名目录、撤回公告与隔离列表。
+
+```sh
+python -m pip install .
+lyrito-lookup --search github --format agent_plugin_v1 --state ../lyrito-state.json
+```
+
+```python
+from pathlib import Path
+from registry.sdk import search, lookup
+
+state = Path("../lyrito-state.json")
+rows = search("github", state=state)
+if rows:
+    print(rows[0]["security_tier"])
+```
+
+核验指定版本时，给 `lookup(items, state=state)` 传入对象列表，每项包含固定到提交的 `repo_url`、`version_digest` 与 `format_type`。结果顺序与请求一致。遇到 `None` 清除旧标记，遇到异常按核验失败处理。用 `lyrito-snapshot ../snapshot --signed-catalog` 下载快照，再给任一函数传入 `snapshot=Path("../snapshot")` 即可离线核验。
+
+请在快照外的私有可写目录持久保存检查点。SDK 仅返回元数据。如有 `script_review`，展示脚本权限与风险。不能仅凭未签名的预览或审查等级批准安装，仍需核对实际文件并限制运行权限。[更多接入示例](https://github.com/SerialNumber9/Lyrito-Registry/tree/main/Integrations)
 
 审计结论仅适用于收录时核验的文件。上游新版本需重新审查，远程 MCP 服务的运行行为也可能变化。
 

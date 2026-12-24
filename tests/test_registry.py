@@ -50,6 +50,15 @@ class TestLyritoRegistry(unittest.TestCase):
         self.assertEqual(compute_digest(text_a), compute_digest(text_a))
         self.assertNotEqual(compute_digest(text_a), compute_digest(text_c))
 
+    def test_simhash_preserves_token_weight_and_ties(self):
+        import hashlib
+        for tokens in ([], ["one", "two"], ["one", "two", "two"], ["a", "b", "c", "a", "b"]):
+            values = [int.from_bytes(hashlib.blake2b(t.encode(), digest_size=8).digest(), "big")
+                      for t in tokens]
+            expected = sum(1 << bit for bit in range(64)
+                           if sum((v >> bit) & 1 for v in values) * 2 > len(values))
+            self.assertEqual(compute_simhash(" ".join(tokens)), f"{expected:016x}")
+
     def test_scanner_levels_and_circuit_breaker(self) -> None:
         safe = scan_content("---\nname: Safe\n---\nSummarize markdown files.")
         self.assertEqual(safe.status, "PASS")

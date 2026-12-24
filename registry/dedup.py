@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import hashlib
 import re
 import sqlite3
@@ -29,14 +30,15 @@ def compute_simhash(text: str) -> str:
         return "0" * 16
 
     acc = [0] * _SIMHASH_BITS
-    for token in tokens:
+    # Weight repeated tokens once without changing the original majority vote.
+    for token, count in Counter(tokens).items():
         digest = hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest()
         val = int.from_bytes(digest, "big")
         for bit in range(_SIMHASH_BITS):
             if (val >> bit) & 1:
-                acc[bit] += 1
+                acc[bit] += count
             else:
-                acc[bit] -= 1
+                acc[bit] -= count
 
     fingerprint = 0
     for bit in range(_SIMHASH_BITS):

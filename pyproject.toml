@@ -13,9 +13,11 @@ dependencies = ["cryptography>=41"]
 
 [project.scripts]
 lyrito-registry = "registry.cli:main"
+lyrito-lookup = "registry.sdk.__main__:main"
+lyrito-snapshot = "registry.sdk.snapshot:main"
 
 [tool.setuptools.packages.find]
 include = ["registry*"]
 
 [tool.setuptools.package-data]
-registry = ["script_reviews.json"]
+registry = ["script_reviews.json", "retire_examples.sql", "mcp.json"]

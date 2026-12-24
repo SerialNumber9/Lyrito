@@ -174,6 +174,7 @@ def ingest_payload(
     payload: RawPluginPayload,
     *,
     now: Optional[datetime] = None,
+    _catalog_batch: bool = False,
 ) -> dict[str, Any]:
     """Idempotently ingest a plugin payload: parse, hash, scan, circuit-break, and dedup."""
     current_time = (now or datetime.now(timezone.utc)).isoformat()
@@ -191,7 +192,6 @@ def ingest_payload(
     if payload.format_type == "skill_md":
         from .script_review import check_skill
         check_skill(payload.repo_url, version_digest, payload.manifest_content, payload.extra_files or {})
-    simhash = compute_simhash(combined_content)
     doc_completeness = compute_doc_completeness(description, manifest, combined_content)
 
     # 1. Upsert plugin row
@@ -263,24 +263,26 @@ def ingest_payload(
     # 2. Check if this exact (plugin_id, version_digest) was already scanned (idempotency)
     existing_version = conn.execute(
         """
-        SELECT id, security_status, needs_reverify
+        SELECT id, security_status, needs_reverify, simhash
         FROM plugin_versions
         WHERE plugin_id = ? AND version_digest = ?
         """,
         (plugin_id, version_digest),
     ).fetchone()
 
+    # Signed catalogs are already deduplicated and commit as a unit in load_catalog.
     if existing_version:
-        canonical_id = find_canonical_plugin(
+        canonical_id = None if _catalog_batch else find_canonical_plugin(
             conn,
             plugin_id=plugin_id,
             version_digest=version_digest,
-            simhash=simhash,
+            simhash=existing_version["simhash"],
             is_fork=payload.is_fork,
             parent_repo_url=payload.parent_repo_url,
         )
         conn.execute("UPDATE plugins SET canonical_id = ? WHERE id = ?", (canonical_id, plugin_id))
-        conn.commit()
+        if not _catalog_batch:
+            conn.commit()
         return {
             "plugin_id": plugin_id,
             "slug": slug,
@@ -317,6 +319,7 @@ def ingest_payload(
         previous_findings=prev_findings,
     )
 
+    simhash = compute_simhash(combined_content)
     version_id = str(uuid.uuid4())
     conn.execute(
         """
@@ -340,7 +343,7 @@ def ingest_payload(
     )
 
     # 4. Deduplication & canonical merge
-    canonical_id = find_canonical_plugin(
+    canonical_id = None if _catalog_batch else find_canonical_plugin(
         conn,
         plugin_id=plugin_id,
         version_digest=version_digest,
@@ -349,7 +352,8 @@ def ingest_payload(
         parent_repo_url=payload.parent_repo_url,
     )
     conn.execute("UPDATE plugins SET canonical_id = ? WHERE id = ?", (canonical_id, plugin_id))
-    conn.commit()
+    if not _catalog_batch:
+        conn.commit()
 
     return {
         "plugin_id": plugin_id,
