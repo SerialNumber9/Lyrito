@@ -49,14 +49,14 @@
 
 如果你正在开发 AI 客户端、IDE 或 Agent 平台，可以直接用 [Lyrito Registry](https://github.com/SerialNumber9/Lyrito-Registry) 搭建应用内的扩展中心。用户无需安装 Lyrito，就能在你的界面里搜索 Skill、Plugin 和 MCP 服务，查看来源、版本指纹和静态安全审计结果。
 
-在 Python 3.10+ 虚拟环境中安装 [Python SDK](https://pypi.org/project/lyrito-registry/)。Node.js 20+ 后端还需安装 Node 适配器，请将 [SDK 构建产物](https://github.com/SerialNumber9/Lyrito-Registry/actions/workflows/sdk.yml) 中的 .tgz 文件解压到项目目录。适配器会调用 Python 核验器，运行时请保持虚拟环境激活，或通过 `python` 选项指定解释器路径。
+在 Python 3.10+ 虚拟环境中安装 [Python SDK](https://pypi.org/project/lyrito-registry/)。Node.js 20+ 后端还需安装 [npm 适配器](https://www.npmjs.com/package/@lyrito/registry)。适配器会调用 Python 核验器，运行时请保持虚拟环境激活，或通过 `python` 选项指定解释器路径。
 
 在线查询使用已登录的 GitHub CLI，每批只需核验一次签名目录、撤回公告与隔离列表。
 
 ```sh
 python -m pip install lyrito-registry
 # 仅 Node.js 后端需要
-npm install ./lyrito-registry-0.1.0.tgz
+npm install @lyrito/registry
 
 lyrito-lookup --search github --format agent_plugin_v1 --state ../lyrito-state.json
 ```

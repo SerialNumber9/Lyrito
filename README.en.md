@@ -49,14 +49,14 @@ Building a niche tool? Hidden Gems get 30% of daily picks. Projects with as few 
 
 Building an AI client, IDE or agent platform? Use [Lyrito Registry](https://github.com/SerialNumber9/Lyrito-Registry) to power your extension browser. Users can search for skills, plugins and MCP servers and see the source, version digest and static security audit results without installing Lyrito.
 
-Install the [Python SDK](https://pypi.org/project/lyrito-registry/) in a Python 3.10+ virtual environment. Node.js 20+ backends also need the Node adapter from the [SDK build](https://github.com/SerialNumber9/Lyrito-Registry/actions/workflows/sdk.yml) (extract the .tgz into the project). It calls the Python verifier, so keep the environment active or pass the interpreter path as `python`.
+Install the [Python SDK](https://pypi.org/project/lyrito-registry/) in a Python 3.10+ virtual environment. Node.js 20+ backends also need the [npm adapter](https://www.npmjs.com/package/@lyrito/registry). It calls the Python verifier, so keep the environment active or pass the interpreter path as `python`.
 
 Live queries use your authenticated GitHub CLI. One query verifies the signed catalog, withdrawal feed and quarantine list for the whole batch.
 
 ```sh
 python -m pip install lyrito-registry
 # Node.js backends only
-npm install ./lyrito-registry-0.1.0.tgz
+npm install @lyrito/registry
 
 lyrito-lookup --search github --format agent_plugin_v1 --state ../lyrito-state.json
 ```
