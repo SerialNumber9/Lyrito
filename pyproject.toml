@@ -6,10 +6,15 @@ build-backend = "setuptools.build_meta"
 name = "lyrito-registry"
 version = "0.1.15"
 license = { file = "LICENSE" }
-description = "Unified AI Agent Skill & Plugin Registry (MVP)"
-readme = "README.md"
+description = "Search and verify signed Lyrito Registry metadata for agent skills, plugins and MCP servers"
+readme = "SDK.md"
 requires-python = ">=3.10"
 dependencies = ["cryptography>=41"]
+
+[project.urls]
+Source = "https://github.com/SerialNumber9/Lyrito"
+Documentation = "https://github.com/SerialNumber9/Lyrito-Registry/blob/main/Integrations/README.en.md"
+Issues = "https://github.com/SerialNumber9/Lyrito/issues"
 
 [project.scripts]
 lyrito-registry = "registry.cli:main"
