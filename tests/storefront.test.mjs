@@ -201,3 +201,17 @@ test('all security tiers have localized card labels', () => {
     assert.ok(badge.label.startsWith(item.security_tier.slice(0,2)));
   }
 });
+
+test("revision age, review scope and format checks stay independent", () => {
+  const now=Date.parse("2026-12-26");
+  const agents=[{name:"DSH",supported_formats:["mcp_json"]},{name:"Other",supported_formats:["skill_md"]}];
+  const view=x=>Storefront.insights({format_type:"mcp_json",...x},agents,true,now);
+  for(const date of [null,"bad","2026-02-30","2027-01-01"]) assert.match(view({last_commit_at:date}).stamp,/unknown/);
+  const item=view({last_commit_at:"2026-01-02",needs_reverify:true,manifest_checks:["mcpServers"]});
+  assert.match(item.stamp,/180 days/);
+  assert.equal(item.facts[4][1],"DSH");
+  assert.match(item.facts[2][1],/Recheck/);
+  assert.match(item.check,/mcpServers/);
+  assert.equal(view({}).check,"Not checked");
+  assert.match(view({manifest_checks:[]}).check,/Basic fields/);
+});

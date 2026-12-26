@@ -353,6 +353,13 @@ fn main() -> ExitCode {
                     .agents
                     .into_iter()
                     .find(|a| a.id == agent_id);
+                let is_dsh_mcp = agent_id == "deepseek_harness" && pkg.format_type == "mcp_json";
+                let config = target_agent.as_ref().and_then(|a| {
+                    if is_dsh_mcp {
+                        Some(std::path::Path::new(&a.config_dir).join("profiles").join(&dsh_profile)
+                            .join("cordis.patch.yml").display().to_string())
+                    } else { a.mcp_config_path.clone() }
+                });
                 return emit(
                     json_mode,
                     EXIT_OK,
@@ -365,9 +372,9 @@ fn main() -> ExitCode {
                         "format_type": pkg.format_type,
                         "version_digest": pkg.version_digest,
                         "security_status": pkg.security_status,
-                        "files_to_write": pkg.files.keys().collect::<Vec<_>>(),
+                        "files_to_write": if is_dsh_mcp {vec!["cordis.patch.yml"]} else {pkg.files.keys().map(String::as_str).collect::<Vec<_>>()},
                         "target_skills_dir": target_agent.as_ref().map(|a| &a.skills_dir),
-                        "target_mcp_config": target_agent.as_ref().and_then(|a| a.mcp_config_path.as_ref()),
+                        "target_mcp_config": config,
                     }),
                 );
             }

@@ -1,3 +1,4 @@
+pub(crate) mod dsh;
 pub(crate) mod native;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -26,7 +27,7 @@ const AGENT_SPECS: &[AgentSpec] = &[
         config_rel: ".dsh",
         skills_rel: ".dsh/skills",
         mcp_config_rel: None,
-        supported_formats: &["dsh_bundle", "skill_md"],
+        supported_formats: &["dsh_bundle", "skill_md", "mcp_json"],
         project_skills_rel: ".dsh/skills",
         home_env_var: Some("DSH_HOME"),
         dsh_default_profile: Some("web"),
@@ -417,7 +418,7 @@ pub fn detect_local_agents(only_detected: bool) -> LocalAgentsResponse {
             let mut found = Vec::new();
             if let Ok(rd) = std::fs::read_dir(&prof_dir) {
                 for entry in rd.flatten() {
-                    if entry.path().is_dir() {
+                    if entry.path().join("package.json").is_file() {
                         if let Some(name) = entry.file_name().to_str() {
                             found.push(name.to_string());
                         }
@@ -540,24 +541,27 @@ fn replace_file(out: &Path, content: &str) -> std::io::Result<()> {
 
 fn check_install_paths(target: &Path, pkg: &ResolvedPackage) -> Result<(), String> {
     for name in pkg.files.keys() {
-        let file = target.join(name);
-        for part in file.ancestors() {
-            match std::fs::symlink_metadata(part) {
-                Ok(meta) => {
-                    #[cfg(windows)]
-                    {
-                        use std::os::windows::fs::MetadataExt;
-                        if meta.file_attributes() & 0x400 != 0 {
-                            return Err("Refused reparse point in install path".into());
-                        }
-                    }
-                    if meta.is_symlink() {
-                        return Err("Refused symlink in install path".into());
+        check_path(&target.join(name))?;
+    }
+    Ok(())
+}
+fn check_path(file: &Path) -> Result<(), String> {
+    for part in file.ancestors() {
+        match std::fs::symlink_metadata(part) {
+            Ok(meta) => {
+                #[cfg(windows)]
+                {
+                    use std::os::windows::fs::MetadataExt;
+                    if meta.file_attributes() & 0x400 != 0 {
+                        return Err("Refused reparse point in install path".into());
                     }
                 }
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
-                Err(e) => return Err(e.to_string()),
+                if meta.is_symlink() {
+                    return Err("Refused symlink in install path".into());
+                }
             }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+            Err(e) => return Err(e.to_string()),
         }
     }
     Ok(())
@@ -796,6 +800,12 @@ pub fn install_package_for_agent(
         .map(|raw| detect_lifecycle_scripts(raw))
         .unwrap_or_default();
 
+    if agent_id == "deepseek_harness" && pkg.format_type == "mcp_json" {
+        if scope != "user" {
+            return Err("DSH MCP requires user scope".into());
+        }
+        return dsh::install(&resolve_agent_root(spec, &home), dsh_profile, pkg, guarded);
+    }
     // DeepSeek Harness bundle installation
     if spec.id == "deepseek_harness" && pkg.format_type == "dsh_bundle" {
         let dsh_home = resolve_agent_root(spec, &home);
@@ -971,6 +981,17 @@ pub fn uninstall_package_for_agent(
     let safe_slug = package_dir_name(slug)?;
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
 
+    if agent_id == "deepseek_harness" && format_type == "mcp_json" {
+        if scope != "user" {
+            return Err("DSH MCP requires user scope".into());
+        }
+        return dsh::remove(
+            &resolve_agent_root(spec, &home),
+            dsh_profile,
+            slug,
+            expected,
+        );
+    }
     let native_dir = native::location(spec, &home, &safe_slug);
     let is_native = format_type == "agent_plugin_v1"
         && scope == "user"
@@ -1166,6 +1187,10 @@ pub(crate) fn connections() -> Vec<Value> {
         return list;
     };
     for spec in AGENT_SPECS {
+        if spec.id == "deepseek_harness" {
+            list.extend(dsh::connections(&resolve_agent_root(spec, &home)));
+            continue;
+        }
         let Some(rel) = spec.mcp_config_rel else {
             continue;
         };

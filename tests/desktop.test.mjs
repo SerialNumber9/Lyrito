@@ -30,7 +30,7 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
       if (name === "github_poll") return {login:"test-user"};
       if (name === "cmd_save_config" && window.rejectSave) throw new Error("read-only");
       if (name === "cmd_inventory") return [
-        {kind:"Skill", name:"<test>", agent:"A", path:"/a"},
+        {kind:"Skill", name:"<test>", agent:"A", path:"/a", copies:2, comparison:"different", linked_to:"/demo/<unsafe>"},
         {kind:"Plugin", name:"<test>", agent:"B", path:"/b", cached:true}
       ];
       if (name === "cmd_get_profile_lock") return {profile:"default", entries:{demo:{source_mode:"local_unmanaged"}}};
@@ -193,6 +193,13 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   assert.match(await page.innerHTML("#libraryList"), /&lt;test&gt;/);
   await page.selectOption("#libraryKind", "Plugin");
   assert.match(await text("libraryList"), /Cached/);
+  await page.selectOption("#libraryKind","");
+  await page.check("#onlyCopies");
+  assert.match(await text("libraryList"), /Manifests differ/);
+  assert.doesNotMatch(await text("libraryList"), /Cached/);
+  assert.match(await page.innerHTML("#libraryList"), /&lt;unsafe&gt;/);
+  await page.uncheck("#onlyCopies");
+  await page.selectOption("#libraryKind","Plugin");
   assert.doesNotMatch(await text("libraryList"), /Skill/);
   await page.click("#navLocks");
   await page.waitForSelector('[data-forget="demo"]');
@@ -205,6 +212,7 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
       provenance:{url:repo_url,sha256:version_digest,approved:[1,2,true],repository_id:1,owner_id:2,official:true}};
     items = [item];
     window.__TAURI__.core.invoke = async (name,args) => {
+      if(name==="check_revision") return {changed:true,last_commit:"2026-12-24T00:00:00Z"};
       if(name==="upstream_readme" && args.root) return "# Install\n~~~sh\nnpx skills add demo/tool\n~~~";
       throw Error("No local README");
     };
@@ -216,6 +224,8 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   await official.click();
   await page.waitForSelector("#upstream pre");
   assert.equal(await page.textContent("#upstream pre"),"npx skills add demo/tool");
+  await page.click("#revisionCheck button");
+  assert.match(await text("revisionCheck"), /Directory changed.*2026-12-24/);
   assert.deepEqual(errors, []);
   const dict = await page.evaluate(() => I18N);
   const zh = dict["zh-CN"];

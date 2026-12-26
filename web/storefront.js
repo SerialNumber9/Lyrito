@@ -206,5 +206,31 @@ globalThis.Storefront = (() => {
     return item.security_status === "PASS" && !item.needs_reverify && !audit?.denied && !audit?.revoked &&
       (item.format_type === "dsh_bundle" || /^[SMP][012]-/.test(tierBadge(item,audit).tier));
   }
-  return {recommendable,tierBadge,setRatings, sourceLevel, reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
+  // The indexed commit is not necessarily the upstream HEAD.
+  function insights(item, agents=[], en=false, now=Date.now()) {
+    const say=(zh,us)=>en?us:zh;
+    const unknown=say("未知","Unknown");
+    function day(value) {
+      if (typeof value!=="string" || !/^\d{4}-\d{2}-\d{2}(T|$)/.test(value)) return null;
+      const ms=Date.parse(value);
+      if (!Number.isFinite(ms) || ms>now) return null;
+      const date=value.slice(0,10);
+      return new Date(date+"T00:00:00Z").toISOString().slice(0,10)===date ? {date,ms} : null;
+    }
+    const commit=day(item.last_commit_at);
+    const old=commit && now-commit.ms>=180*86400000;
+    const stamp=commit ? (old?say("收录版本已满 180 天","Indexed version ≥180 days old"):say("收录版本","Indexed revision"))+" · "+commit.date : say("提交日期未知","Commit date unknown");
+    const checks=item.manifest_checks;
+    const check=!Array.isArray(checks)?say("未检查","Not checked"):checks.length?say("请核对 ","Check ")+checks.join(", "):say("基础字段通过","Basic fields passed");
+    const targets=agents.filter(a=>a.supported_formats?.includes(item.format_type)).map(a=>a.name);
+    return {stamp,check, facts:[
+      [say("维护线索","Maintenance"),stamp],
+      [say("本地静态扫描","Local static scan"),day(item.scanned_at)?.date||unknown],
+      [say("版本复核","Revision review"),item.needs_reverify?say("需要重新审查","Recheck required"):say("仅限收录版本，未核对上游最新版本","Indexed revision only. Upstream HEAD not checked.")],
+      [say("清单规范","Manifest checks"),check],
+      [say("支持安装此格式","Format install targets"),targets.join(", ")||unknown],
+      [say("运行兼容性","Runtime compatibility"),say("未实测，字段检查不代表完整兼容","Untested. Field checks do not establish full compatibility.")]
+    ]};
+  }
+  return {insights,recommendable,tierBadge,setRatings, sourceLevel, reshuffle, upstream, origin, rating, attribution, order, rank, matches, search, localize, isDemo, topics:Object.keys(topics)};
 })();

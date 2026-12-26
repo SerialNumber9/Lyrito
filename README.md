@@ -143,7 +143,7 @@ Agent 逐包审核 → 已批准版本（packages.json）
 | Qoder CN | `~/.qoder-cn/settings.json` | — |
 | Kiro | `~/.kiro/settings/mcp.json` | — |
 | Oh My Pi | `~/.omp/agent/mcp.json` | — |
-| DeepSeek Harness (DSH) | — | 仅支持 DSH 专用包 |
+| DeepSeek Harness (DSH) | 所选配置档的 `cordis.patch.yml` | DSH 专用包 |
 | Grok Build | — | — |
 | Devin Desktop | — | — |
 | OpenCode | — | `~/.config/opencode/plugins/<slug>/index.js` |
@@ -152,6 +152,14 @@ Agent 逐包审核 → 已批准版本（packages.json）
 **在 OpenCode 中使用 GitHub 插件**　打开 Lyrito 工具广场，选择 OpenCode 和用户范围，找到 GitHub **Plugin**，点击安装并确认远程连接。重启 OpenCode 后按提示授权。已在 OpenCode 2.6.7 验证插件加载。Lyrito 不改写 `opencode.json`，同名服务沿用已有配置。卸载后重启生效。
 
 目前支持通过 Streamable HTTP 提供 MCP 服务的已审核 Plugin，暂不支持独立 MCP 配置、本地命令或任意 npm 插件。自定义配置目录优先使用 `OPENCODE_CONFIG_DIR`，其次为 `$XDG_CONFIG_HOME/opencode`。
+
+**在 DeepSeek Harness 中管理 MCP**　先启动一次目标配置档。桌面端选择 DeepSeek Harness，安装已审核的 MCP 时选择配置档。Rust CLI 可用 `lyrito install <slug> --agent deepseek_harness --dsh-profile web`，卸载用 `lyrito uninstall <slug> --agent deepseek_harness --dsh-profile web`。重启 DSH 后生效。
+
+Lyrito 使用 `@deepseek-ai/dsh-mcp-client`，在 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中添加配置并备份原文件。检测到同名服务或托管条目被手改时会停止。已用 DSH 0.2.1-rc.2 的配置加载器验证 Streamable HTTP 和 stdio 的添加与移除，未连接真实服务。安装仍受目录审查和本机策略限制。
+
+**安装前比较**　桌面端显示收录版本的提交日期、本地静态扫描时间和清单基础字段检查结果。点击「用 GitHub CLI 核对上游」可通过已登录的 gh 比较扩展目录与默认分支，并查看仓库最近提交日期。收录版本超过 180 天不代表项目停止维护，字段通过也不保证运行兼容。
+
+在「本地扩展」勾选「仅看同名副本」，可对照路径、链接目标及 Skill 和插件的清单差异。缓存和指向同一文件的链接不重复计数。MCP 只比较名称和位置。Lyrito 不推断加载顺序，也不会自动删除副本。
 
 MCP 和 `agent_plugin_v1` 仅支持用户级安装。使用 Codex 或 Claude Code 注册插件前，请确保能在终端运行对应的 CLI。两者均已在隔离目录实测插件安装、注册和卸载。Cursor 和 Gemini CLI 已测试生成的插件文件，仍待验证客户端实际加载效果。
 

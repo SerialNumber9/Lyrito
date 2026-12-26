@@ -1,4 +1,5 @@
 mod inventory;
+mod compatibility;
 mod upstream;
 pub mod safety;
 pub mod mcp;
@@ -340,6 +341,7 @@ pub fn run() {
             cmd_open_chat,
             cmd_open_support,
             upstream::upstream_readme,
+            upstream::check_revision,
             mcp::mcp_status,
             cmd_install_plugin_for_agent,
             sync::cmd_forget_local,

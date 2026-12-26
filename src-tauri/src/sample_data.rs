@@ -454,7 +454,7 @@ pub fn query_plugins(
     let mut sql = String::from(
         "SELECT p.id, p.slug, p.repo_url, p.name, COALESCE(p.description, ''), COALESCE(p.category, 'automation'),
                 p.format_type, p.github_stars, p.stars_delta_30d, p.last_commit_at,
-                v.id, v.version_digest, v.security_status, v.needs_reverify, json_extract(v.manifest_json,'$._source'), v.raw_content, v.manifest_json
+                v.id, v.version_digest, v.security_status, v.needs_reverify, json_extract(v.manifest_json,'$._source'), v.raw_content, v.manifest_json, v.scanned_at
          FROM plugins p
          JOIN plugin_versions v ON v.id = (
              SELECT id FROM plugin_versions WHERE plugin_id = p.id ORDER BY scanned_at DESC, rowid DESC LIMIT 1
@@ -512,6 +512,7 @@ pub fn query_plugins(
                 crate::rotator::read_source(row, 14)?,
                 row.get::<_, String>(15)?,
                 row.get::<_, String>(16)?,
+                row.get::<_, Option<String>>(17)?,
             ))
         })
         .map_err(|e| format!("query plugins map failed: {e}"))?;
@@ -529,6 +530,8 @@ pub fn query_plugins(
             name: r.3,
             description: r.4,
             category: r.5,
+            manifest_checks: crate::compatibility::issues(&r.6, &r.15),
+            scanned_at: r.17,
             format_type: r.6,
             github_stars: r.7,
             stars_delta_30d: r.8,

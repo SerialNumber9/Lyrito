@@ -32,6 +32,10 @@ pub struct PluginCard {
     pub format_type: String,
     pub github_stars: i64,
     pub stars_delta_30d: i64,
+    #[serde(default)]
+    pub scanned_at: Option<String>,
+    #[serde(default)]
+    pub manifest_checks: Vec<String>,
     pub last_commit_at: Option<String>,
     pub provenance: Option<serde_json::Value>,
     pub version_digest: String,
@@ -207,9 +211,11 @@ pub fn rotate_daily_featured(conn: &Connection) -> Result<FeaturedResponse, Stri
                 name: r.3,
                 description: r.4,
                 category: r.5,
-                format_type: r.6,
+                format_type: r.6.clone(),
                 github_stars: r.8,
                 stars_delta_30d: r.9,
+                scanned_at: Some(r.17.clone()),
+                manifest_checks: crate::compatibility::issues(&r.6, &r.19),
                 last_commit_at: r.10,
                 version_digest: r.14,
                 provenance: r.18,
@@ -321,7 +327,7 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
             "SELECT df.slot_type, df.score,
                     p.id, p.slug, p.repo_url, p.name, COALESCE(p.description, ''), COALESCE(p.category, 'automation'),
                     p.format_type, p.github_stars, p.stars_delta_30d, p.last_commit_at,
-                    v.version_digest, v.security_status, v.needs_reverify, v.id, json_extract(v.manifest_json,'$._source'), v.raw_content, v.manifest_json
+                    v.version_digest, v.security_status, v.needs_reverify, v.id, json_extract(v.manifest_json,'$._source'), v.raw_content, v.manifest_json, v.scanned_at
              FROM daily_featured df
              JOIN plugins p ON p.id = df.plugin_id
              JOIN plugin_versions v ON v.id = (
@@ -359,6 +365,7 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
                 read_source(row, 16)?,
                 row.get::<_, String>(17)?,
                 row.get::<_, String>(18)?,
+                row.get::<_, Option<String>>(19)?,
             ))
         })
         .map_err(|e| format!("featured map failed: {e}"))?;
@@ -378,6 +385,8 @@ pub fn get_featured_today(conn: &Connection) -> Result<FeaturedResponse, String>
             name: r.5,
             description: r.6,
             category: r.7,
+            manifest_checks: crate::compatibility::issues(&r.8, &r.17),
+            scanned_at: r.19,
             format_type: r.8,
             github_stars: r.9,
             stars_delta_30d: r.10,

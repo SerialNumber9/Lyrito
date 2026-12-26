@@ -84,6 +84,7 @@ def query_plugins(
                 "github_stars": row["github_stars"],
                 "stars_delta_30d": row["stars_delta_30d"],
                 "last_commit_at": row["last_commit_at"],
+                "scanned_at": row["scanned_at"],
                 "has_license": bool(row["has_license"]),
                 "version_digest": row["version_digest"],
                 "provenance": json.loads(row["provenance"] or "null"),

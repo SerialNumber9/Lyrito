@@ -35,6 +35,12 @@ class TestLyritoRegistry(unittest.TestCase):
         self.conn.close()
         self.tmpdir.cleanup()
 
+    def test_missing_commit_is_not_ingestion_time(self):
+        from dataclasses import replace
+        item = replace(build_sample_payloads()[0], last_commit_at=None)
+        ingest_payload(self.conn, item)
+        self.assertIsNone(self.conn.execute("SELECT last_commit_at FROM plugins").fetchone()[0])
+
     def test_simhash_and_digest_dedup(self) -> None:
         text_a = "Analyze git staged diffs and draft conventional commit messages cleanly."
         text_b = "Analyze git staged diffs and draft conventional commit messages cleanly!"

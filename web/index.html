@@ -1348,6 +1348,7 @@
             <option value="" data-i18n="allKinds"></option><option>Skill</option><option>Plugin</option><option>MCP</option>
           </select>
           <select class="ctrl-select" id="libraryAgent" data-aria-label="allAgents"></select>
+          <label><input type="checkbox" id="onlyCopies"> <span id="copiesLabel"></span></label>
           <label><input type="checkbox" id="onlyStars"> <span data-i18n="favorites"></span></label>
         </div>
         <div id="libraryCount" role="status"></div>
@@ -1602,6 +1603,7 @@
       <p class="desc" id="pluginDescription"></p>
       <section id="upstream" hidden></section>
       <dl id="pluginFacts"></dl>
+      <div id="revisionCheck" hidden><button type="button" class="btn btn-sm"></button> <small role="status"></small></div>
       <p class="desc" id="pluginExplanation"></p>
       <section id="reviews">
         <div id="ghComments"></div>
@@ -2427,7 +2429,7 @@
       return await res.json();
     }
 
-    async function backendInstall({ slug, agentId, digest, guarded }) {
+    async function backendInstall({ slug, agentId, digest, guarded, dshProfile }) {
       if (hasDesktopBridge) {
         return await window.__TAURI__.core.invoke("cmd_install_plugin_for_agent", {
           slug,
@@ -2435,7 +2437,7 @@
           digest: digest || null,
           scope: "user",
           profile: currentProfile(),
-          dshProfile: "web",
+          dshProfile: dshProfile || "web",
           guarded, allowBlocked: false
         });
       }
@@ -2946,7 +2948,7 @@
       });
       byId("removalLocation").hidden = forget;
       byId("removalLocation").textContent = entry.install_target?.installed_dir || t("verifyAgent");
-      byId("removalNote").hidden = forget || entry.format_type !== "mcp_json";
+      byId("removalNote").hidden = forget || entry.format_type !== "mcp_json" || entry.install_target?.agent_id==="deepseek_harness";
       byId("removalNote").textContent = t("mcpRemains");
       document.getElementById("removeConfirm").innerHTML = SVG_ICONS.trash + escapeHtml(action);
       dialog.returnValue = "";
@@ -3038,7 +3040,7 @@
     function confirmRemote(info,agent){
       const dlg=byId("mcpConfirm"), box=byId("guardCheck");
       if(dlg.open)return null;
-      const available=info?.guard && ["cursor","claude_code"].includes(agent);
+      const available=info?.guard && ["cursor","claude_code","deepseek_harness"].includes(agent);
       const paused=info?.status==="changed";
       byId("remoteTitle").textContent=info?.url?new URL(info.url).hostname:say("连接远程服务","Connect to a remote service");
       byId("remoteNote").textContent=(info?remoteStatus(info)+say("。 ",". "):"")+say("使用时，AI 可能把任务内容发给这项服务。它能做的事也可能变化。","AI may send task content to this service. Its tools may change.");
@@ -3098,7 +3100,26 @@
         const kind = items.find(i => i.slug === slug)?.format_type;
         const guarded=["agent_plugin_v1","mcp_json"].includes(kind)||remoteServices[digest]?await confirmRemote(remoteServices[digest],agentId):false;
         if(guarded===null)return;
-        const data = await backendInstall({ slug, agentId, digest, guarded });
+        let dshProfile="web";
+        if (agentId==="deepseek_harness" && ["mcp_json","dsh_bundle"].includes(kind)) {
+          const profiles=localAgents.find(a=>a.id===agentId)?.profiles || [];
+          const dlg=document.createElement("dialog");
+          dlg.innerHTML='<form method="dialog" class="modal"><label></label><select class="ctrl-select" required></select><div class="actions"><button class="btn" value="cancel"></button><button class="btn btn-primary" value="ok"></button></div></form>';
+          const select=dlg.querySelector("select");
+          const label=say("选择 DeepSeek Harness 配置档","Choose a DeepSeek Harness profile");
+          select.setAttribute("aria-label",label);
+          dlg.querySelector("label").textContent=label;
+          for(const name of profiles.length?profiles:["web"]) select.add(new Option(name,name));
+          if(profiles.includes("web"))select.value="web";
+          const [cancel,ok]=dlg.querySelectorAll("button");
+          cancel.textContent=t("cancel"); ok.textContent=t("oneClickInstall");
+          document.body.append(dlg);
+          await new Promise(resolve=>{dlg.onclose=resolve;dlg.showModal()});
+          dshProfile=select.value;
+          dlg.remove();
+          if(dlg.returnValue!=="ok"||!dshProfile||profile!==currentProfile()) return;
+        }
+        const data = await backendInstall({ slug, agentId, digest, guarded, dshProfile });
         let extra = "";
         if (data.merged_mcp_config) {
           extra += t("mergedMcp", { path: data.merged_mcp_config });
@@ -3288,6 +3309,7 @@
         [say("来源","Source"),item.repo_url || unknown],
         [say("来源核验","Repository check"),sourceLabel(item,true)],
         [say("类型","Type"),formatName(item.format_type)],
+        ...Storefront.insights(item,localAgents,activeLang==="en").facts,
         [say("综合评分","Overall rating"),info.rating],
         [say("评分置信度","Rating confidence"),confidence + (n ? say(" · "+info.count+" 人评分"," · "+info.count+" ratings") : "")],
         [say("安全等级","Security tier"),cardBadge(item,audit).label],
@@ -3303,6 +3325,26 @@
       shop("pluginDescription").textContent = view.description;
       shop("pluginClose").textContent = t("close");
       shop("pluginFacts").innerHTML = facts.map(([key,value]) => `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
+      const panel=shop("revisionCheck");
+      panel.hidden=!hasDesktopBridge || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/tree\/[a-f0-9]{40}\//.test(item.repo_url);
+      const button=panel.querySelector("button"), status=panel.querySelector("small");
+      button.disabled=false;
+      button.textContent=say("用 GitHub CLI 核对上游","Compare via GitHub CLI");
+      status.textContent="";
+      const check=async()=>{
+        button.disabled=true;
+        status.textContent=say("正在核对…","Checking…");
+        try{
+          const result=await window.__TAURI__.core.invoke("check_revision",{url:item.repo_url});
+          if(button.onclick!==check)return;
+          if(typeof result?.changed!=="boolean")throw new Error();
+          status.textContent=(result.changed?say("上游目录已变化，原审查不覆盖这些变化。","Directory changed. The previous review does not cover these changes."):say("上游目录与收录版本一致。","Upstream directory matches."))+
+            (result.last_commit?say(" 仓库最近提交 "," Latest repository commit ")+result.last_commit.slice(0,10):"");
+        }catch{
+          if(button.onclick===check)status.textContent=say("无法核对，请检查 gh 登录、网络和上游路径。","Unavailable. Check gh login, network and upstream path.");
+        }finally{if(button.onclick===check)button.disabled=false;}
+      };
+      button.onclick=check;
       showUpstream(item);
       showReviews(item);
       const dialog = shop("pluginDialog");
@@ -3330,6 +3372,7 @@
       const incompatible = agent?.supported_formats && !agent.supported_formats.includes(item.format_type);
       const zh = activeLang !== "en";
       const view = Storefront.localize(item,!zh);
+      const insight = Storefront.insights(item,[],!zh);
       const pin = currentLockEntries[item.slug];
       const installed = agent && pin?.install_target?.agent_id === agent.id && pin.pinned_digest?.replace(/^sha256:/,"") === item.version_digest && pin.enabled !== false;
       const alternative = incompatible && localAgents.find(a => a.detected && a.supported_formats?.includes(item.format_type));
@@ -3346,6 +3389,7 @@
 ${saveButton(item)}
           </div>
           <p class="desc">${escapeHtml(view.description)}</p>
+          <div class="auditNote">${escapeHtml(insight.stamp)} · ${escapeHtml(insight.check)}</div>
           ${item.script_review ? `<div class="scriptNotice"><strong>${scriptCaution()} · ${escapeHtml(item.script_review.scripts.join(", "))}</strong>${escapeHtml(item.script_review.permissions)}</div>` : ""}
           <div class="auditNote">
             ${escapeHtml(audit?auditSummary(audit,item):sourceLabel(item))}
@@ -4159,6 +4203,7 @@ ${saveButton(item)}
     let stars = new Set();
     const itemKey = item => JSON.stringify([item.path, item.name, item.agent]);
     function renderLibrary() {
+      byId("copiesLabel").textContent=say("仅看同名副本","Multiple copies only");
       const agent = byId("libraryAgent");
       const previous = agent.value;
       const agents = [...new Set(inventory.map(i => i.agent))].sort();
@@ -4172,13 +4217,18 @@ ${saveButton(item)}
         const starred = stars.has(itemKey(item));
         const label = item.agent === "Shared" ? t("shared") : item.agent;
         if ((agent.value && agent.value !== item.agent) || (kind && kind !== item.kind) ||
+            (byId("onlyCopies").checked && !item.copies) ||
             (byId("onlyStars").checked && !starred) ||
             ![item.name,label,item.path].some(v => v.toLowerCase().includes(query))) return;
         rows.push(`<article class="libraryItem">
           <button class="icon-btn" data-index="${index}" data-star aria-label="${t("favorites")}" aria-pressed="${starred}">${SVG_ICONS.star}</button>
           <div><strong>${escapeHtml(item.name)}</strong>
             <small>${escapeHtml(label)} · ${escapeHtml(item.kind)}${item.cached ? " · "+t("cached") : ""}</small>
-            <small>${escapeHtml(item.path)}</small></div>
+            <small>${escapeHtml(item.path)}</small>
+            ${item.linked_to ? '<small>↳ '+escapeHtml(item.linked_to)+'</small>' : ''}
+            ${item.copies ? '<small><strong>'+Number(item.copies)+say(" 份同名副本"," copies")+'</strong> · '+
+              (item.comparison==="different"?say("清单不同","Manifests differ"):item.comparison==="same"?say("清单相同","Identical manifests"):say("内容未比较","Not compared"))+
+              say(" · 加载顺序未知"," · Load order unknown")+'</small>' : ''}</div>
           <button class="btn btn-sm" data-index="${index}">${SVG_ICONS.folder}${t("reveal")}</button>
         </article>`);
       });
@@ -4211,7 +4261,7 @@ ${saveButton(item)}
         } else await window.__TAURI__.core.invoke("cmd_reveal_item",{path:item.path});
       } catch(err) { showToast(String(err)); }
     });
-    for (const id of ["libraryQuery","libraryKind","libraryAgent","onlyStars"]) {
+    for (const id of ["libraryQuery","libraryKind","libraryAgent","onlyStars","onlyCopies"]) {
       byId(id).addEventListener("input", () => { if (inventory) renderLibrary(); });
     }
     byId("refreshLibrary").addEventListener("click",refreshLibrary);

@@ -37,6 +37,7 @@ dirs = "5"
 which = "7"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 webbrowser = { version = "1", default-features = false }
+serde_yaml = "0.9"
 
 [profile.release]
 panic = "abort"

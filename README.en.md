@@ -140,7 +140,7 @@ The desktop app and Rust CLI detect the following Agents. All support Skills. Th
 | Qoder CN | `~/.qoder-cn/settings.json` | — |
 | Kiro | `~/.kiro/settings/mcp.json` | — |
 | Oh My Pi | `~/.omp/agent/mcp.json` | — |
-| DeepSeek Harness (DSH) | — | DSH bundles only |
+| DeepSeek Harness (DSH) | Selected profile’s `cordis.patch.yml` | DSH bundles |
 | Grok Build | — | — |
 | Devin Desktop | — | — |
 | OpenCode | — | `~/.config/opencode/plugins/<slug>/index.js` |
@@ -149,6 +149,14 @@ The desktop app and Rust CLI detect the following Agents. All support Skills. Th
 **Try the GitHub plugin in OpenCode.** In Lyrito, select OpenCode and user scope, find the GitHub **Plugin**, click Install and confirm the remote connection. Restart OpenCode and authorize GitHub if prompted. We verified plugin loading on OpenCode 2.6.7. Lyrito leaves `opencode.json` untouched and preserves existing servers with the same name. Restart after uninstalling.
 
 This integration supports reviewed plugins that expose MCP services over Streamable HTTP. Standalone MCP configurations, local commands and arbitrary npm plugins are currently unsupported. For custom config locations, Lyrito checks `OPENCODE_CONFIG_DIR` first, then `$XDG_CONFIG_HOME/opencode`.
+
+**Manage MCP in DeepSeek Harness**　Start the target DSH profile once. Choose DeepSeek Harness in the desktop app and select a profile when installing a reviewed server. In the Rust CLI, run `lyrito install <slug> --agent deepseek_harness --dsh-profile web` or `lyrito uninstall <slug> --agent deepseek_harness --dsh-profile web`. Restart DSH to apply changes.
+
+Lyrito backs up `$DSH_HOME/profiles/<profile>/cordis.patch.yml` and adds an `@deepseek-ai/dsh-mcp-client` entry. It stops on name collisions or manual changes to managed entries. We tested registration and removal of Streamable HTTP and stdio entries with the DSH 0.2.1-rc.2 configuration loader, without connecting to live services. Catalog review and local policy still apply.
+
+**Compare before installing**　The desktop app shows the indexed commit date, local scan date and basic manifest checks. Select **Compare via GitHub CLI** to compare the extension directory with the default branch and see the repository’s latest commit date using your authenticated gh installation. A 180-day-old revision can still belong to an active project. Field checks cannot guarantee runtime compatibility.
+
+Select **Multiple copies only** in the local library to compare paths, link targets and Skill or plugin manifests. Caches and links to the same file do not count as additional copies. MCP comparisons use names and locations only. Lyrito leaves load order and cleanup to you.
 
 MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude Code, install the corresponding CLI and make it available on `PATH`. We tested plugin installation, registration and removal with both CLIs in isolated directories. For Cursor and Gemini CLI, tests cover the generated files only. Loading in the clients still needs verification.
 

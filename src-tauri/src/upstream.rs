@@ -62,3 +62,42 @@ fn pinned_sources_only() {
     assert!(source(&url.replace("github.com", "other.com")).is_err());
     assert!(source(&url.replace("tools", "..")).is_err());
 }
+
+// User-initiated only. Compare the extension subtree, not unrelated repo commits.
+fn comparison(data: &Value) -> Result<Value, String> {
+    let repo = &data["data"]["repository"];
+    let base = repo["base"]["oid"].as_str().ok_or("Missing indexed path")?;
+    let current = repo["current"]["oid"]
+        .as_str()
+        .ok_or("Upstream path unavailable")?;
+    Ok(
+        json!({"changed":base!=current,"last_commit":repo["defaultBranchRef"]["target"]["committedDate"]}),
+    )
+}
+#[tauri::command]
+pub async fn check_revision(url: String) -> Result<Value, String> {
+    let (repo, rev, path) = source(&url)?;
+    tauri::async_runtime::spawn_blocking(move || {
+ let (owner,name)=repo.split_once('/').ok_or("Invalid repo")?;
+ let gh=which::which("gh").map_err(|_|"GitHub CLI unavailable")?;
+ let mut cmd=std::process::Command::new(gh);
+ #[cfg(windows)]{
+ use std::os::windows::process::CommandExt;
+ cmd.creation_flags(0x08000000);
+ }
+ let output=cmd.args(["api","--hostname","github.com","graphql","-f",
+ "query=query($owner:String!,$name:String!,$pin:String!,$tip:String!){repository(owner:$owner,name:$name){base:object(expression:$pin){oid} current:object(expression:$tip){oid} defaultBranchRef{target{...on Commit{committedDate}}}}}",
+ "-f",&format!("owner={owner}"),"-f",&format!("name={name}"),"-f",&format!("pin={rev}:{path}"),"-f",&format!("tip=HEAD:{path}")])
+ .env("GH_PROMPT_DISABLED","1").stdin(std::process::Stdio::null()).output().map_err(|_|"GitHub CLI unavailable")?;
+ if !output.status.success(){return Err("GitHub query failed".into())}
+ comparison(&serde_json::from_slice(&output.stdout).map_err(|_|"Invalid GitHub response")?)
+ }).await.map_err(|e|e.to_string())?
+}
+#[test]
+fn check_subtree() {
+    for (tip, expected) in [("a", false), ("b", true)] {
+        let v = json!({"data":{"repository":{"base":{"oid":"a"},"current":{"oid":tip}}}});
+        assert_eq!(comparison(&v).unwrap()["changed"], expected);
+    }
+    assert!(comparison(&json!({})).is_err());
+}

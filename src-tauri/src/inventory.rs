@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-#[derive(Serialize, Eq, Ord, PartialEq, PartialOrd)]
+#[derive(Clone, Serialize, Eq, Ord, PartialEq, PartialOrd)]
 pub struct Item {
     kind: &'static str,
     name: String,
@@ -25,7 +25,7 @@ fn read(p: &Path) -> Option<String> {
 }
 fn servers(out: &mut Items, agent: &str, p: &Path, cached: bool) {
     let Some(v) = config_value(p) else { return };
-    for key in ["mcpServers", "servers", "mcp_servers"] {
+    for key in ["mcpServers", "servers", "mcp_servers", "mcp"] {
         if let Some(map) = v.get(key).and_then(Value::as_object) {
             for name in map.keys() {
                 out.insert(Item {
@@ -123,6 +123,11 @@ fn collect(home: &Path) -> Items {
         ] {
             visit(&mut out, &a.name, &dir, 6, false);
         }
+        if a.id == "deepseek_harness" {
+            for (agent, path) in crate::agents::dsh::paths(config) {
+                servers(&mut out, &agent, &path, false);
+            }
+        }
         if let Some(path) = a.mcp_config_path {
             servers(&mut out, &a.name, Path::new(&path), false)
         }
@@ -153,8 +158,70 @@ fn collect(home: &Path) -> Items {
     out
 }
 
+fn describe(items: Items) -> Vec<Value> {
+    use std::collections::BTreeMap;
+    // Only compare manifests. Never expose MCP config values or secret hashes.
+    let mut groups: BTreeMap<_, BTreeMap<_, Option<String>>> = BTreeMap::new();
+    let paths: Vec<_> = items
+        .iter()
+        .map(|item| {
+            let real = fs::canonicalize(&item.path).unwrap_or_else(|_| item.path.clone());
+            if !item.cached {
+                groups
+                    .entry((item.kind, item.name.to_lowercase()))
+                    .or_default()
+                    .entry(real.clone())
+                    .or_default();
+            }
+            real
+        })
+        .collect();
+    for ((kind, _), paths) in &mut groups {
+        if paths.len() > 1 && *kind != "MCP" {
+            for (path, digest) in paths {
+                *digest = read(path).map(|s| crate::db::sha256_hex(&s));
+            }
+        }
+    }
+    items
+        .into_iter()
+        .zip(paths)
+        .map(|(item, real)| {
+            let mut row = serde_json::json!(&item);
+            if item.cached {
+                return row;
+            }
+            let group = &groups[&(item.kind, item.name.to_lowercase())];
+            if group.len() > 1 {
+                row["copies"] = group.len().into();
+                row["comparison"] = if group.values().any(Option::is_none) {
+                    "unknown"
+                } else if group.values().collect::<BTreeSet<_>>().len() == 1 {
+                    "same"
+                } else {
+                    "different"
+                }
+                .into();
+            }
+            if item
+                .path
+                .ancestors()
+                .any(|p| p.symlink_metadata().is_ok_and(|m| linked(&m)))
+            {
+                row["linked_to"] = real.to_string_lossy().into_owned().into();
+            }
+            row
+        })
+        .collect()
+}
 #[tauri::command]
-pub async fn cmd_inventory() -> Result<Items, String> {
+pub async fn cmd_inventory() -> Result<Vec<Value>, String> {
+    let home = dirs::home_dir().ok_or("Missing home directory")?;
+    tauri::async_runtime::spawn_blocking(move || describe(collect(&home)))
+        .await
+        .map_err(|e| e.to_string())
+}
+async fn raw_inventory() -> Result<Items, String> {
     let home = dirs::home_dir().ok_or("Missing home directory")?;
     tauri::async_runtime::spawn_blocking(move || collect(&home))
         .await
@@ -164,6 +231,39 @@ pub async fn cmd_inventory() -> Result<Items, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn copies_exclude_cache_and_shared_paths() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let mut items = Items::new();
+        for dir in ["a", "b", "cache"] {
+            let path = root.join(dir).join("demo");
+            fs::create_dir_all(&path).unwrap();
+            fs::write(path.join("SKILL.md"), dir).unwrap();
+            visit(&mut items, dir, &path, 6, dir == "cache");
+            if dir == "a" {
+                visit(&mut items, "shared", &path, 6, false);
+                assert!(describe(items.clone())
+                    .iter()
+                    .all(|v| v.get("copies").is_none()));
+            }
+        }
+        let rows = describe(items.clone());
+        assert_eq!(
+            rows.iter()
+                .filter(|v| v["copies"] == 2 && v["comparison"] == "different")
+                .count(),
+            3
+        );
+        fs::write(root.join("b/demo/SKILL.md"), "a").unwrap();
+        assert_eq!(
+            describe(items)
+                .iter()
+                .filter(|v| v["comparison"] == "same")
+                .count(),
+            3
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn inventory_keeps_distinct_paths_and_omits_secrets() {
         let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
@@ -198,7 +298,7 @@ mod tests {
 
 #[tauri::command]
 pub async fn cmd_reveal_item(path: PathBuf) -> Result<(), String> {
-    if !cmd_inventory().await?.iter().any(|i| i.path == path) {
+    if !raw_inventory().await?.iter().any(|i| i.path == path) {
         return Err("Item unavailable".into());
     }
     let folder = path.parent().ok_or("Missing directory")?;
@@ -217,6 +317,9 @@ pub async fn cmd_reveal_item(path: PathBuf) -> Result<(), String> {
 
 fn config_value(p: &Path) -> Option<Value> {
     let raw = read(p)?;
+    if p.ends_with("cordis.patch.yml") {
+        return Some(serde_json::json!({"mcpServers":crate::agents::dsh::servers(&raw).ok()?}));
+    }
     if p.extension().is_some_and(|x| x == "toml") {
         serde_json::to_value(toml::from_str::<toml::Value>(&raw).ok()?).ok()
     } else {
@@ -290,7 +393,7 @@ fn inspect_item(i: &Item) -> Report {
     if i.kind == "MCP" {
         r.partial = true;
         if let Some(v) = config_value(&i.path) {
-            for k in ["mcpServers", "servers", "mcp_servers"] {
+            for k in ["mcpServers", "servers", "mcp_servers", "mcp"] {
                 if let Some(entry) = v.get(k).and_then(|x| x.get(&i.name)) {
                     r.inspect("", &entry.to_string())
                 }
@@ -309,7 +412,7 @@ fn inspect_item(i: &Item) -> Report {
 }
 #[tauri::command]
 pub async fn cmd_health() -> Result<Vec<Value>, String> {
-    let items = cmd_inventory().await?;
+    let items = raw_inventory().await?;
     tauri::async_runtime::spawn_blocking(move || {
         items
             .into_iter()
