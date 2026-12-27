@@ -191,6 +191,15 @@ MCP 和 `agent_plugin_v1` 仅支持用户级安装。使用 Codex 或 Claude Cod
 
 收录和通过 Lyrito 安装时都会核对来源、提交、整包摘要和脚本清单。直接执行上游命令可能下载其他版本。审核不会授予运行权限，也无法保证运行时安全。详见 [Skills 分发风险与防护边界](docs/skills-sh-audit.md) 和 [MCP 安全说明](docs/mcp-security.md)。
 
+### 远程 MCP 服务归属
+
+**安装前，先看哪个地址会收到你的请求。** 从 [v0.1.17](https://github.com/SerialNumber9/Lyrito/releases/tag/v0.1.17) 起，工具广场卡片会显示 [MCPOrigin](https://mcporigin.dev/) 提供的服务归属摘要。打开扩展详情或安装确认窗口，可以核对完整 URL 和可用的观测日期。即使域名相同，路径不同也不会沿用原地址的归属标签。
+
+- **第一方服务**表示 MCPOrigin 找到了该地址与对应组织之间的关联证据。**MCPOrigin 暂无记录**表示没有查到该地址，不能据此判断风险。
+- **配置审查**由 Lyrito 按版本独立完成。桌面端按包摘要、服务名和完整 URL 匹配[公开归属数据](https://serialnumber9.github.io/Lyrito-Registry/mcp-origin.json)。这份数据未签名，仅供参考，不影响安装权限，也无法保证远程服务的运行行为。
+
+桌面端下载公开数据后在本地匹配，不向 MCPOrigin 发送你的自定义地址、请求头或凭据。
+
 ### 来源核验
 
 - **来源已核对** 表示采集时核对了 GitHub 仓库和所有者的数字 ID。目录记录具体提交、目录路径和文件指纹。仓库转移或同名重建会暂停本次发布，等待复核。

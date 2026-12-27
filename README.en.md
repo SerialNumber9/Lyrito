@@ -188,6 +188,15 @@ MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude
 
 Lyrito checks the source, commit, package digest and script list at ingestion and again during managed installation. An upstream command may fetch a different version. Review grants no runtime permissions and cannot guarantee future behavior. See [Skill distribution risks](docs/skills-sh-audit.md) and [MCP security](docs/mcp-security.md).
 
+### Remote MCP endpoint attribution
+
+**Check where your requests will go before you install.** Since [v0.1.17](https://github.com/SerialNumber9/Lyrito/releases/tag/v0.1.17), extension cards show a summary of [MCPOrigin](https://mcporigin.dev/) attribution. Open the extension details or the installation prompt to check the full URL and the observation date when available. A different path on the same host does not inherit the original endpoint’s label.
+
+- **First-party service** means MCPOrigin found evidence linking that endpoint to the organization shown. **No MCPOrigin record** means the lookup found no entry for that address. It says nothing about risk.
+- **Configuration review** is a separate check that Lyrito performs for each version. The desktop app matches the [public attribution feed](https://serialnumber9.github.io/Lyrito-Registry/mcp-origin.json) by package digest, server name and exact URL. This unsigned feed is informational. It cannot authorize installation or guarantee how a remote service will behave.
+
+The desktop app downloads the public feed and matches it locally. It never sends your custom endpoints, request headers or credentials to MCPOrigin.
+
 ### Repository checks
 
 - **Source checked** means the collector matched GitHub repository and owner IDs. Each entry records a commit, path and content digest. A transfer or replacement stops publication pending review.
