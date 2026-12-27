@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lyrito-registry"
-version = "0.1.16"
+version = "0.1.17"
 license = { file = "LICENSE" }
 description = "Search and verify signed Lyrito Registry metadata for agent skills, plugins and MCP servers"
 readme = "SDK.md"
