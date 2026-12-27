@@ -1092,6 +1092,17 @@
     #pluginFacts {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;font-size:.83rem;margin:0}
     #pluginFacts dt {color:var(--muted)}
     #pluginFacts dd {margin:0}
+    .originBox {margin:0;border:1px solid var(--border);border-radius:13px;padding:13px 15px;display:grid;gap:7px;font-size:.84rem;line-height:1.5;background:var(--surface)}
+    .originBox[hidden],.originBox:empty {display:none}
+    .originHead,.originLabel {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .originHead small {margin-left:auto;font-size:.75rem;color:var(--muted)}
+    .originHead .ico {width:16px;height:16px}
+    .originLabel {font-weight:600}
+    .originLabel span {font-size:.76rem;font-weight:500;border-radius:6px;padding:2px 8px;background:var(--surface-alt)}
+    .originBox code {font: .78rem/1.6 Consolas,monospace;overflow-wrap:anywhere;user-select:text}
+    .originFoot {border-top:1px solid var(--border);padding-top:8px;font-size:.76rem;color:var(--muted)}
+    .originWarning {color:var(--warn);font-weight:600}
+    .originLine {margin-top:3px;font-size:.8rem}
     #safetyDialog header,.auditRow { display:flex; gap:12px; justify-content:space-between; align-items:center }
     .auditRow { border-top:1px solid var(--border); padding:12px 0; overflow-wrap:anywhere }
     .scriptNotice { padding:8px 12px; margin:6px 0; color:var(--warn); background:var(--warn-soft); border-radius:9px; font-size:.85rem; line-height:1.55; overflow-wrap:anywhere }
@@ -1601,6 +1612,7 @@
     <div class="modal">
       <div class="modal-head"><h3 id="pluginTitle"></h3><form method="dialog"><button class="btn btn-sm" id="pluginClose"></button></form></div>
       <p class="desc" id="pluginDescription"></p>
+      <section id="pluginOrigin" class="originBox" aria-live="polite"></section>
       <section id="upstream" hidden></section>
       <dl id="pluginFacts"></dl>
       <div id="revisionCheck" hidden><button type="button" class="btn btn-sm"></button> <small role="status"></small></div>
@@ -1685,6 +1697,7 @@
   <dialog id="mcpConfirm" aria-labelledby="remoteTitle" style="width:min(440px,90vw);border:1px solid #8884;border-radius:18px;padding:24px;color:var(--text);background:var(--bg)">
     <form method="dialog" style="display:grid;gap:16px;overflow-wrap:anywhere">
       <strong id="remoteTitle"></strong>
+      <section id="installOrigin" class="originBox" aria-live="polite"></section>
       <div id="remoteNote"></div>
       <label id="guardChoice"><input id="guardCheck" type="checkbox"> <span id="guardText"></span></label>
       <small id="guardHint"></small>
@@ -1706,6 +1719,7 @@
   <script src="upstream.js"></script>
   <script src="storefront.js"></script>
   <script src="daybook.js"></script>
+  <script src="mcporigin.js"></script>
   <script>
     var safetyState;
     /* Minimalist SVG icon helper for dynamic templates */
@@ -3028,6 +3042,52 @@
       byId("quickPassBtn").disabled = byId("quickFailBtn").disabled = voting.has(lastInstalled?.digest);
     }
     let remoteServices={};
+    let originReport=null, originRequest=0;
+    function originMarkup(digest,compact=false){
+      const info=remoteServices[digest];
+      if(!info?.url || !info.service) return "";
+      const {status,name,time}=McpOrigin.resolve(originReport,digest,info);
+      const label=({
+        "first-party":say("第一方服务","First-party service"),
+        "third-party":say("第三方服务","Third-party service"),
+        warning:say("归属警告，请核对地址","Warning · check endpoint"),
+        unconfirmed:say("归属未确认","Operator unconfirmed"),
+        not_found:say("MCPOrigin 暂无记录","No MCPOrigin record"),
+        stale:say("归属信息已过期","Attribution expired"),
+        ambiguous:say("存在多条记录","Multiple records"),
+        no_exact_match:say("地址未完全匹配","No exact URL match"),
+        unavailable:say("暂无归属信息","Attribution unavailable")
+      })[status];
+      const warning=status==="warning"?"originWarning":"";
+      const reference=name ? escapeHtml(status==="first-party"?name:say("相对于 ","Relative to ")+name) : "";
+      if(compact && status==="not_found") return '<div class="originLine">'+label+'</div>';
+      if(compact) return `<div class="originLine ${warning}">MCPOrigin · ${label}${reference?" · "+reference:""}</div>`;
+      const date=time ? " · "+new Date(time).toLocaleDateString(activeLang,{year:"numeric",month:"short",day:"numeric"}) : "";
+      return `<div class="originHead">${lineIcon("M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2")}<strong>${say("服务归属","Endpoint attribution")}</strong><small>MCPOrigin${date}</small></div>
+        <div class="originLabel ${warning}">${reference}<span>${label}</span></div>
+        <code>${escapeHtml(info.url)}</code>
+        <div class="originFoot">${say("Lyrito 审查配置。服务归属不代表运行时安全。","Attribution is informational. Lyrito reviews the configuration separately and cannot verify runtime behavior.")}</div>`;
+    }
+    function showOrigin(id,digest){
+      const el=byId(id);
+      el.dataset.digest=digest||"";
+      el.innerHTML=originMarkup(digest);
+    }
+    function updateOrigins(){
+      for(const id of ["pluginOrigin","installOrigin"]){
+        const el=byId(id);
+        if(el.closest("dialog").open) showOrigin(id,el.dataset.digest);
+      }
+      for(const el of document.querySelectorAll("[data-origin]"))
+        el.innerHTML=originMarkup(el.dataset.origin,true);
+    }
+    async function refreshOrigins(){
+      const request=++originRequest;
+      const report=await McpOrigin.load();
+      if(request!==originRequest) return;
+      originReport=report;
+      updateOrigins();
+    }
     function remoteStatus(info){
       return ({
         login:say("需要授权，未能查看服务功能","Access required · Tools not checked"),
@@ -3037,12 +3097,13 @@
         stable:say("公开功能列表与审核时一致","Public tools match the reviewed list")
       })[info.status] || say("暂时无法确认服务功能","Unable to verify tools right now");
     }
-    function confirmRemote(info,agent){
+    function confirmRemote(info,agent,digest){
       const dlg=byId("mcpConfirm"), box=byId("guardCheck");
       if(dlg.open)return null;
       const available=info?.guard && ["cursor","claude_code","deepseek_harness"].includes(agent);
       const paused=info?.status==="changed";
       byId("remoteTitle").textContent=info?.url?new URL(info.url).hostname:say("连接远程服务","Connect to a remote service");
+      showOrigin("installOrigin",digest);
       byId("remoteNote").textContent=(info?remoteStatus(info)+say("。 ",". "):"")+say("使用时，AI 可能把任务内容发给这项服务。它能做的事也可能变化。","AI may send task content to this service. Its tools may change.");
       byId("guardChoice").hidden=!available||paused;
       byId("guardText").textContent=say("每次使用前都问我","Ask before every action");
@@ -3098,7 +3159,7 @@
       syncBusyButtons();
       try {
         const kind = items.find(i => i.slug === slug)?.format_type;
-        const guarded=["agent_plugin_v1","mcp_json"].includes(kind)||remoteServices[digest]?await confirmRemote(remoteServices[digest],agentId):false;
+        const guarded=["agent_plugin_v1","mcp_json"].includes(kind)||remoteServices[digest]?await confirmRemote(remoteServices[digest],agentId,digest):false;
         if(guarded===null)return;
         let dshProfile="web";
         if (agentId==="deepseek_harness" && ["mcp_json","dsh_bundle"].includes(kind)) {
@@ -3323,6 +3384,7 @@
       ];
       shop("pluginTitle").textContent = view.name;
       shop("pluginDescription").textContent = view.description;
+      showOrigin("pluginOrigin",item.version_digest);
       shop("pluginClose").textContent = t("close");
       shop("pluginFacts").innerHTML = facts.map(([key,value]) => `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
       const panel=shop("revisionCheck");
@@ -3394,6 +3456,7 @@ ${saveButton(item)}
           <div class="auditNote">
             ${escapeHtml(audit?auditSummary(audit,item):sourceLabel(item))}
             ${remoteServices[item.version_digest]?'<div>'+say("远程服务","Remote service")+" · "+(remoteServices[item.version_digest].url?escapeHtml(new URL(remoteServices[item.version_digest].url).hostname)+" · ":"")+remoteStatus(remoteServices[item.version_digest])+'</div>':""}
+            ${remoteServices[item.version_digest]?.url?`<div data-origin="${escapeHtml(item.version_digest)}">${originMarkup(item.version_digest,true)}</div>`:""}
           </div>
           <div class="meta">
             <span class="pill">${SVG_ICONS.box}${escapeHtml(details ? formatName(item.format_type) : kind)}</span>
@@ -4393,6 +4456,7 @@ ${saveButton(item)}
       const labels={guarded:say("已设置逐次确认","Confirmation configured"),direct:say("直连，仅检查配置","Direct · configuration only"),review:say("配置有变化，请检查","Configuration changed"),revoked:say("已撤回，请停用","Withdrawn · disable now"),other:say("自行添加，未检查","Custom · unchecked"),unknown:say("无法读取配置","Cannot read settings")};
       byId("connections").textContent=(data.connections||[]).map(c=>[c.agent,c.service,labels[c.mode]].filter(Boolean).join(" · ")).join("\n");
       if(refresh||!Object.keys(remoteServices).length)try{remoteServices=await window.__TAURI__.core.invoke("mcp_status",{refresh})||{}}catch{}
+      updateOrigins();
       if(!byId("safetyDialog").open||config!==null)byId("trustConfig").value=data.config;
       renderStore();
     }
@@ -4428,6 +4492,10 @@ ${saveButton(item)}
       finally{byId(id).disabled=false}
     };
     if(hasDesktopBridge){
+      refreshOrigins();
+      setInterval(refreshOrigins,15*60*1000);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden) updateOrigins()});
+      byId("feedRun").addEventListener("click",refreshOrigins);
       const refresh=()=>securityUpdate(true).catch(()=>{safetyState=null;safetyLabels()});
       securityUpdate(false).then(refresh,refresh);
       setInterval(refresh,15*60*1000);
