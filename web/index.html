@@ -2994,7 +2994,7 @@
           showToast(t("uninstalledToast", {
             slug,
             dir: res.removed_dir ? `: ${res.removed_dir}` : "",
-            hint: res.restart_required ? t("restartHint") : ""
+            hint: agentId === "paseo" ? say("请运行 paseo reload","Run paseo reload") : res.restart_required ? t("restartHint") : ""
           }));
         }
         await loadProfileLock();
@@ -3150,6 +3150,23 @@
       return dialog.returnValue === "ok" ? select.value : "";
     }
 
+    async function confirmPaseo() {
+      const dialog = document.createElement("dialog");
+      dialog.innerHTML = '<form method="dialog" class="modal"><strong>Paseo · OpenCode (Lyrito)</strong><p></p><code style="overflow-wrap:anywhere"></code><div class="actions"><button type="button" class="btn"></button><button class="btn btn-primary" value="ok"></button></div></form>';
+      dialog.querySelector("p").textContent = say(
+        "将在 Paseo 的 config.json 中注册独立的 OpenCode 启动选项。请先安装本地 OpenCode。安装后运行 paseo reload，再选择 OpenCode (Lyrito) 新建会话。终端启动的 OpenCode 不会自动加载此目录。",
+        "This adds a separate provider to Paseo’s config.json. Local OpenCode is required. Run paseo reload and start a new OpenCode (Lyrito) session. Standalone OpenCode won't automatically load this folder.");
+      dialog.querySelector("code").textContent = localAgents.find(a => a.id === "paseo")?.skills_dir || "$PASEO_HOME/lyrito/skills";
+      const [cancel, ok] = dialog.querySelectorAll("button");
+      cancel.textContent = t("cancel");
+      cancel.onclick = () => dialog.close();
+      ok.textContent = t("oneClickInstall");
+      document.body.append(dialog);
+      await new Promise(resolve => { dialog.onclose = resolve; dialog.showModal(); });
+      dialog.remove();
+      return dialog.returnValue === "ok";
+    }
+
     async function oneClickInstall(slug, digest) {
       if (installing.has(slug)) return;
       const agentId = await chooseAgent(slug);
@@ -3180,6 +3197,7 @@
           dlg.remove();
           if(dlg.returnValue!=="ok"||!dshProfile||profile!==currentProfile()) return;
         }
+        if (agentId === "paseo" && (!await confirmPaseo() || profile !== currentProfile())) return;
         const data = await backendInstall({ slug, agentId, digest, guarded, dshProfile });
         let extra = "";
         if (data.merged_mcp_config) {
@@ -3187,7 +3205,9 @@
         } else if (data.dsh_profile_manifest) {
           extra += t("registeredDsh", { prof: data.dsh_profile });
         }
-        if (data.restart_required) {
+        if (agentId === "paseo") {
+          extra += say(" · 运行 paseo reload，再选择 OpenCode (Lyrito)"," · Run paseo reload, then choose OpenCode (Lyrito)");
+        } else if (data.restart_required) {
           extra += t("restartNeeded");
         }
         if (data.build_script_warnings && data.build_script_warnings.length) {
@@ -3281,6 +3301,8 @@
     }
     const shop = id => document.getElementById(id);
     function installSource(item) {
+      // Upstream installers can write to shared Skill directories.
+      if (shop("targetAgent").value === "paseo") return null;
       if(item.security_status!=="PASS" || item.needs_reverify || remoteServices[item.version_digest]?.status==="changed" ||
         safetyState?.reports?.[item.slug+":"+item.version_digest]?.denied || item.repo_url?.includes("..")) return null;
       return item.repo_url?.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/tree\/([a-f0-9]{40})\/[\w./-]+$/);
