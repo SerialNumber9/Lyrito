@@ -163,6 +163,26 @@ Lyrito 使用 `@deepseek-ai/dsh-mcp-client`，在 `$DSH_HOME/profiles/<profile>/
 
 MCP 和 `agent_plugin_v1` 仅支持用户级安装。使用 Codex 或 Claude Code 注册插件前，请确保能在终端运行对应的 CLI。两者均已在隔离目录实测插件安装、注册和卸载。Cursor 和 Gemini CLI 已测试生成的插件文件，仍待验证客户端实际加载效果。
 
+### 仅在 Paseo 中使用 Skill
+
+在运行 Paseo 的主机上安装 OpenCode。在 Lyrito 中选择 **Paseo · OpenCode (Lyrito)**，安装 Skill 后运行 `paseo reload`，再在 Paseo 里选择 **OpenCode (Lyrito)** 新建会话。卸载后也请重新加载。若使用自定义主目录，请让 Lyrito 的 `PASEO_HOME` 指向同一绝对路径，默认是 `~/.paseo`。
+
+Lyrito 将每份 Skill 放在 `$PASEO_HOME/lyrito/skills/<slug>/`，只在 `config.json` 的独立提供方 `lyrito-opencode` 中指定这些路径。卸载最后一份时会移除此提供方。普通 OpenCode 和其他 Agent 不会因此自动发现这些 Skill。已由 Paseo 同步到全局的副本仍需在原安装入口单独处理。此功能仅隔离自动发现范围，不限制文件访问。暂不支持外部 OpenCode 服务或已有自定义 `OPENCODE_CONFIG_CONTENT` 的基础提供方。
+
+想手动试用 Paseo 内置的 `paseo-help`，请先取消它的全局安装，把 [Skill 文件夹](https://github.com/getpaseo/paseo/tree/main/skills/paseo-help) 放在共享发现路径之外。将下面的条目合并到 Paseo 的 `config.json` 的 `agents.providers` 中，把示例路径改成包含 `SKILL.md` 的目录绝对路径。运行 `paseo reload` 后选择 **Private OpenCode**。此手动入口与 Lyrito 管理的入口相互独立。
+
+```json
+{
+  "paseo-private": {
+    "extends": "opencode",
+    "label": "Private OpenCode",
+    "env": {
+      "OPENCODE_CONFIG_CONTENT": "{\"skills\":{\"paths\":[\"/home/me/.paseo/skills/paseo-help\"]}}"
+    }
+  }
+}
+```
+
 ## 安全检查
 
 ### 扩展更新后，原来的审核结果还有效吗？

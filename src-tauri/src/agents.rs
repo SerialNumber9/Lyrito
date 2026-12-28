@@ -1,5 +1,6 @@
 pub(crate) mod dsh;
 pub(crate) mod native;
+mod paseo;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -200,6 +201,18 @@ const AGENT_SPECS: &[AgentSpec] = &[
         home_env_var: None,
         dsh_default_profile: None,
     },
+    AgentSpec {
+        id: "paseo",
+        name: "Paseo · OpenCode (Lyrito)",
+        binaries: &["paseo"],
+        config_rel: ".paseo",
+        skills_rel: ".paseo/lyrito/skills",
+        mcp_config_rel: None,
+        supported_formats: &["skill_md"],
+        project_skills_rel: "",
+        home_env_var: Some("PASEO_HOME"),
+        dsh_default_profile: None,
+    },
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -358,6 +371,9 @@ fn resolve_agent_root(spec: &AgentSpec, home: &Path) -> PathBuf {
 }
 
 fn resolve_skills_dir(spec: &AgentSpec, home: &Path) -> PathBuf {
+    if spec.id == "paseo" {
+        return resolve_agent_root(spec, home).join("lyrito/skills");
+    }
     if let Some(env_var) = spec.home_env_var {
         if let Ok(val) = std::env::var(env_var) {
             if !val.trim().is_empty() {
@@ -794,6 +810,12 @@ pub fn install_package_for_agent(
     }
 
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
+    if agent_id == "paseo" {
+        if scope != "user" || guarded {
+            return Err("Paseo requires user scope and Skill format".into());
+        }
+        return paseo::install(&resolve_agent_root(spec, &home), pkg);
+    }
     let build_script_warnings = pkg
         .files
         .get("package.json")
@@ -981,6 +1003,12 @@ pub fn uninstall_package_for_agent(
     let safe_slug = package_dir_name(slug)?;
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
 
+    if agent_id == "paseo" {
+        if scope != "user" || format_type != "skill_md" {
+            return Err("Paseo requires user scope and Skill format".into());
+        }
+        return paseo::remove(&resolve_agent_root(spec, &home), slug, expected);
+    }
     if agent_id == "deepseek_harness" && format_type == "mcp_json" {
         if scope != "user" {
             return Err("DSH MCP requires user scope".into());

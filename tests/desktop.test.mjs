@@ -91,6 +91,19 @@ test("desktop startup, filtering, reset and settings persistence", async ctx => 
   await page.selectOption("#targetAgent", "codex");
   await page.evaluate(() => loadLocalAgents());
   assert.equal(await page.inputValue("#targetAgent"), "codex");
+  await page.evaluate(async () => {
+    window.testAgents.push({id:"paseo", name:"Paseo", detected:true, skills_dir:"/private/lyrito/skills"});
+    await loadLocalAgents();
+    document.getElementById("targetAgent").value = "paseo";
+    window.choice = confirmPaseo();
+  });
+  assert.equal(await page.locator("dialog[open] code").textContent(), "/private/lyrito/skills");
+  assert.equal(await page.evaluate(() => installSource({security_status:"PASS", repo_url:"https://github.com/a/b/tree/"+"a".repeat(40)+"/example"})), null);
+  await page.click("dialog[open] button[type=button]");
+  assert.equal(await page.evaluate(() => window.choice), false);
+  await page.evaluate(() => { window.choice = confirmPaseo(); });
+  await page.click("dialog[open] .btn-primary");
+  assert.equal(await page.evaluate(() => window.choice), true);
   await page.selectOption("#targetAgent", "");
   await page.evaluate(() => { window.testAgents = []; return loadLocalAgents(); });
   await page.evaluate(() => {

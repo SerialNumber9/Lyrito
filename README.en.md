@@ -160,6 +160,26 @@ Select **Multiple copies only** in the local library to compare paths, link targ
 
 MCP and `agent_plugin_v1` installations require user scope. For Codex and Claude Code, install the corresponding CLI and make it available on `PATH`. We tested plugin installation, registration and removal with both CLIs in isolated directories. For Cursor and Gemini CLI, tests cover the generated files only. Loading in the clients still needs verification.
 
+### Use a Skill only in Paseo
+
+Install OpenCode on the Paseo host. In Lyrito, select **Paseo · OpenCode (Lyrito)** and install a Skill. Run `paseo reload`, then start a new **OpenCode (Lyrito)** session in Paseo. Reload after removal too. If you use a custom home, set Lyrito’s `PASEO_HOME` to the same absolute path. The default is `~/.paseo`.
+
+Lyrito stores each Skill in `$PASEO_HOME/lyrito/skills/<slug>/` and lists those paths only in the separate `lyrito-opencode` provider in Paseo’s `config.json`. Removing the last Skill removes that provider. Standalone OpenCode and other agents do not automatically discover these paths. Remove any previously synced global copies through their original installer. This isolates discovery only. It does not restrict file access. External OpenCode servers and base providers with custom `OPENCODE_CONFIG_CONTENT` are unsupported.
+
+To try the same approach manually with Paseo’s built-in `paseo-help`, deselect its global installation first. Put the [Skill folder](https://github.com/getpaseo/paseo/tree/main/skills/paseo-help) outside shared discovery paths. Merge this separate entry into `agents.providers` in Paseo’s `config.json`, replacing the example path with the absolute folder containing `SKILL.md`. Run `paseo reload` and choose **Private OpenCode**. This manual provider is independent of Lyrito’s managed one.
+
+```json
+{
+  "paseo-private": {
+    "extends": "opencode",
+    "label": "Private OpenCode",
+    "env": {
+      "OPENCODE_CONFIG_CONTENT": "{\"skills\":{\"paths\":[\"/home/me/.paseo/skills/paseo-help\"]}}"
+    }
+  }
+}
+```
+
 ## Safety checks
 
 ### What happens when an extension changes?
